@@ -80,12 +80,11 @@ The [Jev guide](docs/jev.md) gives exact startup and minimal-run commands.
 
 ![Implemented Jev pipeline](docs/diagrams/jev-pipeline.png)
 
-Jev chooses candidates through TypeSafe's Choice endpoint. The existing
-generative provider writes role statements and source-bound evidence; Python retains
-all graph rules. Every non-null directional choice gets evidence before
-reconciliation, including choices Python ultimately rejects. This preserves
-the existing directional-judgment audit contract. Earlier Decisions API plans
-are proposals, not the implemented TypeSafe transport described here.
+Jev chooses candidates through TypeSafe's Choice endpoint: a has-match yes/no gate,
+then a ranking when several options pass. The generative provider (Claude) writes role
+statements only; Jev's matches get no generated explanation. Python retains all graph
+rules. Earlier Decisions API plans are proposals, not the implemented TypeSafe
+transport described here.
 
 ## From source to viewer
 
@@ -150,7 +149,7 @@ flowchart TD
     Export["Finalize journal; export graph,<br/>correspondences, replay, singleton report,<br/>and viewer dataset"]:::artifact
 
     Paper --> Mode
-    Mode -->|section or subsection| Structural --> Older --> Paragraph
+    Mode -->|section| Structural --> Older --> Paragraph
     Mode -->|paragraph-only| Root --> Paragraph
     Paragraph --> Next
     Next -->|yes| Paper
@@ -190,8 +189,7 @@ The initial pass compares one incoming unit against its entire allowed node
 pool, then independently compares each node against the incoming unit pool.
 For nonempty pools, this is `N + G` logical judgments, not `N * G` pairwise
 requests. Caching, native provider steps, and evidence retries affect the actual
-API-call count. Sections and subsections are peers; paragraph candidates must
-share the exact structural node and cannot already contain the incoming paper.
+API-call count. Paragraph candidates must share the exact structural node and cannot already contain the incoming paper.
 Empty pools make no match judgments.
 
 Python checks reciprocal top-1 selections and source quotation attribution.
@@ -223,7 +221,7 @@ The implementation is in
 [`evidence.py`](pipeline/incremental_graph/evidence.py), and
 [`judgments.py`](pipeline/incremental_graph/judgments.py).
 [`match_evidence.py`](pipeline/incremental_graph/match_evidence.py) owns quote
-attribution; [`match-role`](skills/match-role/SKILL.md) owns the bounded semantic
+attribution; [`match-role`](prompts/skills/match-role/SKILL.md) owns the bounded semantic
 matching instructions.
 
 The editable Graphviz sources live beside the PNGs. Regenerate these two images

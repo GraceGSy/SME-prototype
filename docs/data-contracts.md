@@ -69,7 +69,7 @@ source merely to trigger a second call.
 
 ```yaml
 schema_version: 1
-max_granularity: subsection
+max_granularity: section
 papers:
   - paper_id: paper_a
     title: Paper A
@@ -80,8 +80,8 @@ papers:
 ```
 
 Paths resolve relative to the manifest. Paper IDs use letters, digits, dashes,
-or underscores and must be unique. Allowed granularity is `section`,
-`subsection`, or `paragraph`; omitted granularity intentionally defaults to
+or underscores and must be unique. Allowed granularity is `section` or `paragraph`;
+omitted granularity intentionally defaults to
 `section`. Misspelling it is an error, not an invitation to use that default.
 
 Paragraph mode requires one top-level section with no subsections. A flattened

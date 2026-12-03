@@ -92,7 +92,7 @@ connects stage names to these templates, contexts, and Skills.
 | [pipeline/prompts.py](../pipeline/prompts.py) | Locates this directory and loads the request JSON files. |
 | [configuration.py](../pipeline/incremental_graph/configuration.py), `PromptRepository.render` | Reads graph templates and context definitions, expands examples, appends shared rules, and loads output schemas. |
 | [jev_selection.py](../pipeline/incremental_graph/jev_selection.py), `JevSelector` | Reads the short policy and phase-specific examples in `requests/jev.json`. Sends the existence question first, then ranking only when needed. |
-| [judgments.py](../pipeline/incremental_graph/judgments.py), `CachedJudgments` | Registers the configured Skill, renders evidence, binds candidate IDs into the schema, adds Jev's fixed selection, and applies repair prompts when needed. |
+| [judgments.py](../pipeline/incremental_graph/judgments.py), `CachedJudgments` | Registers the configured Skill, renders evidence, binds candidate IDs into the schema, and applies repair prompts when needed. |
 | [evidence_encoding.py](../pipeline/incremental_graph/evidence_encoding.py) | Adds `requests/evidence.json` instructions to the shared-text representation. |
 | [match_evidence.py](../pipeline/incremental_graph/match_evidence.py) | Fills `requests/evidence-repair.json` templates with validation diagnostics. |
 | [providers/anthropic.py](../pipeline/providers/anthropic.py) and [providers/openai.py](../pipeline/providers/openai.py) | Read `requests/providers.json` and attach the registered Skills, tools, and output schema. |

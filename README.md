@@ -19,9 +19,8 @@ CLI, so inspect the corpus and model configuration before starting a large run.
 
 **Jev and run comparisons:** the [Jev guide](docs/jev.md) includes a much smaller
 two-document smoke test, macOS/Windows key setup, recovery instructions, and
-standalone comparisons of completed runs. Jev selects matches; the existing
-generative provider still writes role statements and quoted evidence. Both keys are
-required. See the [detailed pipeline diagram](docs/diagrams/jev-pipeline.svg).
+standalone comparisons of completed runs. Jev selects matches; the generative
+provider (Claude) writes role statements. Both keys are required. See the [detailed pipeline diagram](docs/diagrams/jev-pipeline.svg).
 
 **How matching works:** [docs/matching/README.md](docs/matching/README.md) has one
 diagram and a short walkthrough of the steps every new document goes through. The
@@ -48,8 +47,8 @@ python -m pipeline.incremental_graph.cli start datasets/hci-five-paper/content/f
 directory and maps AbstractExplorer and CorpusStudio in that order. Do not
 reuse an existing run directory for a new experiment. A failed run can be
 resumed with `python -m pipeline.incremental_graph.cli retry runs/hci-first-two`.
-This is not a cheap smoke test: the current example contains 66 structural
-units and 221 paragraphs. Review the `validate` output before calling `start`.
+This is not a cheap smoke test: the current example contains 21 sections (with 45
+subsections) and 226 paragraphs. Review the `validate` output before calling `start`.
 
 To inspect a completed run, install Node.js 22 and build the static viewer:
 

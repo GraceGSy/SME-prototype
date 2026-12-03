@@ -80,15 +80,16 @@ insertion starts a fresh pass; there is no repeat-until-convergence loop.
 Paragraph-only mode requires one section per document, creates a deterministic
 shared root, and skips only structural LLM judgments, not paragraph realignment.
 Section mode combines a section's
-descendant paragraphs. Subsection mode preserves both levels and gives each
-paragraph one exact structural owner.
+descendant paragraphs, including its subsections'; subsection rescue can later
+move a subsection's paragraphs to another section group.
 
 Paragraph reconciliation uses reciprocal top-1 cores and a bounded fan-in rule:
 an immediately adjacent one-way selection can join a reciprocal core. Recovery
 uses this same rule, including when the target already contains the source
 paper. It checks adjacency to cores already accepted or accepted in this pass,
 never to a fan-in member. Same-paper fan-in candidates do not compete in the
-reverse core-selection pool. Section matching never admits fan-in.
+reverse core-selection pool. Section matching uses the same fan-in rule, and with Jev
+every fan-in join first needs a fresh yes/no for the target group.
 Unaccepted projected selections
 are provenance only. The ordinary graph edges are containment edges, not
 invented causal or analogical relations.

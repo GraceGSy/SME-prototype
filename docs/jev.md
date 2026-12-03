@@ -485,8 +485,8 @@ python -m pipeline.incremental_graph.cli validate datasets/my-corpus/manifest.ya
 python -m pipeline.incremental_graph.cli start datasets/my-corpus/manifest.yaml runs/my-corpus-jev --jev --jev-model jev-1.14.0
 ```
 
-This command has no local spending or token cap. The prepared two-paper HCI example has 66 structural units and 221
-paragraphs; it is much larger than this smoke test. Review counts and account
+This command has no local spending or token cap. The prepared two-paper HCI example has 21 sections (with 45
+subsections) and 226 paragraphs; it is much larger than this smoke test. Review counts and account
 limits before starting it. Earlier run costs do not establish the cost or accuracy
 of the revised prompts and optional Noul mode.
 
@@ -643,10 +643,10 @@ A ranking that long context also rejects is split in half, which drops options f
 each question but never source text. Setting `long_context_retry: false` restores
 the 32k limit, and an oversized yes/no then stops the run.
 
-### Close calls (opt-in, Nov 18, 2026)
+### Close calls (on by default since Nov 19, 2026)
 
-`start --close-call-margin 0.10` (config `close_call_margin`) treats a Jev ranking as
-close when another option's probability is within 0.10 of the top one. Jev's
+`close_call_margin` (default 0.10; `start --close-call-margin 0` turns it off) treats a
+Jev ranking as close when another option's probability is within 0.10 of the top one. Jev's
 `confidence` is not used: it depends on the number of options and ignores the
 runner-up. A close ranking is asked again with only the close options, in their
 original order (call key suffix `:close`). If the re-ask is decisive, its pick stands;
