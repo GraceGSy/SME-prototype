@@ -124,3 +124,25 @@ class ViewerServerTest(unittest.TestCase):
             write_json(root / "example/run.json", {"current_revision": None})
             write_json(root / "example/revisions/revision-0001/summary.json", {})
             self.assertEqual(RunCatalog(root).entries(), [])
+
+
+class TracePagesTest(unittest.TestCase):
+    def test_simple_inspector_is_the_default_and_advanced_stays_reachable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(RunCatalog(Path(directory))))
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            base = f"http://127.0.0.1:{server.server_port}"
+            try:
+                with urlopen(base + "/trace") as response:
+                    page = response.read().decode("utf-8")
+                self.assertIn("Run inspector", page)
+                self.assertIn("/trace/advanced", page)
+                with urlopen(base + "/trace/advanced") as response:
+                    self.assertIn("Run trace: advanced", response.read().decode("utf-8"))
+                with self.assertRaises(HTTPError):
+                    urlopen(base + "/trace/missing-run/revision-0001/outline")
+            finally:
+                server.shutdown()
+                server.server_close()
+                worker.join()

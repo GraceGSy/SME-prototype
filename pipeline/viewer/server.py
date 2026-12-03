@@ -169,11 +169,13 @@ def handler_for(catalog):
                 return self.send_error(403)
             if path in {"/trace", "/trace/"}:
                 return self.send_file(VIEWER / "trace.html")
+            if path == "/trace/advanced":
+                return self.send_file(VIEWER / "trace-advanced.html")
             if path == "/trace/runs":
                 return self.send_json(trace.revisions(catalog.root))
             match = re.fullmatch(
                 r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})"
-                r"(?:/((?:attempt|event)-[0-9]+|receipt-[a-f0-9]{20}|unit:[\w-]+:[\w.-]+))?",
+                r"(?:/((?:attempt|event)-[0-9]+|receipt-[a-f0-9]{20}|unit:[\w-]+:[\w.-]+|outline))?",
                 path,
             )
             if not match:
@@ -183,6 +185,8 @@ def handler_for(catalog):
                 data = trace.load(catalog.root, run, rev)
                 if not key:
                     return self.send_json(data.index())
+                if key == "outline":
+                    return self.send_json(data.outline())
                 detail = {
                     "attempt": data.decision,
                     "event": data.event,

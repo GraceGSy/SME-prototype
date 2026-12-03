@@ -122,7 +122,7 @@ class Trace:
 
     @cached_property
     def replay(self):
-        return unit_story.Replay(self.events)
+        return unit_story.Replay(self.events, self.texts)
 
     @cached_property
     def texts(self):
@@ -130,6 +130,9 @@ class Trace:
 
     def unit(self, key):
         return unit_story.story(self, key)
+
+    def outline(self):
+        return unit_story.outline(self)
 
     def index(self):
         rows = []

@@ -7,11 +7,14 @@ new units score, that picks among them, and that fan-in or recovery can merge. E
 row names the journal event or attempt it came from.
 """
 
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 
 from ..files import read_json
 
 YES = 0.5  # Jev's has_match gate: a score at or below this is a no (jev_selection.choose).
+# "This paragraph (or pair) ..." says nothing; a group's name starts at its verb.
+ROLE_OPENING = r"^(This|These|The) (sub)?(section|paragraph|passage)s?( \([^)]*\))?,?\s+"
 GROUP_FIELDS = ("node_id", "source_id", "target_id", "source_node_id", "target_node_id")
 
 
@@ -39,12 +42,16 @@ def paper_texts(revision):
 class Replay:
     """One pass over the events: which units sat in which group at every step."""
 
-    def __init__(self, events):
+    def __init__(self, events, texts=None):
+        self.texts = texts or {}  # (paper_id, unit_id) -> exported unit, for titles
         self.papers = {}  # paper_index -> (paper_id, title)
         self.units = {}  # (paper_id, unit_id) -> {"level", "paper_index"}
         self.roles = {}  # (paper_id, unit_id) -> latest membership role
         self.members = {}  # node -> [(paper_id, unit_id)]; merged nodes keep their last list
         self.group_roles = {}  # node -> latest group role statement
+        self.role_history = defaultdict(list)  # node -> every role statement, oldest first
+        self.fan_in = {}  # unit -> direction of the fan-in that moved it
+        self.recovered = set()  # units moved by singleton recovery (re-representation)
         self.labels = []  # per event: {node: members label} just before the event applied
         self.homes = defaultdict(list)  # unit -> [(event index, node)] in order
         for i, e in enumerate(events):
@@ -64,8 +71,13 @@ class Replay:
                 node = e["target_node_id"]
                 roles = {(m["paper_id"], m["unit_id"]): m for m in e.get("members", [])}
                 joined = [roles.get(k, {"paper_id": k[0], "unit_id": k[1]}) for k in moved]
+                if "rerepresentation" in e.get("reason", ""):
+                    self.recovered.update(moved)
             elif e["action"] == "role_statement_generated":
                 self.group_roles[e["node_id"]] = e["role_statement"]
+                self.role_history[e["node_id"]].append(e["role_statement"])
+            elif e["action"].endswith("fan_in_added"):
+                self.fan_in[(e["paper_id"], e["unit_id"])] = e.get("direction")
             for m in joined:
                 key = (m["paper_id"], m["unit_id"])
                 self.units.setdefault(key, {"level": e["level"] if "level" in e else None})
@@ -87,16 +99,48 @@ class Replay:
         names += (e.get("kept") or []) + (e.get("candidate_ids") or [])
         return {n for n in names if is_group(n)}
 
-    def unit_label(self, paper_id, unit_id):
-        index = next((k for k, (p, _) in self.papers.items() if p == paper_id), "?")
-        return f"P{index} {unit_id}"
+    def paper_of(self, paper_id):
+        return next((k for k, (p, _) in self.papers.items() if p == paper_id), "?")
 
-    def label(self, node, shown=3):
-        """`#a601 (10): P1 s0002.p0002, P4 s0002.p0002, P2 s0002.p0001, ...`"""
+    def title(self, paper_id, unit_id):
+        """A section's heading without its number; paragraphs have no title."""
+        if ".p" in unit_id:
+            return ""
+        title = self.texts.get((paper_id, unit_id), {}).get("title") or ""
+        return re.sub(r"^(\d+(\.\d+)*|[A-Z](\.\d+)+|[A-Z]\.)\.?\s+", "", title).strip()
+
+    def unit_label(self, paper_id, unit_id):
+        """`P2 s0002.p0008`, or `P2 Related Work` for a titled section."""
+        return f"P{self.paper_of(paper_id)} {self.title(paper_id, unit_id) or unit_id}"
+
+    def name(self, node, words=8):
+        """A group's plain name: its shared section heading, else its role, never its hash."""
         members = self.members.get(node, [])
-        names = [self.unit_label(*m) for m in members[:shown]]
-        more = ", ..." if len(members) > shown else ""
-        return f"#{node.rsplit('-', 1)[-1][:4]} ({len(members)}): " + ", ".join(names) + more
+        if len(members) == 1:
+            return self.unit_label(*members[0])
+        titles = Counter(t for t in (self.title(*m) for m in members) if t)
+        if titles:
+            return titles.most_common(1)[0][0]
+        role = re.sub(ROLE_OPENING, "", self.group_roles.get(node, ""))
+        cut = role.split()
+        if cut:
+            return " ".join(cut[:words]).rstrip(",.;:") + ("..." if len(cut) > words else "")
+        return self.unit_label(*members[0]) if members else node
+
+    def label(self, node):
+        """`"Related Work" group (3)`, or the unit itself for a group of one."""
+        members = self.members.get(node, [])
+        if len(members) == 1:
+            return self.name(node)
+        return f'"{self.name(node)}" group ({len(members)})'
+
+    def status(self, key):
+        """How a unit came to sit in its final group, in one word."""
+        if len(self.members.get(self.where(key), [])) == 1:
+            return "alone"
+        if self.roles.get(key) == "fan_in" or key in self.fan_in:
+            return "moved_in" if self.fan_in.get(key) == "group_to_new" else "fan_in"
+        return "recovered" if key in self.recovered else "matched"
 
     def node_at(self, key, index):
         """The group holding a unit just before event `index`."""
@@ -191,8 +235,9 @@ class Story:
             verdict = "yes" if e["score"] > YES else "no"
             return f"Jev yes/no {e['score']:.2f} ({verdict}): {n(e['source_id'])} → {n(e['target_id'])}"
         if a == "match_recorded":
-            way = e["direction"].replace("_", " ")
-            return f"Pick ({way}): {n(e['source_id'])} picked {n(e.get('target_id'))}"
+            who = "This unit" if self.is_me(e, i, e["source_id"]) else n(e["source_id"])
+            later = " (recovery)" if "singleton" in e["direction"] else ""
+            return f"{who} picked {n(e.get('target_id'))}{later}"
         if a == "close_call":
             text = f"Close call {e['outcome']} (margin {e['margin']}): {top(e['first']['probabilities'], n)}"
             if e.get("reask"):
@@ -208,20 +253,23 @@ class Story:
             reason = e.get("reason", "").replace("_", " ")
             return f"{n(e['source_node_id'])} merged into {n(e['target_node_id'])} ({reason})."
         if a.endswith("fan_in_added"):
-            who = self.replay.unit_label(e["paper_id"], e["unit_id"])
+            me = (e["paper_id"], e["unit_id"]) == self.key
+            who = "this unit" if me else self.replay.unit_label(e["paper_id"], e["unit_id"])
+            Who = who[0].upper() + who[1:]
+            beside = self.replay.unit_label(e["paper_id"], e["reciprocal_unit_id"])
             if e.get("direction") == "group_to_new":
                 return (
                     f"Reverse fan-in: {who}'s group picked new unit {n(e.get('selected_unit_id'))}, "
-                    f"which joined {n(e['node_id'])}. {who} sits next to that group's member "
-                    f"{e['reciprocal_unit_id']}, so it moved in. Its own yes/no was not checked."
+                    f"which joined {n(e['node_id'])}. {Who} sits right next to {beside}, already "
+                    "in that group, so it moved in too. Its own yes/no was not checked."
                 )
             return (
-                f"Fan-in: {who} picked {n(e['node_id'])} one-way. It sits next to "
-                f"{e['reciprocal_unit_id']}, a mutual member there, so it joined as fan-in."
+                f"Fan-in: {who} picked {n(e['node_id'])} one-way. {Who} sits right next to "
+                f"{beside}, a mutual member there, so it joined too."
             )
         if a == "projected_edge_ignored":
             return (
-                f"{n(e['source_group_id'])} picked {e['selected_unit_id']}, but that unit "
+                f"{n(e['source_group_id'])} picked {n(e['selected_unit_id'])}, but that unit "
                 f"went to {n(e['absorbed_group_id'])}."
             )
         if a == "role_statement_generated":
@@ -297,65 +345,131 @@ class Story:
                 (r["picks"] if own else r["picked_by"]).append(self.pick(e, i))
             elif a == "close_call":
                 own = self.is_me(e, i, e["source_id"])
+                last = (e.get("reask") or e["first"])["probabilities"]
                 (r["picks"] if own else r["picked_by"]).append(
-                    dict(close_call=self.sentence(e, i), event_id=e["event_id"])
+                    dict(
+                        close_call=self.sentence(e, i),
+                        event_id=e["event_id"],
+                        held=e["outcome"] == "held",
+                        reasked=bool(e.get("reask")),
+                        # The final ask decides; pad so a one-option call still has two numbers.
+                        top_two=(sorted(last.values(), reverse=True) + [0.0, 0.0])[:2],
+                        options=[
+                            dict(label=self.name(k, i), p=v)
+                            for k, v in sorted(last.items(), key=lambda x: -x[1])
+                        ],
+                    )
                 )
         out = []
         for k in sorted(rounds):
             r = rounds[k]
             r.update(paper_index=k, paper=self.replay.papers[k][1], own=k == self.paper_index)
-            r["verdict"] = self.verdict(r)
+            v = self.verdict(r)
+            r.update(
+                verdict=v["text"], decided_by=v["by"], evidence=v["evidence"], quiet=v["quiet"]
+            )
             out.append(r)
         return out
 
     def verdict(self, r):
-        """One plain sentence on what this round did to the unit's grouping."""
+        """What this round did to the unit, who decided it, and the one piece of evidence.
+
+        `by` is Jev (yes/no scores and rankings), Claude (role statements) or Rule (fixed
+        Python rules: fan-in, close-call holds, recovery). Quiet rounds changed nothing for
+        the unit itself.
+        """
         mine = [t for t in r["timeline"] if t["me"]]
-        moves = [t["text"] for t in mine if "fan_in" in t["action"]]
-        if moves:
-            return moves[0]
+        own = [p for p in r["picks"] if "picked" in p]
+        fan_in = [t for t in mine if "fan_in" in t["action"]]
+        if fan_in:
+            evidence = yes_no_bars(r) or (
+                ranking_bars(own[:1]) or ranking_bars(r["picked_by"][:1], mine=False)
+            )
+            return said(fan_in[0]["text"], "Rule", evidence)
         merged = [t["text"] for t in mine if t["action"] == "node_merged"]
         if merged:
-            return "Recovered: " + merged[0]
+            return said("Recovered: " + merged[0], "Rule", ranking_bars(own[-1:]))
         if any(t["action"] == "member_added" for t in mine):
-            own = [p for p in r["picks"] if "picked" in p]
-            return f"Mutual match: it picked {own[0]['picked'] if own else 'a group'}, which picked it back."
-        own = [p for p in r["picks"] if "picked" in p]
+            text = f"Mutual match: it picked {own[0]['picked'] if own else 'a group'}, which picked it back."
+            return said(text, "Jev", ranking_bars(own[:1]))
         if any(t["action"] == "node_created" for t in mine):
             if r["paper_index"] == 1:
-                return "First paper: every unit starts its own group."
-            return "Started alone. " + self.why_alone(r, own)
+                return said("First paper: every unit starts its own group.", "Rule", None)
+            why = self.why_alone(r, own)
+            return said("Started alone. " + why["text"], why["by"], why["evidence"])
         if own and own[-1]["direction"] == "singleton_to_group":
-            return "Stayed alone in recovery. " + self.why_alone(r, own[-1:])
+            why = self.why_alone(r, own[-1:])
+            return said("Stayed alone in recovery. " + why["text"], why["by"], why["evidence"])
         joined = [t for t in r["timeline"] if t["action"] in ("member_added", "node_merged")]
         if joined:
-            return f"Its group changed: {len(joined)} unit(s) or groups joined."
+            return said(
+                f"Its group grew: {len(joined)} unit(s) or groups joined.", "Jev", None, True
+            )
         if own:
-            return (
+            text = (
                 f"No change. As a group it picked {own[-1]['picked']}, which did not pick it back."
             )
-        return "No change to its group."
+            return said(text, "Jev", ranking_bars(own[-1:], mine=False), True)
+        return said("No change to its group.", "Jev", None, True)
 
     def why_alone(self, r, own):
-        held = [
-            p["close_call"] for p in r["picks"] if "close_call" in p and " held" in p["close_call"]
-        ]
+        held = [p for p in r["picks"] if p.get("held")]
         if held:
-            return held[0] + ". A held close call drops the pick."
+            close, (a, b) = held[0], held[0]["top_two"]
+            again = " after a re-ask" if held[0]["reasked"] else ""
+            return said(
+                f"Its top two options were too close to call ({a:.2f} vs {b:.2f}{again}), "
+                "so the pick was dropped.",
+                "Rule",
+                bars("Its top options were too close to call", close["options"][:5], "p"),
+            )
         asked = [y for y in r["yes_no"] if y["asked"].startswith("this unit")]
         if asked and not any(y["yes"] for y in asked):
             best = max(asked, key=lambda y: y["score"])
-            return f"Jev said no to every group (best {best['score']:.2f}: {best['other']})."
+            text = f"Jev said no to every group (best {best['score']:.2f}: {best['other']})."
+            return said(text, "Jev", yes_no_bars(r))
         if not own:
-            return "It made no pick."
+            return said("It made no pick.", "Jev", None)
         pick = own[-1]
         if pick["picked"] == "no match":
             if pick["gate"] is not None:
-                return f"Jev's has-match gate said no ({pick['gate']:.2f} ≤ {YES})."
-            return "No group passed the yes/no step."
+                text = f"Jev's has-match gate said no ({pick['gate']:.2f} ≤ {YES})."
+                gate = [dict(label="Has a match?", value=pick["gate"])]
+                return said(text, "Jev", dict(title="Jev's has-match gate", bars=gate, line=YES))
+            return said("No group passed the yes/no step.", "Jev", yes_no_bars(r))
         back = [p for p in r["picked_by"] if "picked" in p and p["chooser"] == pick["picked"]]
         reply = f"that group picked {back[0]['picked']}" if back else "that group made no pick"
-        return f"It picked {pick['picked']}, but {reply}, and fan-in did not apply."
+        text = f"It picked {pick['picked']}, but {reply}, and fan-in did not apply."
+        return said(text, "Jev", ranking_bars([pick]))
+
+
+def said(text, by, evidence, quiet=False):
+    return dict(text=text, by=by, evidence=evidence, quiet=quiet)
+
+
+def bars(title, rows, field, line=None, mark=None, n=6):
+    rows = [dict(label=x["label"], value=x[field], mark=x["label"] == mark) for x in rows[:n]]
+    return dict(title=title, bars=rows, line=line) if rows else None
+
+
+def ranking_bars(picks, mine=True):
+    """The decisive ranking: how the chooser spread its probability over the options."""
+    pick = next((p for p in picks if p.get("ranking")), None)
+    if not pick:
+        return None
+    title = f"How {'this unit' if mine else pick['chooser']} ranked its options"
+    return bars(title, pick["ranking"], "p", mark=pick["picked"])
+
+
+def yes_no_bars(r):
+    """This unit's own yes/no scores against each group, with Jev's 0.5 line."""
+    asked = [
+        dict(label=y["other"], score=y["score"])
+        for y in r["yes_no"]
+        if y["asked"].startswith("this unit")
+    ]
+    asked.sort(key=lambda y: -y["score"])
+    return bars("Jev yes/no: does it belong with each group?", asked, "score", line=YES)
 
 
 def units(trace):
@@ -402,27 +516,122 @@ def across_runs(root, paper_id, unit_id):
     return rows
 
 
+STATUS = {
+    "matched": "matched",
+    "fan_in": "fan-in",
+    "moved_in": "moved in",
+    "recovered": "recovered",
+    "alone": "alone",
+}
+
+
+def row(trace, key):
+    """One outline row: what the unit is, how it is grouped, and with which papers."""
+    replay, (pid, uid) = trace.replay, key
+    node = replay.where(key)
+    info = trace.texts.get(key, {})
+    others = [m for m in replay.members.get(node, []) if m != key]
+    snippet = " ".join((info.get("text") or "").split()[:12])
+    return dict(
+        key=unit_key(pid, uid),
+        unit_id=uid,
+        level=replay.units[key]["level"],
+        title=replay.title(pid, uid) or snippet or uid,
+        status=replay.status(key),
+        with_papers=sorted({f"P{replay.paper_of(p)}" for p, _ in others}),
+        group=dict(id=node, name=replay.name(node)),
+    )
+
+
+def outline(trace):
+    """Each paper's sections in reading order, with their paragraphs nested inside."""
+    replay, papers = trace.replay, []
+    for index, (pid, title) in sorted(replay.papers.items()):
+        keys = sorted(k for k, v in replay.units.items() if k[0] == pid)
+        sections = {k[1]: dict(row(trace, k), paragraphs=[]) for k in keys if ".p" not in k[1]}
+        for k in keys:
+            if ".p" not in k[1]:
+                continue
+            parts = k[1].split(".")[:-1]
+            # The deepest enclosing (sub)section that entered the graph holds the paragraph.
+            home = next(
+                (
+                    ".".join(parts[:n])
+                    for n in range(len(parts), 0, -1)
+                    if ".".join(parts[:n]) in sections
+                ),
+                parts[0],
+            )
+            if home not in sections:
+                sections[home] = dict(key=None, unit_id=home, title=home, paragraphs=[])
+            sections[home]["paragraphs"].append(row(trace, k))
+        papers.append(
+            dict(
+                index=index,
+                label=f"P{index}",
+                paper_id=pid,
+                title=title,
+                sections=list(sections.values()),
+            )
+        )
+    return dict(papers=papers)
+
+
+SINGLETONS = (
+    " Units left alone are never offered to each other again, only to groups of two or more."
+)
+
+
+def headline(replay, events, key, rounds):
+    """One sentence answering: why is this unit grouped the way it is?"""
+    status = replay.status(key)
+    loud = [r for r in rounds if not r["quiet"]] or rounds
+    if status == "alone":
+        text = rounds[0]["verdict"]
+        if text.startswith("First paper"):
+            text = "It started alone in the first paper, and no later unit picked it back."
+        text = re.sub(r"^Started alone\. ", "", text)
+        retries = sum(r["verdict"].startswith("Stayed alone in recovery") for r in rounds)
+        if retries:
+            text += f" Recovery tried {retries} more time{'s' * (retries > 1)} with no mutual pick."
+        return "Alone. " + text + SINGLETONS
+    paper = events[replay.homes[key][-1][0]]["paper_index"]
+    joined = next((r for r in rounds if r["paper_index"] == paper), loud[-1])
+    if events[replay.homes[key][-1][0]]["action"] == "node_created":
+        later = [r["paper"] for r in rounds if r["paper_index"] > paper and r["timeline"]]
+        grew = f", first in {later[0]}" if later else ""
+        return f"It started this group, and units from later papers joined it{grew}."
+    return joined["verdict"]
+
+
 def story(trace, key):
     _, pid, uid = key.split(":", 2)
     s = Story(trace, pid, uid)
     replay, node = trace.replay, trace.replay.where((pid, uid))
     info = trace.texts.get((pid, uid), {})
+    rounds = s.rounds()
     return dict(
         unit=dict(
             paper_id=pid,
             unit_id=uid,
+            paper=f"P{replay.paper_of(pid)} {replay.papers[replay.paper_of(pid)][1]}",
             level=s.level,
             title=info.get("title"),
             text=info.get("text"),
             role_statement=info.get("tag"),
         ),
+        status=STATUS[replay.status((pid, uid))],
+        headline=headline(replay, trace.events, (pid, uid), rounds),
+        grouped_with=[row(trace, m) for m in replay.members.get(node, []) if m != (pid, uid)],
         group=dict(
             id=node,
+            name=replay.name(node),
             membership_role=replay.roles.get((pid, uid), "core"),
             members=[replay.unit_label(p, u) for p, u in replay.members.get(node, [])],
             role_statement=replay.group_roles.get(node),
+            role_history=replay.role_history.get(node, []),
         ),
         other_runs=across_runs(trace.run.parent, pid, uid),
         papers={f"P{k}": title for k, (_, title) in sorted(replay.papers.items())},
-        rounds=s.rounds(),
+        rounds=rounds,
     )

@@ -70,17 +70,20 @@ use Passage Groups, Paper Map, or Graphical Explorer. Serving the viewer makes
 no model calls. The server exposes viewer data, not keys or judgment caches.
 Graphical Explorer arranges roles as a compact top-to-bottom pattern board.
 
-For a run breakdown, open [Run trace](http://127.0.0.1:8073/trace) on the same server.
-Choose a run and revision (including unfinished runs). **Decisions** links prompts,
-replies and cache hits to the events that actually cite them. **Graph replay** lets you
-step through membership changes without calling a model. **API archive** includes
-run-wide provider records, even rejected replies and records inherited from an earlier run.
-**Units** answers "why is this unit (not) grouped?": search any section or paragraph by
-paper, ID (`s0002.p0004`) or title to see, per paper insertion, its shortlist, Jev yes/no
-scores, its ranked pick (with close calls), the picks groups made back, and a one-line verdict
-(mutual match, fan-in, reverse fan-in, held close call, recovery). It also lists the groups the
-same unit landed in across other local runs. The committed example run has no `cache/`, so its
-Jev request bodies are not shown; Jev's answers and Claude's prompts come from `provenance/`.
+To see why a unit is grouped the way it is, open the
+[Run inspector](http://127.0.0.1:8073/trace) on the same server and pick a run. The left side
+lists one paper's sections, with paragraphs nested inside. Each row has one chip (matched,
+fan-in, moved in, recovered or alone) and the papers it is grouped with. Use **Alone** or
+**Fan-in** to show only those units, or search by ID (`s0002.p0004`), paper or title words.
+Pick a unit to see one sentence on why it is grouped that way, the units it is grouped with,
+its role and its group's role, and one card for each paper insertion that changed it. Each card
+says who decided (Jev, Claude, or a pipeline rule such as fan-in or a held close call) and shows
+the deciding scores as bars. **Details** opens the shortlist, every yes/no score and pick, and
+**Raw** shows the saved question and answer. Links like
+`/trace?run=<run>&revision=<revision>&unit=unit:<paper>:<unit>` open one unit directly.
+The **Advanced** link keeps the full journals: every decision, graph replay and the API
+archive. The committed example run has no `cache/`, so its Jev request bodies are not shown;
+Jev's answers and Claude's prompts come from `provenance/`.
 For older Claude calls, the archive shows the saved messages and settings, not a reconstructed
 SDK request. The trace and its source text are never copied into the public viewer package.
 Nearby blocks show options at the same reading stage; frequent options sit
