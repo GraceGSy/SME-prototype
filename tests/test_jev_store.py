@@ -52,7 +52,8 @@ class JevStoreTest(unittest.TestCase):
 
     def test_a_damaged_text_file_fails_instead_of_answering_another_request(self):
         key = self.store.save(body("focus"))
-        line = next(self.store.lines.glob("*.txt"))
+        # Pick the line that holds "hard"; glob order differs between file systems.
+        line = next(p for p in self.store.lines.glob("*.txt") if b"hard" in p.read_bytes())
         line.write_bytes(line.read_bytes().replace(b"hard", b"easy"))
         with self.assertRaisesRegex(ValueError, "does not match its fingerprint"):
             self.store.load(key)

@@ -75,6 +75,12 @@ Choose a run and revision (including unfinished runs). **Decisions** links promp
 replies and cache hits to the events that actually cite them. **Graph replay** lets you
 step through membership changes without calling a model. **API archive** includes
 run-wide provider records, even rejected replies and records inherited from an earlier run.
+**Units** answers "why is this unit (not) grouped?": search any section or paragraph by
+paper, ID (`s0002.p0004`) or title to see, per paper insertion, its shortlist, Jev yes/no
+scores, its ranked pick (with close calls), the picks groups made back, and a one-line verdict
+(mutual match, fan-in, reverse fan-in, held close call, recovery). It also lists the groups the
+same unit landed in across other local runs. The committed example run has no `cache/`, so its
+Jev request bodies are not shown; Jev's answers and Claude's prompts come from `provenance/`.
 For older Claude calls, the archive shows the saved messages and settings, not a reconstructed
 SDK request. The trace and its source text are never copied into the public viewer package.
 Nearby blocks show options at the same reading stage; frequent options sit
