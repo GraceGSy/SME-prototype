@@ -173,7 +173,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--domain", choices=["academic", "legal", "narrative"], required=True)
     parser.add_argument("--title", required=True)
-    parser.add_argument("--provider", choices=["anthropic", "openai"], default="anthropic")
+    parser.add_argument("--provider", choices=["anthropic"], default="anthropic")
     parser.add_argument("--model")
     parser.add_argument(
         "--reference", type=Path, help="Reviewed UTF-8 paragraph transcript for fidelity checks"

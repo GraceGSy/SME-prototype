@@ -126,8 +126,6 @@ not implicit consequences of singleton matching.
   extraction and graph judgments.
 - `pipeline/providers/anthropic.py`: native Claude Skills API calls, registration,
   caching headers, file cleanup, and provider response handling.
-- `pipeline/providers/openai.py`: native OpenAI Skills through Responses and hosted
-  shell, cached prompt prefixes, attachment cleanup, and response validation.
 - `pipeline/providers/settings.py`: strict model selection and request limits.
 - `pipeline/providers/registry.py`: credentials and account-scoped skill records.
 - `pipeline/providers/responses.py`: shared response storage and JSON validation.
@@ -184,8 +182,8 @@ reused across separate judgments. Container state is independent of prompt
 caching; containers and tool histories are not carried between judgments.
 
 Extraction and graph judgments store native Skill registration records under
-`_cache/` at the repository root (the graph configuration's Skill-root parent): `skill-registry.json`
-for Anthropic and `skill-registry-openai.json` for OpenAI.
+`_cache/` at the repository root (the graph configuration's Skill-root parent):
+`skill-registry.json`.
 New runs reuse the registered ID/version for identical Skill
 files; source changes create a new version, and credentials have isolated
 records. This is registration reuse, not cached model output or a guarantee of

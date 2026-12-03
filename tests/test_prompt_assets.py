@@ -14,7 +14,6 @@ from pipeline.incremental_graph.runs import DEFAULT_CONFIG, _policy_hash
 from pipeline.prompts import PROMPT_ROOT, REPO_ROOT, REQUEST_PROMPT_ROOT, request_prompts
 from pipeline.providers.anthropic import CACHEABLE_SYSTEM
 from pipeline.providers.jev import JevSettings
-from pipeline.providers.openai import INSTRUCTIONS, PROVIDER_PROMPTS
 
 
 class PromptAssetsTest(unittest.TestCase):
@@ -26,10 +25,6 @@ class PromptAssetsTest(unittest.TestCase):
         self.assertEqual(SKILL.parent, config.skill_root)
         providers = request_prompts("providers")
         self.assertEqual(CACHEABLE_SYSTEM[0]["text"], providers["anthropic"])
-        self.assertEqual(INSTRUCTIONS, providers["openai"])
-        self.assertEqual(
-            PROVIDER_PROMPTS["openai_result_wrapper"], providers["openai_result_wrapper"]
-        )
 
     def test_editing_jev_file_changes_the_request_and_policy_hash_without_api_calls(self):
         config = load_pipeline_config(DEFAULT_CONFIG)

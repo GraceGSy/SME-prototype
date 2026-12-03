@@ -1,6 +1,6 @@
 # Pipeline prompts
 
-This directory contains the pipeline's Claude/OpenAI Skills, Jev prompts, graph
+This directory contains the pipeline's Claude Skills, Jev prompts, graph
 templates, examples, schemas, and request instructions. Python reads these files
 directly. They are the runtime sources, not copies maintained for documentation.
 
@@ -52,7 +52,7 @@ Editing `outline_rule` affects all Jev requests, but not Claude's role-writing p
 | Shared role across all papers in a group | [graph/shared/group-role.md](graph/shared/group-role.md) |
 | Jev Choice/Noul questions, criteria, and policy additions | [requests/jev.json](requests/jev.json) |
 | Generative matching demonstrations | [graph/shared/role-matching-examples.md](graph/shared/role-matching-examples.md) |
-| Claude/OpenAI top-level instructions | [requests/providers.json](requests/providers.json) |
+| Claude top-level instructions | [requests/providers.json](requests/providers.json) |
 | Extraction instructions and domain-specific Skills | [requests/extraction.json](requests/extraction.json), [skills/extract-section-and-subsection-paragraphs/](skills/extract-section-and-subsection-paragraphs/) |
 | Shared-context and text-reference instructions | [requests/evidence.json](requests/evidence.json) |
 | Evidence-repair and retry instructions | [requests/evidence-repair.json](requests/evidence-repair.json) |
@@ -95,7 +95,7 @@ connects stage names to these templates, contexts, and Skills.
 | [judgments.py](../pipeline/incremental_graph/judgments.py), `CachedJudgments` | Registers the configured Skill, renders evidence, binds candidate IDs into the schema, and applies repair prompts when needed. |
 | [evidence_encoding.py](../pipeline/incremental_graph/evidence_encoding.py) | Adds `requests/evidence.json` instructions to the shared-text representation. |
 | [match_evidence.py](../pipeline/incremental_graph/match_evidence.py) | Fills `requests/evidence-repair.json` templates with validation diagnostics. |
-| [providers/anthropic.py](../pipeline/providers/anthropic.py) and [providers/openai.py](../pipeline/providers/openai.py) | Read `requests/providers.json` and attach the registered Skills, tools, and output schema. |
+| [providers/anthropic.py](../pipeline/providers/anthropic.py) | Reads `requests/providers.json` and attach the registered Skills, tools, and output schema. |
 | [extraction.py](../pipeline/extraction.py) | Reads `requests/extraction.json` and registers the extraction Skill from this directory. Extraction runs separately from graph construction. |
 | [evidence.py](../pipeline/incremental_graph/evidence.py) and [runner.py](../pipeline/incremental_graph/runner.py) | Supply dynamic source text, focus, candidate IDs, scope, and role statement metadata. Python retains graph rules and validation; those are not prompt instructions. |
 

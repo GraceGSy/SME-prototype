@@ -145,7 +145,6 @@ class SourceReviewTest(unittest.TestCase):
                         other_output,
                         domain="academic",
                         title="Copy",
-                        provider="openai",
                     )
                     extract_document(source, output, domain="academic", title="Source")
                     adapter.assert_not_called()

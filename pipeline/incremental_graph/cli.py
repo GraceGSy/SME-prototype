@@ -46,7 +46,7 @@ def main() -> None:
     start.add_argument("manifest", type=Path)
     start.add_argument("run_dir", type=Path)
     start.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
-    start.add_argument("--provider", choices=["anthropic", "openai"])
+    start.add_argument("--provider", choices=["anthropic"])
     start.add_argument("--model", help="Model name; supply together with --provider")
     start.add_argument("--jev", action="store_true", help="Use Jev for all match selection")
     start.add_argument("--jev-model", help="Pinned Jev version, for example jev-1.14.0")

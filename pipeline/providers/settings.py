@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class ModelSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    provider: Literal["anthropic", "openai"] = "anthropic"
+    provider: Literal["anthropic"] = "anthropic"
     name: str = "claude-sonnet-5"
     max_tokens: int = Field(default=1024, gt=0)
     effort: Literal["low", "medium", "high"] = "low"
@@ -36,6 +36,4 @@ class ModelSettings(BaseModel):
     def validate_selection(self) -> "ModelSettings":
         if not self.name or self.name.strip() != self.name:
             raise ValueError("Model name must be non-empty with no surrounding whitespace")
-        if self.provider == "openai" and self.name.startswith("claude-"):
-            raise ValueError("Select an OpenAI model explicitly when provider is openai")
         return self

@@ -177,18 +177,9 @@ defines every accepted field and the paragraph-only constraint.
 
 The configured default model is `claude-sonnet-5` with the settings in
 [`incremental-v1.yaml`](pipeline/incremental_graph/configs/incremental-v1.yaml).
-For a different provider/model, set its API key and pass both flags on `start`:
-
-```powershell
-$env:OPENAI_API_KEY = "your-key"
-python -m pipeline.incremental_graph.cli start datasets/my-corpus/manifest.yaml runs/my-openai-run --provider openai --model YOUR_SKILLS_CAPABLE_MODEL
-```
-
-The selected provider and model remain fixed for `add` and `retry`. Both routes
-require native Skills support; an arbitrary chat model will not work. Offline
-tests verify the OpenAI transport contract, but a live OpenAI graph run has not
-been verified here. Provider usage limits are acceptance guards, not guaranteed
-cost ceilings. Raw extraction with OpenAI also needs `--provider openai --model`.
+Pass `--model` (with `--provider anthropic`) on `start` to use another Claude model
+with native Skills support. The selected model remains fixed for `add` and `retry`.
+Provider usage limits are acceptance guards, not guaranteed cost ceilings.
 
 ## What the pipeline saves
 
@@ -222,7 +213,7 @@ its actual configuration in `config.json`.
 | [`pipeline/document.py`](pipeline/document.py) | Canonical document schema and positional IDs |
 | [`pipeline/source_review.py`](pipeline/source_review.py) | Offline coverage/boundary checks, review reports, and approval receipts |
 | [`pipeline/incremental_graph/`](pipeline/incremental_graph/) | Ordered graph, judgments, deterministic rules, revisions, and export |
-| [`pipeline/providers/`](pipeline/providers/README.md) | Anthropic/OpenAI native Skill transports |
+| [`pipeline/providers/`](pipeline/providers/README.md) | Anthropic native Skill transport |
 | [`prompts/`](prompts/) | Runtime Skills, Jev instructions, graph templates, and context definitions |
 | [`pipeline/viewer/`](pipeline/viewer/) | Browser views, local server, and static packaging |
 | [`datasets/`](datasets/) | Raw sources, prepared content, manifests, and provenance |

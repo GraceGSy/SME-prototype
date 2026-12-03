@@ -216,11 +216,8 @@ interpolation, and inline comments. `validate` does not load keys. `start --jev`
 checks that both required keys exist before creating a run or making paid calls;
 that check does not authenticate them with either service.
 
-The default generative configuration remains `claude-sonnet-5`. To use the
-existing OpenAI native-Skills route, supply `OPENAI_API_KEY` instead of the
-Anthropic key and add `--provider openai --model YOUR_SKILLS_CAPABLE_MODEL` to
-`start`. An arbitrary chat model will not work. That route also needs live
-verification; Jev always uses the separate TypeSafe key.
+The default generative configuration remains `claude-sonnet-5`. Jev always uses the
+separate TypeSafe key.
 
 ## Minimal live Jev run
 

@@ -16,7 +16,6 @@ class NewDocumentTest(unittest.TestCase):
             ("xhtml", "narrative", "anthropic"),
             ("txt", "legal", "anthropic"),
             ("pdf", "academic", "anthropic"),
-            ("txt", "academic", "openai"),
         ):
             with (
                 self.subTest(extension=extension, provider=provider),
@@ -52,7 +51,6 @@ class NewDocumentTest(unittest.TestCase):
                         domain=domain,
                         title="Source",
                         provider=provider,
-                        model="gpt-5.6-sol" if provider == "openai" else None,
                         reference=reference if extension == "pdf" else None,
                     )
                     self.assertEqual(

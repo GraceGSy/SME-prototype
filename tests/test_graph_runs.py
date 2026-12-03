@@ -70,7 +70,6 @@ class GraphRunTest(unittest.TestCase):
         changed.stages[0].max_input_tokens = 500_000
         self.assertEqual(_policy_hash(changed), original)
         for field, value in (
-            ("provider", "openai"),
             ("name", "different-model"),
             ("max_tokens", config.model.max_tokens + 1),
             ("effort", "high"),
