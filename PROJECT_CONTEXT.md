@@ -879,7 +879,7 @@ package rather than assuming all public outputs have the same privacy boundary.
   cover an older singleton joining a group created by a third document.
 - Strict candidate enums, source-quotation checks, paid-response retention, and
   bounded evidence repair replaced ad hoc runtime identity repair.
-- [Sherlock assessment](docs/sherlock-experiment.md) documented neighbor attribution
+- The Sherlock assessment (deleted Dec 3; see Git history) documented neighbor attribution
   errors, inconsistent abstraction, insufficiently justified role matches,
   fragmented paragraphs, and the limits of local top-1 selection. Those are
   historical observed failures and continuing evaluation concerns, not proof that

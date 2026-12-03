@@ -8,6 +8,4 @@ is needed. Two legal provenance scripts remain at their recorded paths under
 `helpers/`. Do not apply these reports' cost estimates or commands to a new run.
 
 For a new corpus or graph, start with the [main README](../../README.md) and
-the current [pipeline flow](../../PIPELINE_FLOW.md). The
-[Sherlock assessment](../sherlock-experiment.md) explains the method's observed
-semantic limitations.
+the current [pipeline flow](../../PIPELINE_FLOW.md).

@@ -221,8 +221,7 @@ its actual configuration in `config.json`.
 | [`tests/`](tests/) | Offline contract, graph, and viewer checks |
 
 The [architecture guide](docs/architecture.md) explains matching and recovery
-rules. The [Sherlock assessment](docs/sherlock-experiment.md) records observed
-semantic failures and limits; passing tests does not establish mapping quality.
+rules. Passing tests does not establish mapping quality.
 
 ## Verify changes
 
