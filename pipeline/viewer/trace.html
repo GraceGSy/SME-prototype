@@ -1,16 +1,25 @@
 <!doctype html>
 <html lang="en">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Run trace | Question Atlas</title>
+  <title>Run inspector | Question Atlas</title>
   <link rel="icon" href="data:," />
+  <!--
+    One question per screen: "why is this unit grouped the way it is?"
+    Left: a paper's outline with one status chip per unit. Right: that unit's story.
+    Raw prompts and the full journals live in the Advanced view (/trace/advanced).
+  -->
   <style>
     :root {
-      --ink: #192e32;
-      --muted: #516869;
-      --line: #c4d0c9;
-      --paper: #fbfbf5;
+      --ink: #1d2b2e;
+      --muted: #5d6f70;
+      --line: #d6dfda;
+      --soft: #f3f6f2;
       --teal: #005d55;
-      --wash: #e4efe8;
+      --matched: #1f7a4d;
+      --fan: #a26100;
+      --moved: #b8461b;
+      --recovered: #2f5f9e;
+      --alone: #8a3b3b;
     }
     * {
       box-sizing: border-box;
@@ -18,953 +27,875 @@
     body {
       margin: 0;
       color: var(--ink);
-      background: linear-gradient(105deg, #edf1e9, var(--paper) 60%);
+      background: #fff;
       font:
-        16px/1.45 "Segoe UI",
+        15px/1.5 "Segoe UI",
+        system-ui,
         sans-serif;
-    }
-    header,
-    main,
-    footer {
-      max-width: 1550px;
-      margin: auto;
-      padding: 18px clamp(14px, 3vw, 48px);
     }
     header {
       display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 24px;
+      gap: 12px;
+      align-items: center;
       flex-wrap: wrap;
+      padding: 10px 20px;
       border-bottom: 1px solid var(--line);
+      background: var(--soft);
     }
-    h1,
-    h2,
-    h3,
-    p {
-      margin: 0 0 8px;
+    header strong {
+      font-size: 17px;
+      margin-right: 8px;
     }
-    h1,
-    h2 {
-      font-family: Georgia, serif;
-      font-weight: normal;
+    select,
+    input,
+    button {
+      font: inherit;
+      color: inherit;
     }
-    h1 {
-      font-size: 40px;
-      line-height: 1.1;
+    select,
+    input {
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
     }
-    h2 {
-      font-size: 28px;
+    #search {
+      flex: 1;
+      min-width: 220px;
+      max-width: 460px;
     }
-    .eyebrow,
-    small {
-      font:
-        12px/1.5 Consolas,
-        monospace;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .eyebrow {
-      text-transform: uppercase;
-    }
-    label {
-      display: grid;
-      gap: 4px;
+    header a {
+      margin-left: auto;
       color: var(--muted);
       font-size: 13px;
     }
-    .bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    button,
-    select,
-    input {
-      font: inherit;
-      color: inherit;
-      border: 1px solid var(--line);
-      padding: 7px 10px;
-      border-radius: 4px;
-      background: var(--paper);
-      max-width: 100%;
-    }
-    button,
-    select,
-    summary {
-      cursor: pointer;
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: default;
-    }
-    button:hover:not(:disabled),
-    .row:hover {
-      background: var(--wash);
-    }
-    button[aria-pressed="true"],
-    .row[aria-current="true"] {
-      color: #fff;
-      background: var(--teal);
-    }
-    button[aria-current="true"] small {
-      color: #e7f2ec;
-    }
-    a {
-      color: var(--teal);
-    }
-    #summary {
-      color: var(--muted);
-      margin: 4px 0 12px;
-    }
-    .layout {
+    main {
       display: grid;
-      grid-template-columns: minmax(285px, 31%) minmax(0, 1fr);
-      gap: 22px;
-      margin-top: 14px;
+      grid-template-columns: minmax(300px, 420px) 1fr;
+      height: calc(100vh - 54px);
     }
-    aside,
-    article {
-      background: var(--paper);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 15px;
-      min-width: 0;
-    }
-    aside {
-      align-self: start;
-    }
-    #search {
-      width: 100%;
-    }
-    #list {
-      margin: 10px -15px;
-      max-height: 56vh;
+    #left {
+      border-right: 1px solid var(--line);
       overflow: auto;
+      padding: 12px 14px;
     }
-    .row {
-      display: block;
+    #right {
+      overflow: auto;
+      padding: 20px 28px 60px;
+    }
+    #right > * {
+      max-width: 860px;
+    }
+    .row-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .row-buttons button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 2px 11px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .row-buttons button[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li ul {
+      margin-left: 18px;
+      border-left: 1px solid var(--line);
+    }
+    .unit {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
       width: 100%;
       text-align: left;
       border: 0;
-      border-top: 1px solid var(--line);
-      border-radius: 0;
-      padding: 8px 14px;
-      overflow-wrap: anywhere;
+      background: none;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
     }
-    .row small {
-      display: block;
+    .unit:hover {
+      background: var(--soft);
     }
-    .heading {
-      overflow-wrap: anywhere;
+    .unit[aria-current="true"] {
+      background: #e2efe9;
     }
-    .tag {
-      font:
-        13px Consolas,
-        monospace;
-      color: var(--teal);
-      margin-bottom: 6px;
+    .unit .name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .hint {
+    .paragraph .name {
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
-    .result {
-      border-left: 3px solid var(--teal);
-      background: var(--wash);
-      padding: 11px 14px;
-      margin: 12px 0;
-      overflow-wrap: anywhere;
+    .toggle {
+      border: 0;
+      background: none;
+      cursor: pointer;
+      width: 18px;
+      color: var(--muted);
+      padding: 0;
     }
-    details {
-      border-top: 1px solid var(--line);
-      padding: 8px 0;
+    .papers-with {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
     }
-    summary {
+    .chip {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      color: #fff;
+    }
+    .chip.matched {
+      background: var(--matched);
+    }
+    .chip.fan-in {
+      background: var(--fan);
+    }
+    .chip.moved-in {
+      background: var(--moved);
+    }
+    .chip.recovered {
+      background: var(--recovered);
+    }
+    .chip.alone {
+      background: var(--alone);
+    }
+    .chip.by {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      font-weight: 500;
+    }
+    .hint,
+    .where {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 6px;
+    }
+    h1 .chip {
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+    h1 {
+      font:
+        400 28px/1.2 Georgia,
+        serif;
+      margin: 2px 0 10px;
+    }
+    h2 {
+      font-size: 15px;
+      margin: 26px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .answer {
+      font-size: 18px;
+      line-height: 1.45;
+      margin: 0 0 14px;
+    }
+    blockquote {
+      margin: 6px 0 10px;
+      padding: 6px 12px;
+      border-left: 3px solid var(--line);
+      color: #33494b;
+    }
+    blockquote b {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
       font-weight: 600;
     }
-    pre,
-    .prose {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      max-height: 440px;
-      overflow: auto;
-      background: #f0f3ec;
-      padding: 12px;
-      border-radius: 4px;
+    .members {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    pre {
-      font:
-        13px/1.5 Consolas,
-        monospace;
+    .members button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 6px;
+      padding: 3px 9px;
+      cursor: pointer;
     }
-    .prose {
-      font:
-        15px/1.5 Georgia,
-        serif;
+    .members button:hover {
+      border-color: var(--teal);
     }
-    h3 {
-      font-size: 17px;
-      margin-top: 18px;
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 0 0 12px;
+    }
+    .card header {
+      all: unset;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .card p {
+      margin: 0 0 8px;
+    }
+    .bars {
+      margin: 6px 0 4px;
+      position: relative;
+    }
+    .bars .caption {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(120px, 300px) 1fr 42px;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .bar .label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar .track {
+      height: 10px;
+      background: var(--soft);
+      border-radius: 3px;
+      position: relative;
+    }
+    .bar .fill {
+      height: 100%;
+      background: #9db8b0;
+      border-radius: 3px;
+    }
+    .bar.mark .fill {
+      background: var(--teal);
+    }
+    .bar.mark .label {
+      font-weight: 600;
+    }
+    .bar .line {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      border-left: 2px dashed var(--alone);
+    }
+    details {
+      margin-top: 6px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--teal);
+      font-size: 13.5px;
     }
     table {
       border-collapse: collapse;
       width: 100%;
-      font-size: 14px;
+      font-size: 13px;
       margin: 6px 0 10px;
     }
-    th,
-    td {
+    td,
+    th {
       text-align: left;
-      border-bottom: 1px solid var(--line);
-      padding: 4px 8px;
+      padding: 3px 6px;
+      border-bottom: 1px solid var(--soft);
       vertical-align: top;
-      overflow-wrap: anywhere;
     }
     th {
-      white-space: nowrap;
-    }
-    td button {
-      white-space: nowrap;
-    }
-    td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    tr.me td {
-      background: var(--wash);
+      color: var(--muted);
       font-weight: 600;
     }
-    #scrub {
-      flex: 1;
-      min-width: 110px;
-      accent-color: var(--teal);
+    .raw-button {
+      border: 0;
+      background: none;
+      color: var(--teal);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
     }
-    #player {
-      padding: 12px 0;
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 12px;
+      background: var(--soft);
+      padding: 8px;
+      border-radius: 6px;
+      max-height: 320px;
+      overflow: auto;
+      margin: 4px 0 8px;
     }
-    #problem {
-      color: #823d12;
+    .link {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--teal);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 13.5px;
     }
-    footer {
+    #status:empty {
+      display: none;
+    }
+    #status {
       color: var(--muted);
-      font-size: 13px;
+      padding: 6px 0;
     }
-    [hidden] {
-      display: none !important;
-    }
-    @media (max-width: 780px) {
-      .layout {
-        display: block;
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        height: auto;
       }
-      article {
-        margin-top: 12px;
-      }
-      #list {
-        max-height: 26vh;
-      }
-      header {
-        gap: 10px;
-      }
-      header .bar {
-        min-width: 0;
-        max-width: 100%;
-      }
-      select {
-        max-width: 87vw;
-      }
-      h1 {
-        font-size: 32px;
+      #left {
+        max-height: 45vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
       }
     }
   </style>
   <header>
-    <div>
-      <div class="eyebrow">Question Atlas / Local inspector</div>
-      <h1>Run trace</h1>
-    </div>
-    <div class="bar">
-      <label>Run<select id="run"></select></label><label>Revision<select id="rev"></select></label
-      ><button id="refresh">Refresh</button>
-    </div>
+    <strong>Run inspector</strong>
+    <select id="run" aria-label="Run"></select>
+    <select id="rev" aria-label="Revision"></select>
+    <input id="search" type="search" placeholder="Find a unit: s0002.p0004, paper or title words" />
+    <a id="advanced" href="/trace/advanced">Advanced: every decision, graph replay, API archive</a>
   </header>
   <main>
-    <p id="summary" role="status">Reading saved runs...</p>
-    <p id="problem" role="alert"></p>
-    <nav class="bar" aria-label="Trace views">
-      <button data-mode="decisions">Decisions</button
-      ><button data-mode="events">Graph replay</button
-      ><button data-mode="receipts">API archive</button><button data-mode="units">Units</button>
+    <nav id="left" aria-label="Paper outline">
+      <div id="papers" class="row-buttons" aria-label="Paper"></div>
+      <div id="filters" class="row-buttons" aria-label="Show"></div>
+      <div id="status" role="status"></div>
+      <ul id="outline"></ul>
     </nav>
-    <div class="layout">
-      <aside>
-        <label
-          >Find a record<input type="search" id="search" placeholder="Paper, stage, outcome, ID..."
-        /></label>
-        <div id="list" aria-label="Records"></div>
-        <div class="bar">
-          <button id="prevPage" aria-label="Previous page">&lt;</button><small id="range"></small
-          ><button id="nextPage" aria-label="Next page">&gt;</button>
-        </div>
-      </aside>
-      <article>
-        <div class="bar" id="player" hidden>
-          <button id="prev">Previous</button><button id="play">Play</button
-          ><button id="next">Next</button><label for="scrub" id="stepLabel">Step</label
-          ><input id="scrub" type="range" min="0" value="0" /><small id="position"></small>
-        </div>
-        <div id="detail" aria-label="Selected record">Select a run to inspect.</div>
-      </article>
-    </div>
+    <section id="right" aria-live="polite">
+      <p class="hint">Pick a section or paragraph to see why it is grouped the way it is.</p>
+    </section>
   </main>
-  <footer>
-    Read-only. Replay steps through recorded decisions or graph events. It does not call a model or
-    change the run.
-  </footer>
-  <script type="module">
-    const $ = (id) => document.getElementById(id),
-      el = (tag, text, cls) => {
-        const n = document.createElement(tag);
-        if (text != null) n.textContent = text;
-        if (cls) n.className = cls;
-        return n;
-      };
-    const pretty = (x) =>
-      typeof x === "string" ? x : (JSON.stringify(x, null, 2) ?? "Not recorded");
-    const words = (x) => String(x ?? "").replaceAll("_", " ");
-    const link = (label, fn) => {
-      const b = el("button", label);
-      b.onclick = fn;
-      return b;
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+    const state = { paper: null, filter: "all", open: new Set(), outline: null, unit: null };
+    const FILTERS = { all: "All", alone: "Alone", fan_in: "Fan-in" };
+    const STATUS_TEXT = {
+      matched: "matched",
+      fan_in: "fan-in",
+      moved_in: "moved in",
+      recovered: "recovered",
+      alone: "alone",
     };
-    const fold = (label, body, open = false) => {
-      const d = el("details");
-      d.open = open;
-      d.append(el("summary", label), body);
-      return d;
+    const BY = {
+      Jev: "Decided by Jev's yes/no scores and rankings",
+      Claude: "Written by Claude",
+      Rule: "Decided by a fixed rule in the pipeline (fan-in, close-call hold, recovery)",
     };
-    const json = (label, value, open = false) => fold(label, el("pre", pretty(value)), open);
-    const hint = (t) => el("p", t, "hint");
-    const modes = {
-      decisions:
-        "Recorded judgments in journal order. A directional choice is not necessarily an accepted match.",
-      events: "Graph events in recorded order. Inspect the group as it stood after each event.",
-      receipts:
-        "All saved provider records in the run cache, including errors and inherited records. These are not a count of calls billed to this revision.",
-      units:
-        "Every section and paragraph, with its matching story: shortlist, Jev yes/no scores, rankings, the picks made back, and why it joined, fanned in or stayed alone.",
-    };
-    const placeholders = {
-      receipts: "Provider, response ID, unlinked...",
-      units: "Paper, unit ID (s0002.p0004), title, alone...",
-    };
-    let runs = [],
-      data,
-      mode = "decisions",
-      selection = "",
-      page = 0,
-      visible = [],
-      timer = null,
-      runToken = 0,
-      detailToken = 0;
-    const size = 50,
-      params = new URLSearchParams(location.search);
-    const base = () =>
-      "/trace/" + encodeURIComponent($("run").value) + "/" + encodeURIComponent($("rev").value);
+
+    function el(tag, text, cls) {
+      const node = document.createElement(tag);
+      if (text != null) node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    }
+    function chip(status) {
+      const text = STATUS_TEXT[status] || status;
+      return el("span", text, "chip " + text.replace(" ", "-"));
+    }
+    function base() {
+      return (
+        "/trace/" + encodeURIComponent($("run").value) + "/" + encodeURIComponent($("rev").value)
+      );
+    }
     async function get(url) {
       const r = await fetch(url, { cache: "no-store" });
-      if (!r.ok) throw Error("Could not read saved data (HTTP " + r.status + ").");
+      if (!r.ok) throw new Error((await r.text()) || r.statusText);
       return r.json();
     }
-    function stop() {
-      clearInterval(timer);
-      timer = null;
-      $("play").textContent = "Play";
+    function remember() {
+      const q = new URLSearchParams({ run: $("run").value, revision: $("rev").value });
+      if (state.unit) q.set("unit", state.unit);
+      history.replaceState(null, "", "?" + q);
+      $("advanced").href = "/trace/advanced?" + q;
     }
-    function revOptions(preferred) {
-      const rows = runs.filter((r) => r.run === $("run").value);
-      $("rev").replaceChildren(...rows.map((r) => new Option(r.rev + " / " + r.status, r.rev)));
-      if (rows.some((r) => r.rev === preferred)) $("rev").value = preferred;
-    }
-    async function load(start = params.get("record")) {
-      stop();
-      const t = ++runToken;
-      ++detailToken;
-      data = null;
-      $("list").replaceChildren();
-      $("detail").textContent = "Reading journals and saved requests...";
-      $("problem").textContent = "";
-      $("summary").textContent = "Loading revision...";
-      $("player").hidden = true;
-      try {
-        const result = await get(base());
-        if (t !== runToken) return;
-        data = result;
-        $("summary").textContent =
-          data.decisions.length +
-          " decisions  /  " +
-          data.events.length +
-          " graph events  /  " +
-          data.receipts.length +
-          " run-wide provider records";
-        if (data.sample_note) $("summary").append(document.createElement("br"), data.sample_note);
-        if (data.failure)
-          $("problem").textContent =
-            "This revision failed: " +
-            (data.failure.message || data.failure.error || pretty(data.failure));
-        showMode(mode, start);
-      } catch (e) {
-        if (t === runToken) {
-          $("problem").textContent = e.message;
-          $("detail").textContent = "Trace unavailable.";
-        }
-      }
-    }
-    function showMode(next, key) {
-      if (!data) return;
-      stop();
-      mode = next;
-      page = 0;
-      selection = "";
-      $("search").value = "";
-      document
-        .querySelectorAll("[data-mode]")
-        .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      $("search").placeholder = placeholders[mode] || "Paper, stage, outcome, ID...";
-      filter(key);
-    }
-    function filter(key) {
-      if (!data) return;
-      stop();
-      const q = $("search").value.trim().toLowerCase();
-      visible = data[mode].filter(
-        (r) =>
-          Object.values(r)
-            .join(" ")
-            .replaceAll("_", " ")
-            .toLowerCase()
-            .includes(q.replaceAll("_", " ")) ||
-          (mode === "receipts" && (r.linked ? "linked" : "unlinked").startsWith(q)),
-      );
-      const idx = visible.findIndex((r) => r.id === key);
-      page = idx < 0 ? 0 : Math.floor(idx / size);
-      select(idx < 0 ? visible[0]?.id : key);
-    }
-    function paint() {
-      const count = visible.length,
-        offset = page * size;
-      $("range").textContent = count
-        ? offset + 1 + "-" + Math.min(offset + size, count) + " of " + count
-        : "No results";
-      $("prevPage").disabled = !page;
-      $("nextPage").disabled = offset + size >= count;
-      $("list").replaceChildren(
-        ...visible.slice(offset, offset + size).map((r) => {
-          const b = link("", () => {
-            stop();
-            select(r.id);
-          });
-          b.className = "row";
-          b.setAttribute("aria-current", String(r.id === selection));
-          const main =
-            mode === "decisions"
-              ? words(r.stage) + " / " + r.status
-              : mode === "events"
-                ? words(r.status)
-                : mode === "units"
-                  ? r.title
-                  : r.provider + " / " + r.title;
-          b.append(
-            el("span", main),
-            el(
-              "small",
-              (r.paper ? "Paper " + r.paper + "  |  " : "") +
-                r.id +
-                (mode === "receipts" ? "  |  " + (r.linked ? "linked" : "unlinked") : ""),
-            ),
-            el(
-              "small",
-              mode === "units"
-                ? r.stage + " / " + r.status
-                : mode !== "receipts"
-                  ? r.title
-                  : r.status,
-            ),
-          );
-          return b;
-        }),
-      );
-      const i = visible.findIndex((r) => r.id === selection);
-      $("player").hidden = mode === "receipts" || mode === "units" || i < 0;
-      $("stepLabel").textContent = mode === "events" ? "Event" : "Decision";
-      $("prev").disabled = i <= 0;
-      $("next").disabled = i >= count - 1;
-      $("scrub").max = Math.max(0, count - 1);
-      $("scrub").value = i;
-      $("position").textContent = i + 1 + " / " + count;
-    }
-    function jump(id) {
-      const m = id.startsWith("event-")
-        ? "events"
-        : id.startsWith("receipt-")
-          ? "receipts"
-          : id.startsWith("unit:")
-            ? "units"
-            : "decisions";
-      showMode(m, id);
-    }
-    function references(ids) {
-      const wrap = el("div", null, "bar");
-      for (const id of new Set(ids)) wrap.append(link(id, () => jump(id)));
-      return wrap;
-    }
-    function readable(sent) {
-      if (!sent) return "";
-      if (typeof sent.state === "string") return sent.state;
-      const messages = sent.messages || sent.input;
-      if (Array.isArray(messages))
-        return messages
-          .flatMap((m) =>
-            typeof m.content === "string"
-              ? [m.content]
-              : (m.content || []).map((b) => b.text).filter(Boolean),
-          )
-          .join("\n\n");
-      return sent.rendered_user || "";
-    }
-    function renderCall(c, open) {
-      const box = el("div");
-      box.append(hint(c.capture));
-      const t = readable(c.sent);
-      if (c.sent?.questions) box.append(json("Question sent to Jev", c.sent.questions, true));
-      if (t) box.append(fold("Prompt text", el("div", t, "prose"), true));
-      box.append(
-        json("Request fields", c.sent, !t && !c.sent?.questions),
-        json("Returned", c.returned, true),
-      );
-      if (c.options) box.append(json("Candidate labels and graph IDs", c.options));
-      if (c.receipts?.length) box.append(hint("Matching provider records"), references(c.receipts));
-      return fold(c.provider + " / " + words(c.phase) + (c.cached ? " / cached" : ""), box, open);
-    }
-    // A table whose cells may be text or elements; `me` rows are highlighted.
-    function table(head, rows, me = () => false) {
-      const t = el("table"),
-        h = el("tr");
-      head.forEach((c) => h.append(el("th", c)));
-      t.append(h);
-      for (const row of rows) {
-        const tr = el("tr", null, me(row.data) ? "me" : "");
-        for (const c of row.cells) {
-          const td = el("td", null, typeof c === "number" ? "num" : "");
-          td.append(typeof c === "number" ? c.toFixed(2) : (c ?? ""));
-          tr.append(td);
-        }
-        t.append(tr);
-      }
-      return t;
-    }
-    const ref = (id) => (id ? link(id, () => jump(id)) : "");
-    // A unit story link for a record that names one paper and one unit.
-    function unitLink(paper, unit) {
-      if (!paper || !unit || unit.includes("-group-")) return null;
-      const id = "unit:" + paper + ":" + unit;
-      return data.units.some((u) => u.id === id)
-        ? link("Unit story: " + paper + " " + unit, () => jump(id))
-        : null;
-    }
-    function renderPick(p) {
-      if (p.close_call) return el("p", p.close_call, "hint");
-      const box = el("div");
-      box.append(
-        el(
-          "p",
-          words(p.direction) +
-            ": " +
-            p.chooser +
-            " picked " +
-            p.picked +
-            (p.gate != null ? "  (has-match gate " + p.gate.toFixed(2) + ")" : ""),
+
+    // ---- Left column: one paper's outline ----
+    function allRows() {
+      return state.outline.papers.flatMap((p) =>
+        p.sections.flatMap((s) =>
+          [s, ...s.paragraphs].filter((r) => r.key).map((r) => ({ ...r, paper: p })),
         ),
       );
-      box.append(ref(p.attempt_id));
-      if (p.ranking.length)
+    }
+    function keep(row) {
+      if (state.filter === "alone") return row.status === "alone";
+      if (state.filter === "fan_in") return row.status === "fan_in" || row.status === "moved_in";
+      return true;
+    }
+    function unitButton(row, cls) {
+      const b = el("button", null, "unit " + cls);
+      b.dataset.key = row.key;
+      if (row.key === state.unit) b.setAttribute("aria-current", "true");
+      const label =
+        row.level === "paragraph"
+          ? row.unit_id.split(".").slice(1).join(".") + "  " + row.title
+          : row.title;
+      b.append(el("span", label, "name"), chip(row.status));
+      if (row.with_papers.length) b.append(el("span", row.with_papers.join(" "), "papers-with"));
+      b.title = row.unit_id + " / grouped in: " + row.group.name + " (" + row.group.id + ")";
+      b.onclick = () => openUnit(row.key);
+      return b;
+    }
+    function drawPapers() {
+      const box = $("papers");
+      box.replaceChildren();
+      for (const p of state.outline.papers) {
+        const b = el("button", p.label + " " + p.title);
+        b.setAttribute("aria-pressed", String(p.index === state.paper));
+        b.onclick = () => {
+          state.paper = p.index;
+          $("search").value = "";
+          draw();
+        };
+        box.append(b);
+      }
+      const rows = $("search").value
+        ? allRows()
+        : allRows().filter((r) => r.paper.index === state.paper);
+      const filters = $("filters");
+      filters.replaceChildren();
+      for (const [key, text] of Object.entries(FILTERS)) {
+        const saved = state.filter;
+        state.filter = key;
+        const count = rows.filter(keep).length;
+        state.filter = saved;
+        const b = el("button", text + " " + count);
+        b.setAttribute("aria-pressed", String(key === state.filter));
+        b.onclick = () => {
+          state.filter = key;
+          draw();
+        };
+        filters.append(b);
+      }
+    }
+    function drawOutline() {
+      const list = $("outline");
+      list.replaceChildren();
+      const words = $("search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (words.length) {
+        const hits = allRows()
+          .filter(keep)
+          .filter((r) => {
+            const hay = [r.unit_id, r.title, r.paper.paper_id, r.paper.title, r.paper.label]
+              .join(" ")
+              .toLowerCase();
+            return words.every((w) => hay.includes(w));
+          });
+        for (const r of hits.slice(0, 200)) {
+          const li = el("li");
+          const b = unitButton(r, r.level);
+          b.querySelector(".name").textContent =
+            r.paper.label + "  " + b.querySelector(".name").textContent;
+          li.append(b);
+          list.append(li);
+        }
+        $("status").textContent = hits.length ? "" : "No unit matches.";
+        return;
+      }
+      const paper = state.outline.papers.find((p) => p.index === state.paper);
+      let shown = 0;
+      for (const s of paper.sections) {
+        const kids = s.paragraphs.filter(keep);
+        const self = s.key && keep(s);
+        if (!self && !kids.length) continue;
+        shown++;
+        const li = el("li");
+        const line = el("div");
+        line.style.display = "flex";
+        const open = state.filter !== "all" || state.open.has(s.unit_id);
+        const toggle = el("button", s.paragraphs.length ? (open ? "▾" : "▸") : "", "toggle");
+        toggle.setAttribute("aria-label", (open ? "Hide" : "Show") + " paragraphs");
+        toggle.onclick = () => {
+          state.open[open ? "delete" : "add"](s.unit_id);
+          drawOutline();
+        };
+        line.append(toggle);
+        if (s.key) line.append(unitButton(s, "section"));
+        else line.append(el("span", s.title, "unit name"));
+        li.append(line);
+        if (open && kids.length) {
+          const ul = el("ul");
+          for (const p of kids) {
+            const item = el("li");
+            item.append(unitButton(p, "paragraph"));
+            ul.append(item);
+          }
+          li.append(ul);
+        }
+        list.append(li);
+      }
+      $("status").textContent = shown ? "" : "Nothing in this paper matches the filter.";
+    }
+    function draw() {
+      drawPapers();
+      drawOutline();
+    }
+
+    // ---- Right column: one unit's story ----
+    function bars(evidence) {
+      if (!evidence) return null;
+      const box = el("div", null, "bars");
+      box.append(el("div", evidence.title, "caption"));
+      for (const b of evidence.bars) {
+        const row = el("div", null, "bar" + (b.mark ? " mark" : ""));
+        const track = el("div", null, "track");
+        const fill = el("div", null, "fill");
+        fill.style.width = Math.max(1, b.value * 100) + "%";
+        track.append(fill);
+        if (evidence.line != null) {
+          const line = el("div", null, "line");
+          line.style.left = evidence.line * 100 + "%";
+          line.title = "Jev's yes line: above " + evidence.line + " counts as yes";
+          track.append(line);
+        }
+        const label = el("span", (b.mark ? "✓ " : "") + b.label, "label");
+        label.title = b.label;
+        row.append(label, track, el("span", b.value.toFixed(2)));
+        box.append(row);
+      }
+      if (evidence.line != null)
         box.append(
-          table(
-            ["Jev ranking", "p"],
-            p.ranking.map((o) => ({ data: o, cells: [o.label, o.p] })),
-            (o) => o.label === p.picked,
-          ),
-        );
-      else if (p.yes_scores.length)
-        box.append(
-          table(
-            ["Yes/no score", ""],
-            p.yes_scores.map((o) => ({ data: o, cells: [o.label, o.score] })),
-          ),
+          el("div", "Dashed line: Jev's yes threshold (" + evidence.line + ")", "caption"),
         );
       return box;
     }
-    function renderUnit(d, panel) {
-      const u = d.unit,
-        g = d.group;
-      panel.append(
-        el("div", u.paper_id + " / " + u.unit_id + " / " + u.level, "tag"),
-        el(
-          "h2",
-          u.level === "paragraph"
-            ? u.unit_id + " (paragraph " + (u.title || "?") + ")"
-            : u.title || u.unit_id,
-          "heading",
-        ),
-        el(
-          "div",
-          (g.members.length === 1 ? "Alone" : "In a group of " + g.members.length) +
-            " (" +
-            words(g.membership_role) +
-            "): " +
-            g.members.join(", "),
-          "result",
-        ),
-        hint(
-          Object.entries(d.papers)
-            .map(([k, v]) => k + " " + v)
-            .join("  |  "),
-        ),
+    function table(head, rows) {
+      const t = el("table");
+      const tr = el("tr");
+      for (const h of head) tr.append(el("th", h));
+      t.append(tr);
+      for (const r of rows) {
+        const line = el("tr");
+        for (const c of r) {
+          const td = el("td");
+          td.append(c instanceof Node ? c : document.createTextNode(c ?? ""));
+          line.append(td);
+        }
+        t.append(line);
+      }
+      return t;
+    }
+    function messageText(sent) {
+      if (!sent) return "The request body was not saved.";
+      const msgs = sent.messages || sent.input;
+      if (Array.isArray(msgs)) {
+        return msgs
+          .map((m) => {
+            const c =
+              typeof m.content === "string"
+                ? m.content
+                : (m.content || []).map((x) => x.text || "").join("\n");
+            return (m.role || "").toUpperCase() + "\n" + c;
+          })
+          .join("\n\n");
+      }
+      if (sent.state) return sent.state + "\n\n" + JSON.stringify(sent.questions || {}, null, 2);
+      return JSON.stringify(sent, null, 2);
+    }
+    // "Raw" shows the saved question and answer inline; the Advanced view has everything else.
+    function raw(id) {
+      if (!id) return "";
+      const wrap = el("span");
+      const b = el("button", "Raw", "raw-button");
+      b.onclick = async () => {
+        b.disabled = true;
+        const box = el("div");
+        try {
+          if (id.startsWith("attempt-")) {
+            const d = await get(base() + "/" + id);
+            for (const call of d.calls) {
+              box.append(el("div", call.provider + " / " + (call.phase || ""), "where"));
+              box.append(el("div", "Asked", "where"), el("pre", messageText(call.sent)));
+              box.append(
+                el("div", "Answered", "where"),
+                el("pre", JSON.stringify(call.returned, null, 2)),
+              );
+            }
+          } else {
+            const d = await get(base() + "/" + id);
+            box.append(el("pre", JSON.stringify(d.event, null, 2)));
+          }
+        } catch (error) {
+          box.append(el("p", "Could not load: " + error.message, "hint"));
+        }
+        const more = el("a", "Open in Advanced view");
+        more.href =
+          "/trace/advanced?" +
+          new URLSearchParams({ run: $("run").value, revision: $("rev").value, record: id });
+        more.target = "_blank";
+        box.append(more);
+        wrap.replaceChildren(box);
+      };
+      wrap.append(b);
+      return wrap;
+    }
+    function details(r) {
+      const d = el("details");
+      d.append(el("summary", "Details"));
+      d.addEventListener(
+        "toggle",
+        () => {
+          if (r.shortlist) {
+            d.append(
+              el(
+                "div",
+                "Shortlist: " +
+                  r.shortlist.options.filter((o) => o.kept).length +
+                  " of " +
+                  r.shortlist.candidate_count +
+                  " groups kept for yes/no",
+                "where",
+              ),
+            );
+          }
+          if (r.yes_no.length) {
+            d.append(
+              table(
+                ["Yes/no asked", "About", "Score", ""],
+                r.yes_no.map((y) => [
+                  y.asked,
+                  y.other,
+                  y.score.toFixed(2) + (y.yes ? " yes" : " no"),
+                  raw(y.attempt_id),
+                ]),
+              ),
+            );
+          }
+          const picks = (list, who) =>
+            list.map((p) =>
+              p.close_call
+                ? [who, "Close call", p.close_call, raw(p.event_id)]
+                : [
+                    who === "This unit" ? "This unit" : p.chooser,
+                    p.picked + (p.picked_me ? " (this unit)" : ""),
+                    p.my_p != null ? "chance it was this unit: " + p.my_p.toFixed(2) : "",
+                    raw(p.attempt_id),
+                  ],
+            );
+          const rows = [...picks(r.picks, "This unit"), ...picks(r.picked_by, "A group")];
+          if (rows.length) d.append(table(["Who picked", "Picked", "", ""], rows));
+          d.append(
+            table(
+              ["Step by step", ""],
+              r.timeline.map((t) => [t.text, raw(t.attempt_id || t.event_id)]),
+            ),
+          );
+        },
+        { once: true },
       );
-      if (u.role_statement)
-        panel.append(fold("Unit role (Claude)", el("p", u.role_statement), true));
-      if (g.role_statement) panel.append(fold("Group role (Claude)", el("p", g.role_statement)));
-      if (u.text) panel.append(fold("Text", el("div", u.text, "prose")));
-      if (d.other_runs.length > 1)
-        panel.append(
-          el("h3", "Same unit in other runs"),
+      return d;
+    }
+    function roundCard(r) {
+      const card = el("article", null, "card");
+      const head = el("header");
+      head.append(el("span", "When " + r.paper + " was added" + (r.own ? " (its own paper)" : "")));
+      const by = el("span", r.decided_by, "chip by");
+      by.title = BY[r.decided_by];
+      head.append(by);
+      card.append(head, el("p", r.verdict));
+      const b = bars(r.evidence);
+      if (b) card.append(b);
+      card.append(details(r));
+      return card;
+    }
+    async function openUnit(key) {
+      state.unit = key;
+      remember();
+      for (const b of document.querySelectorAll(".unit"))
+        b.setAttribute("aria-current", String(b.dataset.key === key));
+      const right = $("right");
+      right.replaceChildren(el("p", "Reading this unit's story...", "hint"));
+      let s;
+      try {
+        s = await get(base() + "/" + key);
+      } catch (error) {
+        right.replaceChildren(el("p", "Could not load this unit: " + error.message, "hint"));
+        return;
+      }
+      if (state.unit !== key) return;
+      const u = s.unit;
+      const parts = [];
+      parts.push(el("p", u.paper + " / " + u.level + " " + u.unit_id, "where"));
+      const title = el(
+        "h1",
+        u.title && u.level === "section" ? u.title : "Paragraph " + u.unit_id + " ",
+      );
+      title.append(
+        chip(Object.keys(STATUS_TEXT).find((k) => STATUS_TEXT[k] === s.status) || s.status),
+      );
+      parts.push(title, el("p", s.headline, "answer"));
+      if (u.text) {
+        const t = el("details");
+        t.append(el("summary", "Show its text"), el("p", u.text));
+        parts.push(t);
+      }
+
+      parts.push(el("h2", s.grouped_with.length ? "Grouped with" : "Its group"));
+      const group = el(
+        "p",
+        s.grouped_with.length ? "Group: " + s.group.name : "No other unit. It is alone.",
+        "where",
+      );
+      group.title = s.group.id;
+      parts.push(group);
+      if (s.grouped_with.length) {
+        const box = el("div", null, "members");
+        for (const m of s.grouped_with) {
+          const p = m.key.split(":")[1];
+          const paper = state.outline.papers.find((x) => x.paper_id === p);
+          const b = el("button", (paper ? paper.label + " " : "") + m.title + " ");
+          b.title = m.unit_id;
+          b.append(chip(m.status));
+          b.onclick = () => openUnit(m.key);
+          box.append(b);
+        }
+        parts.push(box);
+      }
+
+      parts.push(el("h2", "Roles"));
+      const mine = el("blockquote");
+      mine.append(
+        el("b", "This unit's role"),
+        document.createTextNode(u.role_statement || "Not exported for this run."),
+      );
+      parts.push(mine);
+      if (s.grouped_with.length) {
+        const theirs = el("blockquote");
+        theirs.append(
+          el("b", "The group's role (written by Claude)"),
+          document.createTextNode(s.group.role_statement || "None recorded."),
+        );
+        parts.push(theirs);
+        const history = s.group.role_history.slice(0, -1);
+        if (history.length) {
+          const d = el("details");
+          d.append(el("summary", "Earlier group roles (" + history.length + ")"));
+          for (const h of history) d.append(el("blockquote", h));
+          parts.push(d);
+        }
+      }
+
+      parts.push(el("h2", "What happened, paper by paper"));
+      const quiet = s.rounds.filter((r) => r.quiet);
+      for (const r of s.rounds) if (!r.quiet) parts.push(roundCard(r));
+      if (quiet.length) {
+        const d = el("details");
+        d.append(
+          el(
+            "summary",
+            "Show quiet rounds (" + quiet.length + "), where nothing happened to this unit itself",
+          ),
+        );
+        for (const r of quiet) d.append(roundCard(r));
+        parts.push(d);
+      }
+
+      if (s.other_runs.length) {
+        const d = el("details");
+        d.append(el("summary", "Where it landed in other runs (" + s.other_runs.length + ")"));
+        d.append(
           table(
             ["Run", "Grouped with"],
-            d.other_runs.map((r) => ({
-              data: r,
-              cells: [r.run + " / " + r.revision, r.others.join(", ") || "alone"],
-            })),
-            (r) => r.run === $("run").value,
+            s.other_runs.map((o) => [o.run + " / " + o.revision, o.others.join(", ") || "alone"]),
           ),
         );
-      for (const r of d.rounds) {
-        panel.append(
-          el("h3", "P" + r.paper_index + " " + r.paper + (r.own ? " (its own paper)" : "")),
-          el("div", r.verdict, "result"),
-        );
-        const box = el("div");
-        if (r.shortlist)
-          box.append(
-            fold(
-              "Shortlist: " +
-                r.shortlist.options.filter((o) => o.kept).length +
-                " of " +
-                r.shortlist.candidate_count +
-                " kept",
-              table(
-                ["Group", "p", "Kept"],
-                r.shortlist.options.map((o) => ({
-                  data: o,
-                  cells: [o.label, o.p, o.kept ? "yes" : "dropped"],
-                })),
-              ),
-            ),
-          );
-        if (r.yes_no.length) {
-          const rows = [...r.yes_no].sort((a, b) => b.score - a.score);
-          box.append(
-            fold(
-              "Jev yes/no: " +
-                rows.filter((y) => y.yes).length +
-                " of " +
-                rows.length +
-                " yes (> 0.5)",
-              table(
-                ["Asked", "Other side", "Score", "Answer", "Attempt"],
-                rows.map((y) => ({
-                  data: y,
-                  cells: [y.asked, y.other, y.score, y.yes ? "yes" : "no", ref(y.attempt_id)],
-                })),
-                (y) => y.yes,
-              ),
-              r.own,
-            ),
-          );
-        }
-        if (r.picks.length) {
-          const p = el("div");
-          r.picks.forEach((x) => p.append(renderPick(x)));
-          box.append(fold("Its own pick", p, true));
-        }
-        if (r.picked_by.length) {
-          const picks = r.picked_by.filter((p) => !p.close_call);
-          box.append(
-            fold(
-              "Picks made among it and other options (" + picks.length + ")",
-              table(
-                ["Chooser", "Picked", "p for this unit", "Attempt"],
-                picks.map((p) => ({
-                  data: p,
-                  cells: [p.chooser, p.picked, p.my_p ?? "", ref(p.attempt_id)],
-                })),
-                (p) => p.picked_me,
-              ),
-              r.own,
-            ),
-          );
-          r.picked_by.filter((p) => p.close_call).forEach((p) => box.append(renderPick(p)));
-        }
-        box.append(
-          fold(
-            "Timeline (" + r.timeline.length + " events)",
-            table(
-              ["Event", "What happened"],
-              r.timeline.map((t) => ({ data: t, cells: [ref(t.event_id), t.text] })),
-              (t) => t.me,
-            ),
-          ),
-        );
-        panel.append(box);
+        parts.push(d);
+      }
+      right.replaceChildren(...parts);
+      right.scrollTop = 0;
+      const paper = state.outline.papers.find((p) => p.paper_id === u.paper_id);
+      if (paper && paper.index !== state.paper && !$("search").value) {
+        state.paper = paper.index;
+        draw();
+      }
+      const section = u.unit_id.split(".p")[0];
+      if (!state.open.has(section) && u.level === "paragraph") {
+        state.open.add(section);
+        draw();
       }
     }
-    function explanation(e) {
-      if (e.action === "match_recorded")
-        return words(e.direction) + ": " + e.source_id + " selected " + (e.target_id || "no match");
-      if (e.action === "question_generated") return e.question;
-      if (e.action === "role_statement_generated") return e.role_statement;
-      if (e.action === "accepted_match_explained") return "Accepted group: " + e.node_id;
-      return [e.node_id, e.target_node_id, e.member?.unit_id, e.title].filter(Boolean).join(" / ");
-    }
-    async function select(key) {
-      const token = ++detailToken;
-      selection = key || "";
-      const i = visible.findIndex((r) => r.id === key);
-      if (i >= 0) page = Math.floor(i / size);
-      paint();
-      const query = new URLSearchParams({
-        run: $("run").value,
-        revision: $("rev").value,
-        view: mode,
-      });
-      if (key) query.set("record", key);
-      history.replaceState(null, "", "?" + query);
-      const panel = $("detail");
-      if (i < 0) {
-        panel.textContent = "No records match this view or search.";
-        return;
-      }
-      const row = visible[i];
-      panel.textContent = "Loading record...";
+
+    // ---- Run and revision pickers ----
+    let runs = [];
+    async function loadRevision() {
+      remember();
+      $("outline").replaceChildren();
+      $("status").textContent = "Reading the run. The first load of a run can take a minute...";
       try {
-        const d = await get(base() + "/" + key);
-        if (token !== detailToken) return;
-        panel.replaceChildren(
-          el("div", key + (row.paper ? "  /  Paper " + row.paper : ""), "tag"),
-          el(
-            "h2",
-            mode === "decisions"
-              ? words(row.stage)
-              : mode === "events"
-                ? words(row.status)
-                : row.provider + " request",
-            "heading",
-          ),
-          hint(modes[mode]),
-        );
-        if (mode === "units") {
-          panel.replaceChildren();
-          renderUnit(d, panel);
-          return;
-        }
-        if (mode === "decisions") {
-          const [paper, , , unit] = row.title.split(":");
-          const story = unitLink(paper, unit);
-          if (story) panel.append(story);
-          panel.append(
-            el("small", row.title, "heading"),
-            el(
-              "div",
-              row.status +
-                "  /  " +
-                (d.result?.role_statement ||
-                  d.result?.question_this_text_answers ||
-                  d.result?.target_id ||
-                  d.result?.basis ||
-                  row.provider),
-              "result",
-            ),
-            json("Normalized result", d.result),
-          );
-          panel.append(el("h3", "What this decision affected"));
-          const stage = d.stage_result || {};
-          if (stage.written) {
-            const w = stage.written;
-            panel.append(
-              el(
-                "p",
-                (d.result?.role_statement
-                  ? "Saved the role statement on "
-                  : "Saved the question on ") +
-                  (w.paragraph_id || w.section_id || w.group_id || "the stage record") +
-                  ".",
-              ),
-              json("Saved stage output", w),
-            );
-          }
-          if (stage.group)
-            panel.append(
-              el("p", "After reconciliation, " + stage.unit + " belonged to " + stage.group + "."),
-            );
-          if (stage.opposite) {
-            panel.append(
-              hint(
-                "The chosen candidate voted for " +
-                  (stage.opposite.target_id || "no match") +
-                  " in the opposite direction.",
-              ),
-              references([stage.opposite.attempt_id]),
-            );
-          }
-          if (stage.incoming?.length)
-            panel.append(
-              hint("Other candidates that voted for this source"),
-              references(stage.incoming.map((v) => v.attempt_id)),
-            );
-          if (!d.effects.length && !stage.written)
-            panel.append(
-              hint(
-                "No graph event cites this decision. See the request key above for the unit it addressed.",
-              ),
-            );
-          for (const e of d.effects) {
-            panel.append(
-              link(words(e.action) + " / " + e.event_id, () => jump(e.event_id)),
-              hint(explanation(e)),
-            );
-          }
-          panel.append(
-            el(
-              "h3",
-              row.provider === "deterministic"
-                ? "Python rule (no API call)"
-                : row.provider === "manual_recovery"
-                  ? "Saved manual recovery"
-                  : "Requests and responses",
-            ),
-          );
-          d.calls.forEach((c, i) => panel.append(renderCall(c, i === 0)));
-          panel.append(
-            json("Model and settings", d.model),
-            json("Eligible candidates", d.candidates),
-          );
-        } else if (mode === "events") {
-          const m = d.event.member || {};
-          const story =
-            unitLink(m.paper_id, m.unit_id) ||
-            unitLink(
-              d.event.paper_id || d.event.unit_paper_id,
-              d.event.unit_id || d.event.source_id,
-            );
-          if (story) panel.append(story);
-          panel.append(
-            el("div", explanation(d.event) || row.title, "result"),
-            hint("After this event: " + d.groups + " groups, " + d.edges + " edges."),
-            el("h3", "Linked decisions"),
-          );
-          panel.append(
-            d.attempts.length
-              ? references(d.attempts)
-              : hint("The journal records no decision ID for this event."),
-          );
-          if (Object.keys(d.affected).length)
-            panel.append(json("Group membership at this step", d.affected, true));
-          panel.append(json("Recorded event", d.event));
-        } else {
-          if (d.error) panel.append(el("div", "Provider error: " + d.error, "result"));
-          if (d.rejection)
-            panel.append(el("div", "Output rejected: " + d.rejection.reason, "result"));
-          panel.append(
-            el("h3", "Linked decisions in this revision"),
-            d.attempts.length
-              ? references(d.attempts)
-              : hint("No saved decision links to this record in this revision."),
-          );
-          panel.append(renderCall({ ...d, phase: "saved provider record" }, true));
-        }
-      } catch (e) {
-        if (token === detailToken) {
-          stop();
-          panel.textContent = e.message;
-        }
-      }
-    }
-    function shift(n) {
-      const i = visible.findIndex((r) => r.id === selection) + n;
-      if (i < 0 || i >= visible.length) {
-        stop();
+        state.outline = await get(base() + "/outline");
+      } catch (error) {
+        $("status").textContent = "Could not read this revision: " + error.message;
         return;
       }
-      select(visible[i].id);
-    }
-    $("play").onclick = () => {
-      if (timer) {
-        stop();
-        return;
-      }
-      if (selection === visible.at(-1)?.id) select(visible[0].id);
-      $("play").textContent = "Pause";
-      timer = setInterval(() => shift(1), 1400);
-    };
-    $("prev").onclick = () => {
-      stop();
-      shift(-1);
-    };
-    $("next").onclick = () => {
-      stop();
-      shift(1);
-    };
-    $("scrub").oninput = () => {
-      stop();
-      select(visible[+$("scrub").value].id);
-    };
-    $("nextPage").onclick = () => {
-      stop();
-      select(visible[(page + 1) * size].id);
-    };
-    $("prevPage").onclick = () => {
-      stop();
-      select(visible[(page - 1) * size].id);
-    };
-    document
-      .querySelectorAll("[data-mode]")
-      .forEach((b) => (b.onclick = () => showMode(b.dataset.mode)));
-    $("search").oninput = () => filter();
-    $("run").onchange = () => {
-      revOptions();
-      load(null);
-    };
-    $("rev").onchange = () => load(null);
-    async function init(refresh = false) {
-      try {
-        runs = await get("/trace/runs");
-        if (!runs.length) throw Error("No local run journals found.");
-        const initial = refresh ? $("run").value : params.get("run"),
-          rev = refresh ? $("rev").value : params.get("revision");
-        const names = [...new Set(runs.map((r) => r.run))];
-        $("run").replaceChildren(
-          ...names.map((n) => new Option(runs.find((r) => r.run === n).label, n)),
+      $("status").textContent = "";
+      const wanted =
+        state.unit && state.outline.papers.find((p) => p.paper_id === state.unit.split(":")[1]);
+      state.paper = (wanted || state.outline.papers[0] || {}).index;
+      draw();
+      if (wanted) openUnit(state.unit);
+      else {
+        state.unit = null;
+        $("right").replaceChildren(
+          el("p", "Pick a section or paragraph to see why it is grouped the way it is.", "hint"),
         );
-        if (names.includes(initial)) $("run").value = initial;
-        revOptions(rev);
-        if (!refresh && Object.hasOwn(modes, params.get("view"))) mode = params.get("view");
-        await load(refresh ? selection : params.get("record"));
-      } catch (e) {
-        $("problem").textContent = e.message;
       }
     }
-    $("refresh").onclick = () => init(true);
-    init();
+    function fillRevisions() {
+      const revs = runs.filter((r) => r.run === $("run").value);
+      $("rev").replaceChildren(
+        ...revs.map(
+          (r) => new Option(r.rev.replace("revision-", "revision ") + " / " + r.status, r.rev),
+        ),
+      );
+      $("rev").hidden = revs.length < 2;
+    }
+    (async () => {
+      runs = await get("/trace/runs");
+      const seen = new Set();
+      for (const r of runs) {
+        if (seen.has(r.run)) continue;
+        seen.add(r.run);
+        $("run").append(new Option(r.label, r.run));
+      }
+      if (params.get("run")) $("run").value = params.get("run");
+      fillRevisions();
+      if (params.get("revision")) $("rev").value = params.get("revision");
+      state.unit = params.get("unit");
+      $("run").onchange = () => {
+        state.unit = null;
+        fillRevisions();
+        loadRevision();
+      };
+      $("rev").onchange = loadRevision;
+      $("search").oninput = draw;
+      await loadRevision();
+    })();
   </script>
 </html>
