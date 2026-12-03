@@ -208,6 +208,35 @@
       font-size: 17px;
       margin-top: 18px;
     }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      margin: 6px 0 10px;
+    }
+    th,
+    td {
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      padding: 4px 8px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    th {
+      white-space: nowrap;
+    }
+    td button {
+      white-space: nowrap;
+    }
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    tr.me td {
+      background: var(--wash);
+      font-weight: 600;
+    }
     #scrub {
       flex: 1;
       min-width: 110px;
@@ -267,7 +296,7 @@
     <nav class="bar" aria-label="Trace views">
       <button data-mode="decisions">Decisions</button
       ><button data-mode="events">Graph replay</button
-      ><button data-mode="receipts">API archive</button>
+      ><button data-mode="receipts">API archive</button><button data-mode="units">Units</button>
     </nav>
     <div class="layout">
       <aside>
@@ -324,6 +353,12 @@
       events: "Graph events in recorded order. Inspect the group as it stood after each event.",
       receipts:
         "All saved provider records in the run cache, including errors and inherited records. These are not a count of calls billed to this revision.",
+      units:
+        "Every section and paragraph, with its matching story: shortlist, Jev yes/no scores, rankings, the picks made back, and why it joined, fanned in or stayed alone.",
+    };
+    const placeholders = {
+      receipts: "Provider, response ID, unlinked...",
+      units: "Paper, unit ID (s0002.p0004), title, alone...",
     };
     let runs = [],
       data,
@@ -397,8 +432,7 @@
       document
         .querySelectorAll("[data-mode]")
         .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-      $("search").placeholder =
-        mode === "receipts" ? "Provider, response ID, unlinked..." : "Paper, stage, outcome, ID...";
+      $("search").placeholder = placeholders[mode] || "Paper, stage, outcome, ID...";
       filter(key);
     }
     function filter(key) {
@@ -439,7 +473,9 @@
               ? words(r.stage) + " / " + r.status
               : mode === "events"
                 ? words(r.status)
-                : r.provider + " / " + r.title;
+                : mode === "units"
+                  ? r.title
+                  : r.provider + " / " + r.title;
           b.append(
             el("span", main),
             el(
@@ -448,13 +484,20 @@
                 r.id +
                 (mode === "receipts" ? "  |  " + (r.linked ? "linked" : "unlinked") : ""),
             ),
-            el("small", mode !== "receipts" ? r.title : r.status),
+            el(
+              "small",
+              mode === "units"
+                ? r.stage + " / " + r.status
+                : mode !== "receipts"
+                  ? r.title
+                  : r.status,
+            ),
           );
           return b;
         }),
       );
       const i = visible.findIndex((r) => r.id === selection);
-      $("player").hidden = mode === "receipts" || i < 0;
+      $("player").hidden = mode === "receipts" || mode === "units" || i < 0;
       $("stepLabel").textContent = mode === "events" ? "Event" : "Decision";
       $("prev").disabled = i <= 0;
       $("next").disabled = i >= count - 1;
@@ -467,7 +510,9 @@
         ? "events"
         : id.startsWith("receipt-")
           ? "receipts"
-          : "decisions";
+          : id.startsWith("unit:")
+            ? "units"
+            : "decisions";
       showMode(m, id);
     }
     function references(ids) {
@@ -502,6 +547,187 @@
       if (c.options) box.append(json("Candidate labels and graph IDs", c.options));
       if (c.receipts?.length) box.append(hint("Matching provider records"), references(c.receipts));
       return fold(c.provider + " / " + words(c.phase) + (c.cached ? " / cached" : ""), box, open);
+    }
+    // A table whose cells may be text or elements; `me` rows are highlighted.
+    function table(head, rows, me = () => false) {
+      const t = el("table"),
+        h = el("tr");
+      head.forEach((c) => h.append(el("th", c)));
+      t.append(h);
+      for (const row of rows) {
+        const tr = el("tr", null, me(row.data) ? "me" : "");
+        for (const c of row.cells) {
+          const td = el("td", null, typeof c === "number" ? "num" : "");
+          td.append(typeof c === "number" ? c.toFixed(2) : (c ?? ""));
+          tr.append(td);
+        }
+        t.append(tr);
+      }
+      return t;
+    }
+    const ref = (id) => (id ? link(id, () => jump(id)) : "");
+    // A unit story link for a record that names one paper and one unit.
+    function unitLink(paper, unit) {
+      if (!paper || !unit || unit.includes("-group-")) return null;
+      const id = "unit:" + paper + ":" + unit;
+      return data.units.some((u) => u.id === id)
+        ? link("Unit story: " + paper + " " + unit, () => jump(id))
+        : null;
+    }
+    function renderPick(p) {
+      if (p.close_call) return el("p", p.close_call, "hint");
+      const box = el("div");
+      box.append(
+        el(
+          "p",
+          words(p.direction) +
+            ": " +
+            p.chooser +
+            " picked " +
+            p.picked +
+            (p.gate != null ? "  (has-match gate " + p.gate.toFixed(2) + ")" : ""),
+        ),
+      );
+      box.append(ref(p.attempt_id));
+      if (p.ranking.length)
+        box.append(
+          table(
+            ["Jev ranking", "p"],
+            p.ranking.map((o) => ({ data: o, cells: [o.label, o.p] })),
+            (o) => o.label === p.picked,
+          ),
+        );
+      else if (p.yes_scores.length)
+        box.append(
+          table(
+            ["Yes/no score", ""],
+            p.yes_scores.map((o) => ({ data: o, cells: [o.label, o.score] })),
+          ),
+        );
+      return box;
+    }
+    function renderUnit(d, panel) {
+      const u = d.unit,
+        g = d.group;
+      panel.append(
+        el("div", u.paper_id + " / " + u.unit_id + " / " + u.level, "tag"),
+        el(
+          "h2",
+          u.level === "paragraph"
+            ? u.unit_id + " (paragraph " + (u.title || "?") + ")"
+            : u.title || u.unit_id,
+          "heading",
+        ),
+        el(
+          "div",
+          (g.members.length === 1 ? "Alone" : "In a group of " + g.members.length) +
+            " (" +
+            words(g.membership_role) +
+            "): " +
+            g.members.join(", "),
+          "result",
+        ),
+        hint(
+          Object.entries(d.papers)
+            .map(([k, v]) => k + " " + v)
+            .join("  |  "),
+        ),
+      );
+      if (u.role_statement)
+        panel.append(fold("Unit role (Claude)", el("p", u.role_statement), true));
+      if (g.role_statement) panel.append(fold("Group role (Claude)", el("p", g.role_statement)));
+      if (u.text) panel.append(fold("Text", el("div", u.text, "prose")));
+      if (d.other_runs.length > 1)
+        panel.append(
+          el("h3", "Same unit in other runs"),
+          table(
+            ["Run", "Grouped with"],
+            d.other_runs.map((r) => ({
+              data: r,
+              cells: [r.run + " / " + r.revision, r.others.join(", ") || "alone"],
+            })),
+            (r) => r.run === $("run").value,
+          ),
+        );
+      for (const r of d.rounds) {
+        panel.append(
+          el("h3", "P" + r.paper_index + " " + r.paper + (r.own ? " (its own paper)" : "")),
+          el("div", r.verdict, "result"),
+        );
+        const box = el("div");
+        if (r.shortlist)
+          box.append(
+            fold(
+              "Shortlist: " +
+                r.shortlist.options.filter((o) => o.kept).length +
+                " of " +
+                r.shortlist.candidate_count +
+                " kept",
+              table(
+                ["Group", "p", "Kept"],
+                r.shortlist.options.map((o) => ({
+                  data: o,
+                  cells: [o.label, o.p, o.kept ? "yes" : "dropped"],
+                })),
+              ),
+            ),
+          );
+        if (r.yes_no.length) {
+          const rows = [...r.yes_no].sort((a, b) => b.score - a.score);
+          box.append(
+            fold(
+              "Jev yes/no: " +
+                rows.filter((y) => y.yes).length +
+                " of " +
+                rows.length +
+                " yes (> 0.5)",
+              table(
+                ["Asked", "Other side", "Score", "Answer", "Attempt"],
+                rows.map((y) => ({
+                  data: y,
+                  cells: [y.asked, y.other, y.score, y.yes ? "yes" : "no", ref(y.attempt_id)],
+                })),
+                (y) => y.yes,
+              ),
+              r.own,
+            ),
+          );
+        }
+        if (r.picks.length) {
+          const p = el("div");
+          r.picks.forEach((x) => p.append(renderPick(x)));
+          box.append(fold("Its own pick", p, true));
+        }
+        if (r.picked_by.length) {
+          const picks = r.picked_by.filter((p) => !p.close_call);
+          box.append(
+            fold(
+              "Picks made among it and other options (" + picks.length + ")",
+              table(
+                ["Chooser", "Picked", "p for this unit", "Attempt"],
+                picks.map((p) => ({
+                  data: p,
+                  cells: [p.chooser, p.picked, p.my_p ?? "", ref(p.attempt_id)],
+                })),
+                (p) => p.picked_me,
+              ),
+              r.own,
+            ),
+          );
+          r.picked_by.filter((p) => p.close_call).forEach((p) => box.append(renderPick(p)));
+        }
+        box.append(
+          fold(
+            "Timeline (" + r.timeline.length + " events)",
+            table(
+              ["Event", "What happened"],
+              r.timeline.map((t) => ({ data: t, cells: [ref(t.event_id), t.text] })),
+              (t) => t.me,
+            ),
+          ),
+        );
+        panel.append(box);
+      }
     }
     function explanation(e) {
       if (e.action === "match_recorded")
@@ -547,7 +773,15 @@
           ),
           hint(modes[mode]),
         );
+        if (mode === "units") {
+          panel.replaceChildren();
+          renderUnit(d, panel);
+          return;
+        }
         if (mode === "decisions") {
+          const [paper, , , unit] = row.title.split(":");
+          const story = unitLink(paper, unit);
+          if (story) panel.append(story);
           panel.append(
             el("small", row.title, "heading"),
             el(
@@ -626,6 +860,14 @@
             json("Eligible candidates", d.candidates),
           );
         } else if (mode === "events") {
+          const m = d.event.member || {};
+          const story =
+            unitLink(m.paper_id, m.unit_id) ||
+            unitLink(
+              d.event.paper_id || d.event.unit_paper_id,
+              d.event.unit_id || d.event.source_id,
+            );
+          if (story) panel.append(story);
           panel.append(
             el("div", explanation(d.event) || row.title, "result"),
             hint("After this event: " + d.groups + " groups, " + d.edges + " edges."),

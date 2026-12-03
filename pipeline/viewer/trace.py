@@ -4,13 +4,14 @@ import hashlib
 import json
 import re
 from collections import defaultdict
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 from ..files import read_json
 from ..incremental_graph.graph import graph_from_events
 from ..providers.jev import encode_request
 from ..providers.jev_store import JevStore
+from . import unit_story
 
 
 def inside(root, path):
@@ -119,6 +120,17 @@ class Trace:
                     )
                 )
 
+    @cached_property
+    def replay(self):
+        return unit_story.Replay(self.events)
+
+    @cached_property
+    def texts(self):
+        return unit_story.paper_texts(self.revision)
+
+    def unit(self, key):
+        return unit_story.story(self, key)
+
     def index(self):
         rows = []
         for key, a in self.attempts.items():
@@ -154,6 +166,7 @@ class Trace:
             receipts=self.archive,
             failure=read_json(failure) if failure.is_file() else None,
             sample_note=read_json(sample).get("description") if sample.is_file() else None,
+            units=unit_story.units(self),
             events=[
                 dict(
                     id=e["event_id"],

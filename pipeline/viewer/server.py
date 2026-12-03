@@ -26,7 +26,9 @@ class RunCatalog:
     def label(self, run: str) -> str:
         metadata = self.root / run / "viewer.json"
         if not metadata.exists():
-            return run
+            from .package_catalog import LABELS  # the same names the run inspector shows
+
+            return LABELS.get(run, run)
         if not metadata.resolve().is_relative_to(self.root):
             raise ValueError("Viewer metadata must stay inside the runs directory")
         value = read_json(metadata)
@@ -171,7 +173,7 @@ def handler_for(catalog):
                 return self.send_json(trace.revisions(catalog.root))
             match = re.fullmatch(
                 r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})"
-                r"(?:/((?:attempt|event)-[0-9]+|receipt-[a-f0-9]{20}))?",
+                r"(?:/((?:attempt|event)-[0-9]+|receipt-[a-f0-9]{20}|unit:[\w-]+:[\w.-]+))?",
                 path,
             )
             if not match:
@@ -181,8 +183,13 @@ def handler_for(catalog):
                 data = trace.load(catalog.root, run, rev)
                 if not key:
                     return self.send_json(data.index())
-                detail = {"attempt": data.decision, "event": data.event, "receipt": data.receipt}
-                return self.send_json(detail[key.split("-")[0]](key))
+                detail = {
+                    "attempt": data.decision,
+                    "event": data.event,
+                    "receipt": data.receipt,
+                    "unit": data.unit,
+                }
+                return self.send_json(detail[re.split("[-:]", key)[0]](key))
             except KeyError:
                 return self.send_error(404, "Unknown trace record")
 
