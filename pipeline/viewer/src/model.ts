@@ -62,6 +62,35 @@ export function buildSectionMap(papers: Paper[], sectionGroups: Group[]) {
   };
 }
 
+export interface Splits {
+  // Section key -> its own group, then each group one of its subsections went to.
+  sections: Map<string, GroupEntry[]>;
+  // Paragraph key -> the section group its rescued subsection went to.
+  paragraphs: Map<string, GroupEntry>;
+}
+
+// Subsection rescue: a section stays in its own group while a subsection's paragraphs
+// sit in another; the section is drawn in every group's color.
+export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): Splits {
+  const splits: Splits = { sections: new Map(), paragraphs: new Map() };
+  for (const entry of sectionMap.groups.values())
+    for (const sub of ("subsections" in entry.group && entry.group.subsections) || []) {
+      const key = unitKey(sub.paper, sub.section_id);
+      const own = sectionMap.membership.get(key);
+      if (!own) throw new Error("Unknown rescued subsection");
+      if (!splits.sections.has(key)) splits.sections.set(key, [own]);
+      splits.sections.get(key)!.push(entry);
+      for (const id of sub.paragraph_ids) splits.paragraphs.set(unitKey(sub.paper, id), entry);
+    }
+  return splits;
+}
+
+export function splitStripe(entries: GroupEntry[]): string {
+  const step = 100 / entries.length;
+  const stops = entries.map((e, i) => `${e.color} ${i * step}% ${(i + 1) * step}%`);
+  return `linear-gradient(to bottom, ${stops.join(", ")})`;
+}
+
 // The pattern board for a section checkpoint: every section group is a structural
 // block, matched or not. No paragraph groups exist before paragraph matching runs.
 export function buildSectionBoardModel(papers: Paper[], sectionGroups: Group[]): Model {

@@ -31,11 +31,19 @@ def export_revision(dataset_dir: Path, graph: RoleGraph, papers: list[Paper]) ->
         write_json(dataset_dir / filename, _viewer_paper(paper))
     write_json(dataset_dir / "manifest.json", manifest)
 
+    # A rescued subsection's paragraphs sit under another section group; its section
+    # then spans its own group and each group a subsection went to.
+    spans: dict[tuple[str, str], list[str]] = {}
+    for node_id, data in graph.nodes("section"):
+        for subsection in data.get("subsections", []):
+            key = (subsection["paper_id"], subsection["section_id"])
+            spans.setdefault(key, [subsection["from_group_id"]]).append(node_id)
+
     paragraph_groups: list[dict[str, Any]] = []
     paragraph_singletons: list[dict[str, Any]] = []
     section_groups: list[dict[str, Any]] = []
     for node_id, data in graph.nodes():
-        group = _viewer_group(node_id, data, section_lookup, paragraph_lookup)
+        group = _viewer_group(node_id, data, section_lookup, paragraph_lookup, spans)
         if data["level"] == "section":
             section_groups.append(group)
         elif len({member["paper"] for member in group["members"]}) == 1:
@@ -105,7 +113,9 @@ def _viewer_group(
     data: dict[str, Any],
     section_lookup: dict[tuple[str, str], Any],
     paragraph_lookup: dict[tuple[str, str], tuple[Any, Any]],
+    spans: dict[tuple[str, str], list[str]] | None = None,
 ) -> dict[str, Any]:
+    spans = spans or {}
     members = []
     for member in data["members"]:
         paper_id = member["paper_id"]
@@ -120,6 +130,11 @@ def _viewer_group(
                     "tag": section.role_statement,
                     "unit_type": section.kind,
                     "ordinal": section.ordinal,
+                    **(
+                        {"spans_group_ids": spans[(paper_id, unit_id)]}
+                        if (paper_id, unit_id) in spans
+                        else {}
+                    ),
                 }
             )
         else:
@@ -134,9 +149,21 @@ def _viewer_group(
                     "ordinal": paragraph.ordinal,
                 }
             )
-    return {
+    group = {
         "group_id": node_id,
         "role_statement": data.get("role_statement") or node_id,
         "parent_group_id": data.get("parent_id"),
         "members": members,
     }
+    if data.get("subsections"):
+        group["subsections"] = [
+            {
+                "paper": subsection["paper_id"],
+                "section_id": subsection["section_id"],
+                "subsection_id": subsection["subsection_id"],
+                "from_group_id": subsection["from_group_id"],
+                "paragraph_ids": subsection["paragraph_ids"],
+            }
+            for subsection in data["subsections"]
+        ]
+    return group

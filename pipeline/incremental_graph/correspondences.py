@@ -17,10 +17,17 @@ def build_correspondences(
     """Return shared nodes with one-way additions distinguished from reciprocity."""
 
     fan_in_events = [event for event in events if event["action"] == "paragraph_fan_in_added"]
+    fan_in_events = [
+        event
+        for event in fan_in_events
+        if _find_member(graph, event["node_id"], event["paper_id"], event["unit_id"])
+    ]
     fan_in_by_node: dict[str, list[dict[str, Any]]] = defaultdict(list)
     fan_in_members: set[tuple[str, str]] = set()
     for event in fan_in_events:
         member = _find_member(graph, event["node_id"], event["paper_id"], event["unit_id"])
+        if member is None:
+            continue  # It later left the group (a rescued subsection's paragraph).
         fan_in_members.add((event["paper_id"], event["unit_id"]))
         fan_in_by_node[event["node_id"]].append(
             {
@@ -75,6 +82,7 @@ def build_correspondences(
                 "members": data["members"],
                 "fan_in": fan_in_by_node.get(group_id, []),
                 "cells": dict(cells),
+                **({"subsections": data["subsections"]} if data.get("subsections") else {}),
             }
         )
 
@@ -98,11 +106,16 @@ def _find_member(
     node_id: str,
     paper_id: str,
     unit_id: str,
-) -> dict[str, Any]:
+) -> dict[str, Any] | None:
+    if node_id not in graph.graph:
+        return None
     return next(
-        member
-        for member in graph.members(node_id)
-        if member["paper_id"] == paper_id and member["unit_id"] == unit_id
+        (
+            member
+            for member in graph.members(node_id)
+            if member["paper_id"] == paper_id and member["unit_id"] == unit_id
+        ),
+        None,
     )
 
 

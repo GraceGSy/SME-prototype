@@ -25,6 +25,11 @@ def source_address(paper: str, section: int, paragraph: int = 0, *, numbers=None
     return f"{doc}{section}" + (f".{paragraph}" if paragraph else "")
 
 
+def subsection_address(section_address: str, subsection_id: str) -> str:
+    """`B2.ss0001`: a subsection's own row beside its section's address."""
+    return f"{section_address}.{subsection_id.rsplit('.', 1)[-1]}"
+
+
 def _is_group(node: dict) -> bool:
     return len(node.get("members", ())) > 1
 

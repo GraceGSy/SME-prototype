@@ -37,9 +37,23 @@ export const groupSchema = z.strictObject({
         tag: z.string(),
         unit_type: kind,
         ordinal,
+        // A section whose rescued subsection went to other section groups.
+        spans_group_ids: z.array(id).optional(),
       }),
     )
     .min(1),
+  // Subsections of other groups' sections that this section group took in.
+  subsections: z
+    .array(
+      z.strictObject({
+        paper: id,
+        section_id: id,
+        subsection_id: id,
+        from_group_id: id,
+        paragraph_ids: z.array(id).min(1),
+      }),
+    )
+    .optional(),
 });
 const legacyGroupSchema = groupSchema
   .omit({ role_statement: true })

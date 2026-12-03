@@ -79,6 +79,14 @@ def main() -> None:
         "group (the check is on by default)",
     )
     start.add_argument(
+        "--subsection-rescue",
+        action="store_true",
+        default=None,
+        help="After a paper's paragraphs are matched, let a subsection with fewer than half "
+        "of its paragraphs matched ask whether it belongs to another section group (off by "
+        "default)",
+    )
+    start.add_argument(
         "--section-fan-in",
         dest="fan_in",
         action="store_true",
@@ -134,6 +142,7 @@ def main() -> None:
             sections_only=args.sections_only,
             fan_in=args.fan_in,
             fan_in_check=args.fan_in_check,
+            subsection_rescue=args.subsection_rescue,
             jev_long_context_retry=args.jev_long_context,
             close_call_margin=args.close_call_margin,
             shortlist=args.shortlist,

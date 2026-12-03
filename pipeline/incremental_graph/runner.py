@@ -19,8 +19,10 @@ from .judgments import CachedJudgments, JudgmentProvider, inherited_structural_m
 from .match_rules import (
     adjacent_core_anchors,
     adjacent_paragraph_fan_in,
+    counts_as_matched,
     reciprocal_matches,
     recovery_admission,
+    rescue_triggered,
 )
 from .models import (
     Granularity,
@@ -31,9 +33,12 @@ from .models import (
     MatchDecision,
     MatchDirection,
     Paper,
+    Paragraph,
     Phase,
     PipelineConfig,
+    Section,
     StageConfig,
+    Subsection,
 )
 from .singleton_report import write_singleton_report
 
@@ -102,6 +107,8 @@ class IncrementalGraphRunner:
                 continue  # Recursive reparenting also makes paragraph decisions.
             self._recurse_reparented_sections(insertion)
             self._run_phase("paragraph", insertion)
+            if self.config.subsection_rescue and self.max_granularity != "paragraph":
+                self._rescue_subsections(insertion)
         self.journal.finalize()
         if sections_only:
             if self.config.close_call_margin:
@@ -341,12 +348,23 @@ class IncrementalGraphRunner:
         return self._rerepresent_singletons(stage, insertion, "paragraph")
 
     def _rerepresent_singletons(
-        self, stage: StageConfig, insertion: InsertionState, level: str
+        self,
+        stage: StageConfig,
+        insertion: InsertionState,
+        level: str,
+        only: set[str] | None = None,
     ) -> dict[str, Any]:
-        """Apply reciprocal top-1 decisions from one frozen per-insertion snapshot."""
+        """Apply reciprocal top-1 decisions from one frozen per-insertion snapshot.
+
+        ``only`` limits recovery to these groups of one (a rescued subsection's paragraphs).
+        """
         nodes = dict(self.role_graph.nodes(level))
         fan_in = self._fan_in(level)
-        singletons = [node_id for node_id, data in nodes.items() if len(data["members"]) == 1]
+        singletons = [
+            node_id
+            for node_id, data in nodes.items()
+            if len(data["members"]) == 1 and (only is None or node_id in only)
+        ]
         established = [node_id for node_id, data in nodes.items() if len(data["members"]) > 1]
         eligible = {
             source_id: [
@@ -638,7 +656,8 @@ class IncrementalGraphRunner:
         for merge in pending:
             owner = self.insertions_by_paper[merge["paper_id"]]
             section = next(s for s in owner.paper.sections if s.id == merge["unit_id"])
-            unit_ids = [p.id for p in section.paragraphs]
+            # Paragraphs a rescued subsection took to another section group stay there.
+            unit_ids = [p.id for p in section.paragraphs if p.id not in owner.paragraph_owners]
             if merge.get("absorbed"):
                 # An absorbed group may already have matched some of these paragraphs
                 # across papers; those groups moved with it. Match the paragraphs that
@@ -704,6 +723,200 @@ class IncrementalGraphRunner:
                 }
             )
         self.journal.stage(insertion.paper_index, "recursive_paragraph_matching", results)
+
+    def _rescue_subsections(self, insertion: InsertionState) -> None:
+        """Let a mostly unmatched subsection ask whether it belongs to another section group.
+
+        After this paper's paragraphs are matched and recovered, a subsection with fewer
+        than half of its paragraphs matched is read as one section-level unit and goes
+        through the usual section steps (shortlist, yes/no, ranking, close calls) against
+        every section group except its own section's. Its pick alone decides: no pick back
+        is needed. On a pick its paragraphs leave their groups and are matched again inside
+        the chosen section group; the section itself stays in its own group.
+        """
+        paper = insertion.paper
+        results = []
+        for section in paper.sections:
+            own_group = insertion.section_assignments[section.id]
+            for subsection in section.subsections:
+                paragraphs = self.evidence.subsection_paragraphs(section, subsection)
+                if not paragraphs:
+                    continue
+                matched = [
+                    p.id
+                    for p in paragraphs
+                    if counts_as_matched(
+                        self.role_graph.members(insertion.paragraph_assignments[p.id]),
+                        paper.paper_id,
+                        p.id,
+                    )
+                ]
+                record: dict[str, Any] = dict(
+                    paper_index=insertion.paper_index,
+                    level="section",
+                    paper_id=paper.paper_id,
+                    section_id=section.id,
+                    subsection_id=subsection.id,
+                    section_group_id=own_group,
+                    paragraph_ids=[p.id for p in paragraphs],
+                    matched_ids=matched,
+                    matched_fraction=round(len(matched) / len(paragraphs), 4),
+                    triggered=rescue_triggered(len(matched), len(paragraphs)),
+                )
+                if record["triggered"]:
+                    record.update(self._ask_subsection(insertion, section, subsection, own_group))
+                self.journal.event("subsection_rescue_checked", **record)
+                results.append(record)
+                if record.get("target_group_id"):
+                    record.update(
+                        self._move_subsection(insertion, section, subsection, paragraphs, record)
+                    )
+        self.journal.stage(insertion.paper_index, "subsection_rescue", results)
+
+    def _ask_subsection(
+        self, insertion: InsertionState, section: Section, subsection: Subsection, own_group: str
+    ) -> dict[str, Any]:
+        """One section-level decision for a subsection; returns the fields for its event."""
+        paper = insertion.paper
+        # Groups made only of this paper's own sections are not a match across papers.
+        candidates = [
+            group_id
+            for group_id, data in self.role_graph.nodes("section")
+            if group_id not in (own_group, self.shared_root_id)
+            and any(m["paper_id"] != paper.paper_id for m in data["members"])
+        ]
+        if not candidates:
+            return {"outcome": "no_candidates", "candidate_ids": []}
+        role_statement, role_attempt_id = self._role_statement(
+            self._stage("generate_section_role_statements"),
+            insertion,
+            subsection.id,
+            {
+                "paper": self.evidence.paper_context(paper),
+                "section": self.evidence.subsection_context(paper.paper_id, section.id, subsection),
+            },
+        )
+        focus = self.evidence.subsection_match_context(
+            paper.paper_id, section.id, subsection, role_statement
+        )
+        matching = self._stage("match_sections")
+        scope = {**self.evidence.scope_context("section", None), "match_mode": "subsection_rescue"}
+        if self._uses_pairwise(insertion):
+            batch = self._pairwise_batch(
+                matching,
+                insertion,
+                scope=scope,
+                directions=("new_to_group", "group_to_new"),
+                sources=[subsection.id],
+                targets=candidates,
+                eligible={subsection.id: candidates},
+                reverse_eligible=lambda source_id, group_id: False,  # One-way pick only.
+                source_context=lambda source_id, selectable: focus,
+                target_context=lambda group_id, selectable: self.evidence.match_group_context(
+                    group_id, selectable=selectable
+                ),
+            )
+            decision = batch.forward.get(subsection.id)
+        else:
+            decision = self._match(
+                matching,
+                insertion,
+                direction="new_to_group",
+                source_id=subsection.id,
+                allowed_ids=candidates,
+                context={
+                    "scope": scope,
+                    "focus": focus,
+                    "candidates": [
+                        self.evidence.match_group_context(group_id, selectable=True)
+                        for group_id in candidates
+                    ],
+                },
+            )
+        target_id = decision.target_id if decision else None
+        return {
+            "outcome": "reassigned" if target_id else "no_pick",
+            "candidate_ids": candidates,
+            "role_statement": role_statement,
+            "role_attempt_id": role_attempt_id,
+            "target_group_id": target_id,
+            "attempt_id": decision.attempt_id if decision else None,
+        }
+
+    def _move_subsection(
+        self,
+        insertion: InsertionState,
+        section: Section,
+        subsection: Subsection,
+        paragraphs: list[Paragraph],
+        record: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Take a subsection's paragraphs to its chosen section group and match them there."""
+        paper_id = insertion.paper.paper_id
+        target_id = record["target_group_id"]
+        left = set()
+        for paragraph in paragraphs:
+            node_id = insertion.paragraph_assignments.pop(paragraph.id)
+            if not self.role_graph.remove_member(
+                node_id,
+                paper_id,
+                paragraph.id,
+                paper_index=insertion.paper_index,
+                reason="subsection_rescue",
+            ):
+                left.add(node_id)
+            insertion.paragraph_owners[paragraph.id] = target_id
+        self.role_graph.assign_subsection(
+            target_id,
+            {
+                "paper_id": paper_id,
+                "section_id": section.id,
+                "subsection_id": subsection.id,
+                "from_group_id": record["section_group_id"],
+                "paragraph_ids": [p.id for p in paragraphs],
+            },
+            paper_index=insertion.paper_index,
+            attempt_id=record["attempt_id"],
+            role_attempt_id=record["role_attempt_id"],
+        )
+        unit_ids = [p.id for p in paragraphs]
+        batch = self._match_units(
+            self._stage("match_paragraphs"),
+            insertion,
+            "paragraph",
+            target_id,
+            unit_ids,
+            self.role_graph.paragraph_groups_for_section(target_id, paper_id),
+        )
+        insertion.paragraph_assignments.update(
+            self._reconcile(insertion, level="paragraph", parent_id=target_id, batch=batch)
+        )
+        alone = {
+            insertion.paragraph_assignments[unit_id]
+            for unit_id in unit_ids
+            if len(self.role_graph.members(insertion.paragraph_assignments[unit_id])) == 1
+        }
+        recovery = (
+            self._rerepresent_singletons(
+                self._stage("rerepresent_paragraph_singletons"), insertion, "paragraph", alone
+            )
+            if alone
+            else None
+        )
+        changed = {insertion.paragraph_assignments[unit_id] for unit_id in unit_ids} | {
+            node_id for node_id in left if node_id in self.role_graph.graph
+        }
+        self._generate_group_role_statements(
+            self._stage("regenerate_rerepresented_paragraph_role_statements"),
+            insertion,
+            "paragraph",
+            group_ids=sorted(changed),
+        )
+        return {
+            "matching": self._match_batch_dump(batch),
+            "recovery": recovery,
+            "paragraph_groups": {u: insertion.paragraph_assignments[u] for u in unit_ids},
+        }
 
     def _reconcile_paragraphs(
         self, stage: StageConfig, insertion: InsertionState

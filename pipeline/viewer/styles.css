@@ -949,6 +949,22 @@ html[data-public-catalog] #restartTutorial {
   color: #6c757d;
   font-weight: 700;
 }
+.paper-map-split {
+  display: inline-block;
+  width: 7px;
+  height: 1.1em;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: -2px;
+}
+.paper-map-moved {
+  margin-bottom: 4px;
+  padding-left: 5px;
+  border-left: 3px solid var(--moved-color);
+  color: #495057;
+  font-size: 9.5px;
+  font-weight: 650;
+}
 .paper-map-paragraph-meta {
   display: flex;
   justify-content: space-between;

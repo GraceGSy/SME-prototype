@@ -3,7 +3,7 @@
 from collections import defaultdict
 from itertools import groupby
 
-from .evidence_encoding import source_address
+from .evidence_encoding import source_address, subsection_address
 from .match_evidence import candidate_handle
 
 
@@ -65,6 +65,13 @@ def _unpositioned(nodes, level):
     return "\n\n".join([blocks[0], "Candidates", *blocks[1:]]), labels
 
 
+def _section_address(unit, numbers):
+    address = source_address(*_location(unit), numbers=numbers)
+    if unit.get("unit_kind") == "subsection":
+        return subsection_address(address, unit["section_id"])
+    return address
+
+
 def _section_outline(context, outline):
     sections = outline["sections"]
     groups = outline["groups"]
@@ -72,8 +79,7 @@ def _section_outline(context, outline):
     owners, labels = {}, {}
     for index, node in enumerate([context["focus"], *context["candidates"]]):
         members = [
-            source_address(*_location(unit), numbers=outline["numbers"])
-            for unit in node.get("members", [node])
+            _section_address(unit, outline["numbers"]) for unit in node.get("members", [node])
         ]
         label = members[0] if len(members) == 1 else "Group " + group_names[frozenset(members)]
         if index:

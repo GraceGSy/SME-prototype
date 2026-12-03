@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from .evidence_encoding import source_address
+from .evidence_encoding import source_address, subsection_address
 from .graph import RoleGraph
-from .models import InsertionState, Paper, Paragraph, Section
+from .models import InsertionState, Paper, Paragraph, Section, Subsection
 
 
 class Evidence:
@@ -88,7 +88,8 @@ class Evidence:
             "unit_kind": "paragraph",
             "parent_unit_id": owner.id,
             "family_id": owner.family_id,
-            "owner_group_id": insertion.section_assignments[owner.id],
+            "owner_group_id": insertion.paragraph_owners.get(unit_id)
+            or insertion.section_assignments[owner.id],
         }
 
     def section_context(self, paper_id: str, section_id: str) -> dict[str, Any]:
@@ -207,6 +208,44 @@ class Evidence:
             context["selection_id"] = group_id
         return context
 
+    @staticmethod
+    def subsection_paragraphs(section: Section, subsection: Subsection) -> list[Paragraph]:
+        return [p for p in section.paragraphs if p.id.startswith(subsection.id + ".p")]
+
+    def subsection_context(
+        self, paper_id: str, section_id: str, subsection: Subsection, role_statement: str = ""
+    ) -> dict[str, Any]:
+        """A subsection read as one section-level unit: its own paragraphs, in order."""
+        section = self.section_lookup[(paper_id, section_id)]
+        paragraphs = self.subsection_paragraphs(section, subsection)
+        title = f"{subsection.number} {subsection.label}".strip()
+        return {
+            "paper_id": paper_id,
+            "paper_key": self.paper_keys[paper_id],
+            "section_id": subsection.id,
+            "section_label": f"{section.label} > {title}" if title else section.label,
+            "unit_kind": "subsection",
+            "parent_unit_id": section.id,
+            "family_id": section.family_id,
+            "ordinal": section.ordinal,
+            "role_statement": role_statement,
+            "full_text": "\n\n".join(p.text for p in paragraphs),
+        }
+
+    def subsection_match_context(
+        self, paper_id: str, section_id: str, subsection: Subsection, role_statement: str
+    ) -> dict[str, Any]:
+        index = self.section_positions[paper_id, section_id]
+        section = self.section_lookup[(paper_id, section_id)]
+        return {
+            **self.subsection_context(paper_id, section_id, subsection, role_statement),
+            "source_section": index,
+            "source_spans": [
+                (index, self.paragraph_positions[paper_id, p.id] + 1, len(p.text))
+                for p in self.subsection_paragraphs(section, subsection)
+            ],
+        }
+
     def match_unit_context(
         self, paper_id: str, unit_id: str, level: str, *, selectable: bool = False
     ) -> dict[str, Any]:
@@ -309,8 +348,39 @@ class Evidence:
                 }
         annotations = {"groups": groups, "numbers": dict(self.section_numbers)}
         if section_level:
+            focus = context["focus"]
+            if focus.get("unit_kind") == "subsection":
+                sections = self._split_subsection(sections, focus)
             return {**annotations, "sections": sections}
         return {**annotations, "units": metadata, "paragraphs": paragraphs}
+
+    def _split_subsection(self, sections: dict, focus: dict[str, Any]) -> dict:
+        """Show a focus subsection as its own row, and its section without it.
+
+        Each paragraph still appears once: the subsection's paragraphs under the focus
+        row, the rest of its section as context.
+        """
+        parent = self.section_lookup[(focus["paper_id"], focus["parent_unit_id"])]
+        address = self.address(focus["paper_key"], focus["source_section"])
+        own = subsection_address(address, focus["section_id"])
+        paper, heading, role, _ = sections[address]
+        rest = "\n\n".join(
+            p.text for p in parent.paragraphs if not p.id.startswith(focus["section_id"] + ".p")
+        )
+        split = {}
+        for key, value in sections.items():
+            if key != address:
+                split[key] = value
+                continue
+            split[key] = (paper, f"{heading} (without {own}, the focus)", role, rest)
+            title = focus["section_label"].split(" > ", 1)[-1]
+            split[own] = (
+                paper,
+                f"{heading} > {title}",
+                focus["role_statement"],
+                focus["full_text"],
+            )
+        return split
 
     def latest_paper_context(self, group_id: str) -> dict[str, Any]:
         """The full paper of a node's latest member; member passages appear only once."""

@@ -16,7 +16,7 @@ from ..document import (
 )
 from ..files import read_json
 from ..source_review import require_approved
-from .models import Granularity, Paper, PaperManifest, Paragraph, Section
+from .models import Granularity, Paper, PaperManifest, Paragraph, Section, Subsection
 
 
 class InputError(ValueError):
@@ -115,6 +115,15 @@ def _from_section_documents(
                 ordinal=len(sections) + 1,
                 kind="section",
                 family_id=section_unit.unit_id,
+                subsections=[
+                    Subsection(
+                        id=unit.unit_id,
+                        number=unit.source["section_number"] or "",
+                        label=unit.name,
+                    )
+                    for unit in family
+                    if unit.unit_type == "subsection"
+                ],
             )
         )
     return Paper(paper_id=paper_id, title=title, sections=sections)

@@ -52,6 +52,8 @@ class Replay:
         self.role_history = defaultdict(list)  # node -> every role statement, oldest first
         self.fan_in = {}  # unit -> direction of the fan-in that moved it
         self.recovered = set()  # units moved by singleton recovery (re-representation)
+        self.split = defaultdict(list)  # section -> section groups its subsections went to
+        self.rescued = {}  # paragraph -> section group its rescued subsection went to
         self.labels = []  # per event: {node: members label} just before the event applied
         self.homes = defaultdict(list)  # unit -> [(event index, node)] in order
         for i, e in enumerate(events):
@@ -78,6 +80,18 @@ class Replay:
                 self.role_history[e["node_id"]].append(e["role_statement"])
             elif e["action"].endswith("fan_in_added"):
                 self.fan_in[(e["paper_id"], e["unit_id"])] = e.get("direction")
+            elif e["action"] in ("member_removed", "node_removed"):
+                # A rescued subsection's paragraph leaves; it is placed again later.
+                key = (e["member"]["paper_id"], e["member"]["unit_id"])
+                self.members[e["node_id"]] = [m for m in self.members[e["node_id"]] if m != key]
+                for marks in (self.fan_in, self.roles):
+                    marks.pop(key, None)
+                self.recovered.discard(key)
+            elif e["action"] == "subsection_reassigned":
+                sub = e["subsection"]
+                self.split[(sub["paper_id"], sub["section_id"])].append(e["node_id"])
+                for paragraph in sub["paragraph_ids"]:
+                    self.rescued[(sub["paper_id"], paragraph)] = e["node_id"]
             for m in joined:
                 key = (m["paper_id"], m["unit_id"])
                 self.units.setdefault(key, {"level": e["level"] if "level" in e else None})
@@ -205,16 +219,22 @@ class Story:
 
     def about_me(self, e):
         """Events that move this unit itself, as opposed to its group."""
+        if e["action"].startswith("subsection_"):
+            sub = e.get("subsection") or e
+            return self.key[0] == sub["paper_id"] and self.key[1] in (
+                sub["section_id"],
+                *sub["paragraph_ids"],
+            )
         members = [e.get("member") or {}, *e.get("members", [])]
         if any((m.get("paper_id"), m.get("unit_id")) == self.key for m in members):
             return True
         return e["action"].endswith("fan_in_added") and (e["paper_id"], e["unit_id"]) == self.key
 
     def mine(self, e, i):
+        if self.about_me(e):
+            return True  # Subsection events reach both its section and its paragraphs.
         if e.get("level", self.level) != self.level:
             return False
-        if self.about_me(e):
-            return True
         if e["action"].endswith("fan_in_added"):
             return False  # another unit's fan-in; its member_added/node_merged names the group
         if any(self.is_me(e, i, e.get(f)) for f in GROUP_FIELDS + ("source_group_id",)):
@@ -288,6 +308,33 @@ class Story:
                 )
             verdict = "yes" if e["score"] > YES else "no"
             return f"Fan-in check: Jev yes/no {e['score']:.2f} ({verdict}) for {who} → {group}"
+        if a == "subsection_rescue_checked":
+            sub = e["subsection_id"].rsplit(".", 1)[-1]
+            count = f"{len(e['matched_ids'])} of {len(e['paragraph_ids'])} paragraphs"
+            if not e["triggered"]:
+                return f"Subsection {sub}: {count} matched, at least half, so it stayed."
+            asked = (
+                f"Subsection {sub} had only {count} matched, so it asked as one unit whether "
+                "it belongs to another section group"
+            )
+            if e.get("outcome") == "reassigned":
+                return f"{asked}: it picked {n(e['target_group_id'])}."
+            if e.get("outcome") == "no_candidates":
+                return f"{asked}, but no other section group spans papers yet."
+            return f"{asked}: none fit, so nothing changed."
+        if a == "subsection_reassigned":
+            sub = e["subsection"]
+            return (
+                f"Subsection {sub['subsection_id'].rsplit('.', 1)[-1]} moved to {n(e['node_id'])}; "
+                f"its paragraphs are matched again there. The section stays in "
+                f"{n(sub['from_group_id'])}."
+            )
+        if a in ("member_removed", "node_removed"):
+            m = e["member"]
+            return (
+                f"{self.replay.unit_label(m['paper_id'], m['unit_id'])} left {n(e['node_id'])}: "
+                "its subsection moved to another section group."
+            )
         if a == "projected_edge_ignored":
             return (
                 f"{n(e['source_group_id'])} picked {n(e['selected_unit_id'])}, but that unit "
@@ -390,6 +437,11 @@ class Story:
             r = rounds[k]
             r.update(paper_index=k, paper=self.replay.papers[k][1], own=k == self.paper_index)
             v = self.verdict(r)
+            moved = [t for t in r["timeline"] if t["action"] == "subsection_reassigned"]
+            if moved and self.level == "paragraph":
+                v["text"] = "Its subsection moved to another section group. " + v["text"]
+            elif moved:
+                v = said(moved[-1]["text"], "Jev", v["evidence"])
             r.update(
                 verdict=v["text"], decided_by=v["by"], evidence=v["evidence"], quiet=v["quiet"]
             )
@@ -566,6 +618,7 @@ STATUS = {
     "recovered": "recovered",
     "alone": "alone",
 }
+SPLIT = "split"  # A section whose rescued subsection went to another section group.
 
 
 def row(trace, key):
@@ -583,6 +636,8 @@ def row(trace, key):
         status=replay.status(key),
         with_papers=sorted({f"P{replay.paper_of(p)}" for p, _ in others}),
         group=dict(id=node, name=replay.name(node)),
+        split=[replay.name(g) for g in replay.split.get(key, [])],
+        moved_to=replay.name(replay.rescued[key]) if key in replay.rescued else None,
     )
 
 

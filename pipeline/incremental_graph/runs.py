@@ -151,6 +151,7 @@ def start_graph(
     sections_only: bool = False,
     fan_in: bool | None = None,
     fan_in_check: bool | None = None,
+    subsection_rescue: bool | None = None,
     jev_long_context_retry: bool = False,
     close_call_margin: float | None = None,
     shortlist: int | None = None,
@@ -186,6 +187,8 @@ def start_graph(
         config.fan_in = fan_in
     if fan_in_check is not None:
         config.fan_in_check = fan_in_check
+    if subsection_rescue is not None:
+        config.subsection_rescue = subsection_rescue
     if close_call_margin is not None:
         # 0 turns close-call handling off: the top option is always taken.
         if not 0 <= close_call_margin < 1:

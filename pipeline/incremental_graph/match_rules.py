@@ -24,6 +24,17 @@ def recovery_admission(
     return None
 
 
+def counts_as_matched(members: list[dict[str, Any]], paper_id: str, unit_id: str) -> bool:
+    """For subsection rescue: a mutual match or a recovery merge, never a fan-in."""
+    me = next(m for m in members if (m["paper_id"], m["unit_id"]) == (paper_id, unit_id))
+    return len(members) > 1 and me.get("membership_role") != "fan_in"
+
+
+def rescue_triggered(matched: int, total: int) -> bool:
+    """Strictly fewer than half matched; exactly half is enough to stay."""
+    return 2 * matched < total
+
+
 def reciprocal_matches(batch: MatchBatch) -> dict[str, str]:
     reciprocal: dict[str, str] = {}
     for unit_id, forward in batch.forward.items():

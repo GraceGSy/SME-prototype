@@ -142,6 +142,14 @@ def validate_dataset(
     _validate_members(shared_groups + singleton_groups, paragraph_units, SNAPSHOT_FILE)
     _validate_members(section_groups, section_units, SNAPSHOT_FILE)
 
+    for group in section_groups:
+        # A rescued subsection names its section and paragraphs by source ID.
+        for sub in group.get("subsections", []):
+            _require(
+                f"{sub['paper']}:{sub['section_id']}" in section_units
+                and all(f"{sub['paper']}:{p}" in paragraph_units for p in sub["paragraph_ids"]),
+                f"{SNAPSHOT_FILE} group {group.get('group_id')} has an unknown subsection",
+            )
     for group in shared_groups:
         represented_papers = {member.get("paper") for member in group.get("members", [])}
         _require(

@@ -234,6 +234,59 @@ class RoleGraph:
         self._move_children(source_id, target_id, children, incident_edges, paper_index)
         return member
 
+    def remove_member(
+        self, node_id: str, paper_id: str, unit_id: str, *, paper_index: int, reason: str
+    ) -> bool:
+        """Take one unit out of a paragraph group; a group left empty is removed.
+
+        Returns whether the group itself was removed.
+        """
+        data = self.graph.nodes[node_id]
+        if data["level"] != "paragraph":
+            raise ValueError("Only paragraph members can be taken out of a group")
+        member = next(
+            m for m in data["members"] if (m["paper_id"], m["unit_id"]) == (paper_id, unit_id)
+        )
+        if len(data["members"]) == 1:
+            self.graph.remove_node(node_id)
+            self.journal.event(
+                "node_removed",
+                paper_index=paper_index,
+                node_id=node_id,
+                member=member,
+                reason=reason,
+            )
+            return True
+        data["members"].remove(member)
+        self.journal.event(
+            "member_removed",
+            paper_index=paper_index,
+            node_id=node_id,
+            member=member,
+            reason=reason,
+        )
+        return False
+
+    def assign_subsection(
+        self, node_id: str, subsection: dict[str, Any], *, paper_index: int, **payload: Any
+    ) -> None:
+        """Record that a subsection of another group's section belongs to this group.
+
+        The section stays a member of its own group; this group holds the subsection's
+        paragraphs from now on.
+        """
+        data = self.graph.nodes[node_id]
+        if data["level"] != "section":
+            raise ValueError("Subsections are assigned to section groups")
+        data.setdefault("subsections", []).append(subsection)
+        self.journal.event(
+            "subsection_reassigned",
+            paper_index=paper_index,
+            node_id=node_id,
+            subsection=subsection,
+            **payload,
+        )
+
     def _children_and_edges(self, source_id: str) -> tuple[list, list]:
         """Snapshot a node's paragraph children and hierarchy edges before it is removed."""
         incident_edges = [
@@ -414,6 +467,14 @@ def graph_from_events(events: list[dict[str, Any]]) -> nx.MultiDiGraph:
             )
         elif action == "member_added":
             graph.nodes[event["node_id"]]["members"].append(event["member"])
+        elif action == "member_removed":
+            unit = event["member"]["paper_id"], event["member"]["unit_id"]
+            members = graph.nodes[event["node_id"]]["members"]
+            members[:] = [m for m in members if (m["paper_id"], m["unit_id"]) != unit]
+        elif action == "node_removed":
+            graph.remove_node(event["node_id"])
+        elif action == "subsection_reassigned":
+            graph.nodes[event["node_id"]].setdefault("subsections", []).append(event["subsection"])
         elif action == "node_merged":
             graph.nodes[event["target_node_id"]]["members"].extend(event["members"])
             graph.remove_node(event["source_node_id"])

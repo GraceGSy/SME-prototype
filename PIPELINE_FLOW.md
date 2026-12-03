@@ -51,6 +51,16 @@ runs also enable section fan-in (`start --section-fan-in`).
 - **Singleton recovery** runs once per paper on a frozen snapshot, with the same
   question method and the same core/fan-in rules.
 - **Group roles** are rewritten by Claude for nodes whose membership changed.
+- **Subsection rescue** (`--subsection-rescue`, off by default) runs after a paper's
+  paragraph matching and recovery. A subsection with fewer than half of its paragraphs
+  in a mutual match or recovery merge (fan-in not counted) is asked, as one section unit
+  with a Claude role statement, against every other section group with the same
+  shortlist, yes/no, ranking and close-call steps; a one-way pick is enough. Events:
+  `subsection_rescue_checked` (match fraction, outcome, attempts), then on a pick
+  `member_removed`/`node_removed` for each paragraph, `subsection_reassigned` on the
+  target section group, and normal paragraph matching under that group. The section
+  keeps its own group; exports list the group's `subsections` and the section's
+  `spans_group_ids`.
 
 Source: [`section-fan-in-flow.dot`](docs/diagrams/section-fan-in-flow.dot)
 (also [SVG](docs/diagrams/section-fan-in-flow.svg)). Regenerate with:

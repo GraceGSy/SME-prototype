@@ -34,15 +34,23 @@ def section(name, text, role):
 
 
 def paper(word, sections):
-    # A section's text may be a list: one paragraph per item.
-    return [
-        section(
+    # A section's text may be a list: one paragraph per item. A third item lists its
+    # subsections as (name, [paragraph texts]).
+    units = []
+    for name, text, *subsections in sections:
+        unit = section(
             name,
             f"{word} {text}" if isinstance(text, str) else [f"{word} {t}" for t in text],
             f"Role of the {name.lower()} section.",
         )
-        for name, text in sections
-    ]
+        for sub_name, texts in subsections[0] if subsections else []:
+            sub = section(
+                sub_name, [f"{word} {t}" for t in texts], f"Role of the {sub_name.lower()} part."
+            )
+            del sub["subsections"], sub[ROLE_FIELD]
+            unit["subsections"].append(sub)
+        units.append(unit)
+    return units
 
 
 STANDARD = [
@@ -136,6 +144,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         sections_only=True,
         shortlist=0,
         fan_in_check=None,
+        subsection_rescue=None,
     ):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -172,6 +181,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
                 sections_only=sections_only,
                 fan_in=fan_in,
                 fan_in_check=fan_in_check,
+                subsection_rescue=subsection_rescue,
                 close_call_margin=close_call_margin,
                 shortlist=shortlist,
             )

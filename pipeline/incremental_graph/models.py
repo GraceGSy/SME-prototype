@@ -52,6 +52,14 @@ class Paragraph(StrictModel):
     ordinal: int = Field(default=1, ge=1)
 
 
+class Subsection(StrictModel):
+    """A source subsection's heading; its paragraphs stay in the parent section."""
+
+    id: str
+    number: str = ""
+    label: str = ""
+
+
 class Section(StrictModel):
     id: str
     number: str = ""
@@ -63,6 +71,7 @@ class Section(StrictModel):
     kind: StructuralKind = "section"
     parent_id: str | None = None
     family_id: str = ""
+    subsections: list[Subsection] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def default_family(self) -> "Section":
@@ -146,6 +155,10 @@ class PipelineConfig(StrictModel):
     # one fresh yes/no whether the moving unit fits the target group as it stands then.
     # The join happens only on a yes (> 0.5). Saved runs from before Dec 3 did not check.
     fan_in_check: bool = True
+    # After a paper's paragraphs are matched and recovered, a subsection with fewer than
+    # half of its paragraphs matched asks, as one unit, whether it belongs to another
+    # section group; on a pick its paragraphs are matched again inside that group.
+    subsection_rescue: bool = False
     # Jev only: when another option is within this probability of the top one, re-ask
     # among just those options; if still close, leave the source without a pick.
     # None always takes the top option.
@@ -255,3 +268,5 @@ class InsertionState:
     # Older papers' sections moved into another section group while this paper was
     # reconciled (reverse section fan-in); their paragraphs are re-matched there.
     absorbed_sections: list[dict[str, str]] = field(default_factory=list)
+    # Paragraphs a rescued subsection took to another section group: paragraph -> group.
+    paragraph_owners: dict[str, str] = field(default_factory=dict)

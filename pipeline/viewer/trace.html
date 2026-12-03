@@ -179,6 +179,10 @@
     .chip.alone {
       background: var(--alone);
     }
+    .chip.split {
+      margin-left: 4px;
+      background: linear-gradient(90deg, var(--matched) 50%, var(--moved) 50%);
+    }
     .chip.by {
       background: #fff;
       color: var(--ink);
@@ -458,6 +462,17 @@
           ? row.unit_id.split(".").slice(1).join(".") + "  " + row.title
           : row.title;
       b.append(el("span", label, "name"), chip(row.status));
+      // Subsection rescue: the section spans groups; a paragraph went with its subsection.
+      if (row.split && row.split.length) {
+        const c = el("span", "split", "chip split");
+        c.title = "A subsection went to: " + row.split.join("; ");
+        b.append(c);
+      }
+      if (row.moved_to) {
+        const c = el("span", "moved subsection", "chip split");
+        c.title = "Its subsection went to: " + row.moved_to;
+        b.append(c);
+      }
       if (row.with_papers.length) b.append(el("span", row.with_papers.join(" "), "papers-with"));
       b.title = row.unit_id + " / grouped in: " + row.group.name + " (" + row.group.id + ")";
       b.onclick = () => openUnit(row.key);

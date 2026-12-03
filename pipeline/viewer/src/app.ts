@@ -2,7 +2,7 @@ import { loadDataset } from "./data";
 import { element } from "./dom";
 import { GroupsView } from "./groups";
 import { PaperMapView } from "./paper-map";
-import { buildSectionBoardModel, buildSectionMap } from "./model";
+import { buildSectionBoardModel, buildSectionMap, buildSplits } from "./model";
 import { GraphicalExplorer } from "./explorer";
 import { mountTutorial, type View } from "./tutorial";
 
@@ -57,21 +57,23 @@ async function main(): Promise<void> {
   document.documentElement.dataset.datasetId = descriptor.dataset_id;
   const host = element("#stage");
   const groups = new GroupsView(host, model);
-  const paperMap = new PaperMapView(host, model);
-  const explorer = new GraphicalExplorer(host, model);
   // Paragraphs are matched inside section groups, so a full run also has a section level.
   // A paragraph-only run has one section group per run, which leaves nothing to compare.
-  const sections =
-    model.sections.length > 1
-      ? {
-          map: new PaperMapView(host, buildSectionMap(model.papers, model.sections), true),
-          board: new GraphicalExplorer(
-            host,
-            buildSectionBoardModel(model.papers, model.sections),
-            true,
-          ),
-        }
-      : null;
+  const sectionMap =
+    model.sections.length > 1 ? buildSectionMap(model.papers, model.sections) : null;
+  const splits = sectionMap ? buildSplits(sectionMap) : undefined;
+  const paperMap = new PaperMapView(host, model, false, splits);
+  const explorer = new GraphicalExplorer(host, model);
+  const sections = sectionMap
+    ? {
+        map: new PaperMapView(host, sectionMap, true, splits),
+        board: new GraphicalExplorer(
+          host,
+          buildSectionBoardModel(model.papers, model.sections),
+          true,
+        ),
+      }
+    : null;
   const paragraphLegend = element("#legend").textContent ?? "";
   const sectionLegends = {
     board:

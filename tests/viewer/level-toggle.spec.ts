@@ -71,12 +71,12 @@ const files: Record<string, unknown> = {
   "final_snapshot.json": snapshot,
 };
 
-async function openFullRun(page: Page, query = "") {
+async function openFullRun(page: Page, query = "", data = files) {
   await page.route("**/single/public/local.json", (route) =>
     route.fulfill({ json: [{ id: "full", label: "Full run", revisions: ["revision-0001"] }] }),
   );
   await page.route("**/runs/full/revision-0001/*", (route) =>
-    route.fulfill({ json: files[new URL(route.request().url()).pathname.split("/").pop()!] }),
+    route.fulfill({ json: data[new URL(route.request().url()).pathname.split("/").pop()!] }),
   );
   await page.goto("/single/public/?run=full" + query);
   await expect(page.locator("#tutorialLoading")).toHaveText("Ready");
@@ -119,4 +119,52 @@ test("a run with one section group has no level control", async ({ page }) => {
   await page.goto("/single/public/");
   await expect(page.locator("#tutorialLoading")).toHaveText("Ready");
   await expect(page.locator("#levelControl")).toBeHidden();
+});
+
+test("a section whose subsection moved is drawn in both groups' colors", async ({ page }) => {
+  // Alpha's Intro keeps its group; its subsection paragraph p3 went to the Method group.
+  const alpha = structuredClone(papers[0]);
+  alpha.paragraphs.push({ ...alpha.paragraphs[0], id: "p3", text: "alpha moved paragraph" });
+  const rescued = structuredClone(snapshot) as typeof snapshot & Record<string, unknown>;
+  const [intro, method] = rescued.section_groups;
+  Object.assign(intro.members[0], { spans_group_ids: ["sg-intro", "sg-method"] });
+  Object.assign(method, {
+    subsections: [
+      {
+        paper: "alpha",
+        section_id: "s1",
+        subsection_id: "s1.ss0001",
+        from_group_id: "sg-intro",
+        paragraph_ids: ["p3"],
+      },
+    ],
+  });
+  const moved = group("pg-moved", "sg-method", "p3", "s1", "paragraph");
+  moved.members = [moved.members[0]];
+  Object.assign(rescued, { singletons: [moved] });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await openFullRun(page, "", {
+    ...files,
+    "alpha.json": alpha,
+    "final_snapshot.json": rescued,
+    "dataset.json": { ...(files["dataset.json"] as object), paragraph_count: 5 },
+  });
+  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await page.getByRole("button", { name: "Paper Map", exact: true }).click();
+  const split = page.locator('.paper-map-column[data-paper="alpha"] .paper-map-split');
+  await expect(split).toHaveCount(1);
+  await expect(split).toHaveAttribute("title", /spans 2 section groups/);
+  const colors = await split.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(colors.match(/rgb\(/g)).toHaveLength(4); // Two colors, each from start to end.
+  await expect(page.locator('.paper-map-column[data-paper="beta"] .paper-map-split')).toHaveCount(
+    0,
+  );
+
+  await page.getByRole("button", { name: "Paragraphs", exact: true }).click();
+  await page.getByRole("button", { name: "Paper Map", exact: true }).click();
+  await expect(page.locator(".paper-map-moved")).toHaveText(
+    "Subsection moved to: Role of sg-method.",
+  );
+  expect(errors).toEqual([]);
 });

@@ -1,6 +1,6 @@
 import { groupLabel } from "./contracts";
 import { element, escapeHtml as html } from "./dom";
-import { type GroupEntry, type Model, unitKey } from "./model";
+import { type GroupEntry, type Model, type Splits, splitStripe, unitKey } from "./model";
 
 export class PaperMapView {
   private selected: string | null = null;
@@ -14,7 +14,24 @@ export class PaperMapView {
     private host: HTMLElement,
     private model: Pick<Model, "papers" | "groups" | "shared" | "singletons" | "membership">,
     private sectionsOnly = false,
+    private splits?: Splits,
   ) {}
+
+  // A section whose subsection went to another section group, in every group's color.
+  private stripe(paper: string, section: string): string {
+    const entries = this.splits?.sections.get(unitKey(paper, section));
+    if (!entries) return "";
+    const names = entries.map((entry) => groupLabel(entry.group)).join("; ");
+    return `<span class="paper-map-split" style="background:${splitStripe(entries)}"
+      title="${html(`Its content spans ${entries.length} section groups: ${names}`)}"></span>`;
+  }
+
+  private moved(paper: string, paragraph: string): string {
+    const entry = this.splits?.paragraphs.get(unitKey(paper, paragraph));
+    return entry
+      ? `<div class="paper-map-moved" style="--moved-color:${entry.color}">Subsection moved to: ${html(groupLabel(entry.group))}</div>`
+      : "";
+  }
 
   render(): void {
     this.host.innerHTML = `<div class="paper-map-shell"><div class="paper-map-overview">
@@ -40,17 +57,19 @@ export class PaperMapView {
           .map(
             (
               section,
-            ) => `${this.sectionsOnly ? "" : `<h2 class="paper-map-section-head">${html(section.title)}</h2>`}
+            ) => `${this.sectionsOnly ? "" : `<h2 class="paper-map-section-head">${this.stripe(paper.paper_id, section.id)}${html(section.title)}</h2>`}
           ${(this.sectionsOnly
             ? [section]
             : paper.paragraphs.filter((unit) => unit.section_id === section.id)
           )
             .map((unit) => {
               const entry = this.model.membership.get(unitKey(paper.paper_id, unit.id))!;
-              return `<article class="paper-map-paragraph${entry.singleton ? " singleton" : ""}" tabindex="0" role="button"
+              const split =
+                this.sectionsOnly && this.splits?.sections.has(unitKey(paper.paper_id, unit.id));
+              return `<article class="paper-map-paragraph${entry.singleton ? " singleton" : ""}${split ? " split" : ""}" tabindex="0" role="button"
               aria-label="${html(this.sectionsOnly ? unit.title : unit.tag)}" data-group="${html(entry.group.group_id)}"
               style="--group-color:${entry.color};--group-fill:${entry.fill}">
-              ${this.sectionsOnly ? `<h2 class="paper-map-section-head">${html(unit.title)}</h2>` : `<div class="paper-map-paragraph-meta">${html(unit.id)}</div>`}
+              ${this.sectionsOnly ? `<h2 class="paper-map-section-head">${this.stripe(paper.paper_id, unit.id)}${html(unit.title)}</h2>` : `<div class="paper-map-paragraph-meta">${html(unit.id)}</div>${this.moved(paper.paper_id, unit.id)}`}
               <div class="paper-map-paragraph-question">${html(unit.tag)}</div>
               ${this.sectionsOnly ? `<details><summary>Read section text</summary><div class="paper-map-paragraph-text">${html(unit.text)}</div></details>` : `<div class="paper-map-paragraph-text">${html(unit.text)}</div>`}
             </article>`;
