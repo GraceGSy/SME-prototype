@@ -196,11 +196,26 @@ test("a section whose subsection moved is drawn in both groups' colors", async (
     .locator(".paper-map-section-paragraph")
     .evaluateAll((els) => els.map((el) => el.dataset.band));
   expect(tints).toEqual(["sg-intro", "sg-method"]);
+  // Clicking a tinted paragraph selects the group of its colour.
+  await split.locator('.paper-map-section-paragraph[data-band="sg-method"]').click();
+  await expect(page.locator('.paper-map-legend-item[data-group="sg-method"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(bands.nth(1)).toHaveClass(/active/);
+  await expect(
+    page.locator('.paper-map-column[data-paper="beta"] article.highlight'),
+  ).toHaveAttribute("data-group", "sg-method");
+  await split.locator('.paper-map-section-paragraph[data-band="sg-intro"]').click();
+  await expect(page.locator('.paper-map-legend-item[data-group="sg-intro"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
   await page.getByRole("button", { name: "Paragraphs", exact: true }).click();
   await page.getByRole("button", { name: "Paper Map", exact: true }).click();
-  await expect(page.locator(".paper-map-moved")).toHaveText(
-    "Subsection moved to: Role of sg-method.",
-  );
+  // No "Subsection moved to" line at paragraph level any more.
+  await expect(page.locator(".paper-map-paragraph").first()).toBeVisible();
+  await expect(page.getByText("Subsection moved to")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

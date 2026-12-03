@@ -65,17 +65,16 @@ export function buildSectionMap(papers: Paper[], sectionGroups: Group[]) {
 export interface Splits {
   // Section key -> its own group, then each group one of its subsections went to.
   sections: Map<string, GroupEntry[]>;
-  // Paragraph key -> the section group its rescued subsection went to.
-  paragraphs: Map<string, GroupEntry>;
-  // The same, only for subsections with a paragraph that matched there: these take
-  // that group's tint in the section's text, as the bands do.
+  // Paragraph key -> the section group its rescued subsection went to, for subsections
+  // with a paragraph that matched there: these take that group's tint in the section's
+  // text, as the bands do.
   tints: Map<string, GroupEntry>;
 }
 
 // Subsection rescue: a section stays in its own group while a subsection's paragraphs
 // sit in another; the section is drawn in every group's color.
 export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): Splits {
-  const splits: Splits = { sections: new Map(), paragraphs: new Map(), tints: new Map() };
+  const splits: Splits = { sections: new Map(), tints: new Map() };
   for (const entry of sectionMap.groups.values()) {
     // The export lists, per section, the groups its content really matched in.
     for (const member of entry.group.members) {
@@ -85,14 +84,11 @@ export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): S
       if (groups.some((group) => !group)) throw new Error("Unknown section span group");
       splits.sections.set(unitKey(member.paper, member.unit_id), groups as GroupEntry[]);
     }
-    // Every moved paragraph keeps its note, matched there or not.
     for (const sub of ("subsections" in entry.group && entry.group.subsections) || []) {
       // Exports before Dec 3 did not record matches; count those moves as matched.
       const matched = !sub.matched_paragraph_ids || sub.matched_paragraph_ids.length > 0;
-      for (const id of sub.paragraph_ids) {
-        splits.paragraphs.set(unitKey(sub.paper, id), entry);
-        if (matched) splits.tints.set(unitKey(sub.paper, id), entry);
-      }
+      if (matched)
+        for (const id of sub.paragraph_ids) splits.tints.set(unitKey(sub.paper, id), entry);
     }
   }
   return splits;

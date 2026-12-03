@@ -73,13 +73,6 @@ export class PaperMapView {
       title="${html(this.spans(paper, section))}"></span>`;
   }
 
-  private moved(paper: string, paragraph: string): string {
-    const entry = this.splits?.paragraphs.get(unitKey(paper, paragraph));
-    return entry
-      ? `<div class="paper-map-moved" style="--moved-color:${entry.color}">Subsection moved to: ${html(groupLabel(entry.group))}</div>`
-      : "";
-  }
-
   render(): void {
     this.host.innerHTML = `<div class="paper-map-shell"><div class="paper-map-overview">
       <div class="paper-map-control-row">
@@ -120,7 +113,7 @@ export class PaperMapView {
               ${bands ? `data-groups="${html(bands.map((band) => band.group.group_id).join(" "))}" title="${html(this.spans(paper.paper_id, unit.id))}"` : ""}
               style="--group-color:${entry.color};--group-fill:${entry.fill}">
               ${bands ? this.bands(bands) : ""}
-              ${this.sectionsOnly ? `<h2 class="paper-map-section-head">${html(unit.title)}</h2>` : `<div class="paper-map-paragraph-meta">${html(unit.id)}</div>${this.moved(paper.paper_id, unit.id)}`}
+              ${this.sectionsOnly ? `<h2 class="paper-map-section-head">${html(unit.title)}</h2>` : `<div class="paper-map-paragraph-meta">${html(unit.id)}</div>`}
               <div class="paper-map-paragraph-question">${html(unit.tag)}</div>
               ${this.sectionsOnly ? `<details><summary>Read section text</summary>${this.sectionText(paper, unit, entry)}</details>` : `<div class="paper-map-paragraph-text">${html(unit.text)}</div>`}
             </article>`;
@@ -155,7 +148,15 @@ export class PaperMapView {
     this.host.querySelectorAll<HTMLElement>("[data-group]").forEach((item) => {
       const id = item.dataset.group!;
       item.addEventListener("click", (event) => {
-        if ((event.target as Element).closest("details")) return;
+        const target = event.target as Element;
+        // A tinted paragraph of an expanded section selects the group of its colour,
+        // unless the click finished selecting some of its text.
+        const tinted = target.closest<HTMLElement>(".paper-map-section-paragraph");
+        if (tinted) {
+          if (getSelection()?.isCollapsed !== false) this.select(tinted.dataset.band!);
+          return;
+        }
+        if (target.closest("details")) return;
         if (item.dataset.groups) return this.select(this.bandAt(item, event));
         this.select(
           item.classList.contains("paper-map-legend-item") && this.selected === id ? null : id,
