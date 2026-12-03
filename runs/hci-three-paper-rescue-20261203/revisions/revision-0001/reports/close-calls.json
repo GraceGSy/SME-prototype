@@ -1,0 +1,1794 @@
+{
+  "schema_version": 1,
+  "close_calls": 37,
+  "reasked": 34,
+  "resolved_by_reask": 27,
+  "held": 10,
+  "held_still_alone": 4,
+  "calls": [
+    {
+      "sequence": 246,
+      "event_id": "event-000246",
+      "paper_index": 2,
+      "level": "section",
+      "parent_id": null,
+      "direction": "group_to_new",
+      "source_id": "section-group-b475b9d6107e",
+      "target_id": "s0007",
+      "margin": 0.1,
+      "options": 11,
+      "first": {
+        "attempt_id": "attempt-000018",
+        "probabilities": {
+          "s0001": 0.01,
+          "s0002": 0.0,
+          "s0003": 0.0,
+          "s0004": 0.0,
+          "s0005": 0.0,
+          "s0006": 0.01,
+          "s0007": 0.44,
+          "s0008": 0.51,
+          "s0009": 0.03,
+          "s0010": 0.0,
+          "s0011": 0.0
+        },
+        "close_ids": [
+          "s0008",
+          "s0007"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000019",
+        "probabilities": {
+          "s0007": 0.63,
+          "s0008": 0.37
+        },
+        "close_ids": [
+          "s0007"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 285,
+      "event_id": "event-000285",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-e6a0a0b75d91",
+      "direction": "new_to_group",
+      "source_id": "s0002.p0004",
+      "target_id": "paragraph-group-61f566c7a1ad",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0002.p0004",
+      "margin": 0.1,
+      "options": 8,
+      "first": {
+        "attempt_id": "attempt-000041",
+        "probabilities": {
+          "paragraph-group-07025b4b1870": 0.1,
+          "paragraph-group-20e0c70a3f87": 0.29,
+          "paragraph-group-51e6acb2510a": 0.02,
+          "paragraph-group-61f566c7a1ad": 0.36,
+          "paragraph-group-a601659510a8": 0.02,
+          "paragraph-group-adefb4d2e785": 0.14,
+          "paragraph-group-d9fcb6879b12": 0.01,
+          "paragraph-group-dd809d23957c": 0.06
+        },
+        "close_ids": [
+          "paragraph-group-61f566c7a1ad",
+          "paragraph-group-20e0c70a3f87"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000042",
+        "probabilities": {
+          "paragraph-group-20e0c70a3f87": 0.3,
+          "paragraph-group-61f566c7a1ad": 0.7
+        },
+        "close_ids": [
+          "paragraph-group-61f566c7a1ad"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 300,
+      "event_id": "event-000300",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-264d31b73b39",
+      "direction": "new_to_group",
+      "source_id": "s0003.ss0001.p0001",
+      "target_id": "paragraph-group-4d080c92bfeb",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0003.ss0001.p0001",
+      "margin": 0.1,
+      "options": 13,
+      "first": {
+        "attempt_id": "attempt-000056",
+        "probabilities": {
+          "paragraph-group-0654c32fc245": 0.16,
+          "paragraph-group-1269f313c31e": 0.01,
+          "paragraph-group-1ba77e130fb0": 0.01,
+          "paragraph-group-4d080c92bfeb": 0.24,
+          "paragraph-group-54401d74e595": 0.01,
+          "paragraph-group-65edc363806a": 0.03,
+          "paragraph-group-70cb97c0e8ac": 0.05,
+          "paragraph-group-b23de011475a": 0.03,
+          "paragraph-group-b5b58191ccd1": 0.0,
+          "paragraph-group-b7b27746e49f": 0.11,
+          "paragraph-group-baec5a752cae": 0.0,
+          "paragraph-group-e8ed5fdd5919": 0.33,
+          "paragraph-group-f885cf8aa67e": 0.02
+        },
+        "close_ids": [
+          "paragraph-group-e8ed5fdd5919",
+          "paragraph-group-4d080c92bfeb"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000057",
+        "probabilities": {
+          "paragraph-group-4d080c92bfeb": 0.59,
+          "paragraph-group-e8ed5fdd5919": 0.41
+        },
+        "close_ids": [
+          "paragraph-group-4d080c92bfeb"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 307,
+      "event_id": "event-000307",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-264d31b73b39",
+      "direction": "new_to_group",
+      "source_id": "s0003.ss0003.p0001",
+      "target_id": "paragraph-group-70cb97c0e8ac",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0003.ss0003.p0001",
+      "margin": 0.1,
+      "options": 13,
+      "first": {
+        "attempt_id": "attempt-000063",
+        "probabilities": {
+          "paragraph-group-0654c32fc245": 0.02,
+          "paragraph-group-1269f313c31e": 0.02,
+          "paragraph-group-1ba77e130fb0": 0.15,
+          "paragraph-group-4d080c92bfeb": 0.08,
+          "paragraph-group-54401d74e595": 0.1,
+          "paragraph-group-65edc363806a": 0.11,
+          "paragraph-group-70cb97c0e8ac": 0.18,
+          "paragraph-group-b23de011475a": 0.07,
+          "paragraph-group-b5b58191ccd1": 0.02,
+          "paragraph-group-b7b27746e49f": 0.01,
+          "paragraph-group-baec5a752cae": 0.01,
+          "paragraph-group-e8ed5fdd5919": 0.15,
+          "paragraph-group-f885cf8aa67e": 0.08
+        },
+        "close_ids": [
+          "paragraph-group-70cb97c0e8ac",
+          "paragraph-group-1ba77e130fb0",
+          "paragraph-group-e8ed5fdd5919",
+          "paragraph-group-65edc363806a",
+          "paragraph-group-54401d74e595"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000064",
+        "probabilities": {
+          "paragraph-group-1ba77e130fb0": 0.02,
+          "paragraph-group-54401d74e595": 0.18,
+          "paragraph-group-65edc363806a": 0.22,
+          "paragraph-group-70cb97c0e8ac": 0.47,
+          "paragraph-group-e8ed5fdd5919": 0.11
+        },
+        "close_ids": [
+          "paragraph-group-70cb97c0e8ac"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 317,
+      "event_id": "event-000317",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-264d31b73b39",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-b23de011475a",
+      "target_id": "s0003.ss0003.p0001",
+      "margin": 0.1,
+      "options": 9,
+      "first": {
+        "attempt_id": "attempt-000073",
+        "probabilities": {
+          "s0003.p0001": 0.26,
+          "s0003.ss0001.p0001": 0.01,
+          "s0003.ss0001.p0002": 0.01,
+          "s0003.ss0001.p0003": 0.01,
+          "s0003.ss0002.p0001": 0.11,
+          "s0003.ss0002.p0002": 0.22,
+          "s0003.ss0002.p0003": 0.1,
+          "s0003.ss0003.p0001": 0.21,
+          "s0003.ss0003.p0002": 0.07
+        },
+        "close_ids": [
+          "s0003.p0001",
+          "s0003.ss0002.p0002",
+          "s0003.ss0003.p0001"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000074",
+        "probabilities": {
+          "s0003.p0001": 0.1,
+          "s0003.ss0002.p0002": 0.28,
+          "s0003.ss0003.p0001": 0.62
+        },
+        "close_ids": [
+          "s0003.ss0003.p0001"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 335,
+      "event_id": "event-000335",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "new_to_group",
+      "source_id": "s0004.ss0003.p0005",
+      "target_id": null,
+      "paper_id": "corpusstudio",
+      "unit_id": "s0004.ss0003.p0005",
+      "margin": 0.1,
+      "options": 27,
+      "first": {
+        "attempt_id": "attempt-000091",
+        "probabilities": {
+          "paragraph-group-0fdf95e56cba": 0.0,
+          "paragraph-group-1cf2abf642b9": 0.09,
+          "paragraph-group-2b29b2cac635": 0.0,
+          "paragraph-group-2d4532350d4d": 0.0,
+          "paragraph-group-4842db800238": 0.13,
+          "paragraph-group-4b923b9ef4e8": 0.0,
+          "paragraph-group-5d4077d0c259": 0.0,
+          "paragraph-group-64d350f6a0b6": 0.0,
+          "paragraph-group-671493657833": 0.23,
+          "paragraph-group-6bbff5c76533": 0.0,
+          "paragraph-group-7d3a33f97ae1": 0.0,
+          "paragraph-group-8db0e742196b": 0.01,
+          "paragraph-group-9139847c6691": 0.01,
+          "paragraph-group-a0c55c109d3d": 0.0,
+          "paragraph-group-aa89d7d8564d": 0.0,
+          "paragraph-group-b178b7a06e80": 0.11,
+          "paragraph-group-b64d7dac0700": 0.0,
+          "paragraph-group-b7480a0fa96e": 0.02,
+          "paragraph-group-c1f8be3dc5d4": 0.01,
+          "paragraph-group-c46e8774eb15": 0.0,
+          "paragraph-group-c7a49bf8c6da": 0.24,
+          "paragraph-group-d11bc667dbe6": 0.03,
+          "paragraph-group-d50414cd1274": 0.0,
+          "paragraph-group-d8919c62364d": 0.0,
+          "paragraph-group-da0b3b936770": 0.0,
+          "paragraph-group-eb4c3c4cad3e": 0.12,
+          "paragraph-group-f709e4640315": 0.0
+        },
+        "close_ids": [
+          "paragraph-group-c7a49bf8c6da",
+          "paragraph-group-671493657833"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000092",
+        "probabilities": {
+          "paragraph-group-671493657833": 0.48,
+          "paragraph-group-c7a49bf8c6da": 0.52
+        },
+        "close_ids": [
+          "paragraph-group-c7a49bf8c6da",
+          "paragraph-group-671493657833"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-db7249a5d646",
+        "member_count": 1,
+        "still_alone": true
+      }
+    },
+    {
+      "sequence": 337,
+      "event_id": "event-000337",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "new_to_group",
+      "source_id": "s0004.ss0003.p0006",
+      "target_id": null,
+      "paper_id": "corpusstudio",
+      "unit_id": "s0004.ss0003.p0006",
+      "margin": 0.1,
+      "options": 27,
+      "first": {
+        "attempt_id": "attempt-000093",
+        "probabilities": {
+          "paragraph-group-0fdf95e56cba": 0.0,
+          "paragraph-group-1cf2abf642b9": 0.04,
+          "paragraph-group-2b29b2cac635": 0.0,
+          "paragraph-group-2d4532350d4d": 0.0,
+          "paragraph-group-4842db800238": 0.15,
+          "paragraph-group-4b923b9ef4e8": 0.01,
+          "paragraph-group-5d4077d0c259": 0.06,
+          "paragraph-group-64d350f6a0b6": 0.02,
+          "paragraph-group-671493657833": 0.17,
+          "paragraph-group-6bbff5c76533": 0.0,
+          "paragraph-group-7d3a33f97ae1": 0.03,
+          "paragraph-group-8db0e742196b": 0.15,
+          "paragraph-group-9139847c6691": 0.01,
+          "paragraph-group-a0c55c109d3d": 0.03,
+          "paragraph-group-aa89d7d8564d": 0.01,
+          "paragraph-group-b178b7a06e80": 0.01,
+          "paragraph-group-b64d7dac0700": 0.01,
+          "paragraph-group-b7480a0fa96e": 0.04,
+          "paragraph-group-c1f8be3dc5d4": 0.01,
+          "paragraph-group-c46e8774eb15": 0.0,
+          "paragraph-group-c7a49bf8c6da": 0.05,
+          "paragraph-group-d11bc667dbe6": 0.13,
+          "paragraph-group-d50414cd1274": 0.01,
+          "paragraph-group-d8919c62364d": 0.0,
+          "paragraph-group-da0b3b936770": 0.0,
+          "paragraph-group-eb4c3c4cad3e": 0.06,
+          "paragraph-group-f709e4640315": 0.0
+        },
+        "close_ids": [
+          "paragraph-group-671493657833",
+          "paragraph-group-4842db800238",
+          "paragraph-group-8db0e742196b",
+          "paragraph-group-d11bc667dbe6"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000094",
+        "probabilities": {
+          "paragraph-group-4842db800238": 0.31,
+          "paragraph-group-671493657833": 0.2,
+          "paragraph-group-8db0e742196b": 0.35,
+          "paragraph-group-d11bc667dbe6": 0.14
+        },
+        "close_ids": [
+          "paragraph-group-8db0e742196b",
+          "paragraph-group-4842db800238"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-b5ea45869fc6",
+        "member_count": 1,
+        "still_alone": true
+      }
+    },
+    {
+      "sequence": 343,
+      "event_id": "event-000343",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "new_to_group",
+      "source_id": "s0004.ss0003.p0011",
+      "target_id": "paragraph-group-a0c55c109d3d",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0004.ss0003.p0011",
+      "margin": 0.1,
+      "options": 27,
+      "first": {
+        "attempt_id": "attempt-000099",
+        "probabilities": {
+          "paragraph-group-0fdf95e56cba": 0.0,
+          "paragraph-group-1cf2abf642b9": 0.0,
+          "paragraph-group-2b29b2cac635": 0.01,
+          "paragraph-group-2d4532350d4d": 0.0,
+          "paragraph-group-4842db800238": 0.08,
+          "paragraph-group-4b923b9ef4e8": 0.0,
+          "paragraph-group-5d4077d0c259": 0.05,
+          "paragraph-group-64d350f6a0b6": 0.0,
+          "paragraph-group-671493657833": 0.14,
+          "paragraph-group-6bbff5c76533": 0.0,
+          "paragraph-group-7d3a33f97ae1": 0.01,
+          "paragraph-group-8db0e742196b": 0.11,
+          "paragraph-group-9139847c6691": 0.0,
+          "paragraph-group-a0c55c109d3d": 0.16,
+          "paragraph-group-aa89d7d8564d": 0.0,
+          "paragraph-group-b178b7a06e80": 0.01,
+          "paragraph-group-b64d7dac0700": 0.08,
+          "paragraph-group-b7480a0fa96e": 0.02,
+          "paragraph-group-c1f8be3dc5d4": 0.01,
+          "paragraph-group-c46e8774eb15": 0.0,
+          "paragraph-group-c7a49bf8c6da": 0.1,
+          "paragraph-group-d11bc667dbe6": 0.12,
+          "paragraph-group-d50414cd1274": 0.0,
+          "paragraph-group-d8919c62364d": 0.0,
+          "paragraph-group-da0b3b936770": 0.0,
+          "paragraph-group-eb4c3c4cad3e": 0.1,
+          "paragraph-group-f709e4640315": 0.0
+        },
+        "close_ids": [
+          "paragraph-group-a0c55c109d3d",
+          "paragraph-group-671493657833",
+          "paragraph-group-d11bc667dbe6",
+          "paragraph-group-8db0e742196b",
+          "paragraph-group-c7a49bf8c6da",
+          "paragraph-group-eb4c3c4cad3e",
+          "paragraph-group-4842db800238",
+          "paragraph-group-b64d7dac0700"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000100",
+        "probabilities": {
+          "paragraph-group-4842db800238": 0.12,
+          "paragraph-group-671493657833": 0.07,
+          "paragraph-group-8db0e742196b": 0.2,
+          "paragraph-group-a0c55c109d3d": 0.34,
+          "paragraph-group-b64d7dac0700": 0.07,
+          "paragraph-group-c7a49bf8c6da": 0.06,
+          "paragraph-group-d11bc667dbe6": 0.07,
+          "paragraph-group-eb4c3c4cad3e": 0.07
+        },
+        "close_ids": [
+          "paragraph-group-a0c55c109d3d"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 357,
+      "event_id": "event-000357",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-2b29b2cac635",
+      "target_id": "s0004.ss0003.p0017",
+      "margin": 0.1,
+      "options": 28,
+      "first": {
+        "attempt_id": "attempt-000113",
+        "probabilities": {
+          "s0004.p0001": 0.37,
+          "s0004.ss0001.p0001": 0.03,
+          "s0004.ss0002.p0001": 0.05,
+          "s0004.ss0002.p0002": 0.01,
+          "s0004.ss0002.p0003": 0.0,
+          "s0004.ss0002.p0004": 0.0,
+          "s0004.ss0002.p0005": 0.0,
+          "s0004.ss0003.p0001": 0.02,
+          "s0004.ss0003.p0002": 0.0,
+          "s0004.ss0003.p0003": 0.0,
+          "s0004.ss0003.p0004": 0.01,
+          "s0004.ss0003.p0005": 0.0,
+          "s0004.ss0003.p0006": 0.01,
+          "s0004.ss0003.p0007": 0.0,
+          "s0004.ss0003.p0008": 0.0,
+          "s0004.ss0003.p0009": 0.0,
+          "s0004.ss0003.p0010": 0.0,
+          "s0004.ss0003.p0011": 0.01,
+          "s0004.ss0003.p0012": 0.0,
+          "s0004.ss0003.p0013": 0.0,
+          "s0004.ss0003.p0014": 0.0,
+          "s0004.ss0003.p0015": 0.0,
+          "s0004.ss0003.p0016": 0.14,
+          "s0004.ss0003.p0017": 0.31,
+          "s0004.ss0003.p0018": 0.01,
+          "s0004.ss0003.p0019": 0.01,
+          "s0004.ss0004.p0001": 0.02,
+          "s0004.ss0004.p0002": 0.0
+        },
+        "close_ids": [
+          "s0004.p0001",
+          "s0004.ss0003.p0017"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000114",
+        "probabilities": {
+          "s0004.p0001": 0.44,
+          "s0004.ss0003.p0017": 0.56
+        },
+        "close_ids": [
+          "s0004.ss0003.p0017"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 363,
+      "event_id": "event-000363",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-64d350f6a0b6",
+      "target_id": "s0004.ss0002.p0002",
+      "margin": 0.1,
+      "options": 28,
+      "first": {
+        "attempt_id": "attempt-000119",
+        "probabilities": {
+          "s0004.p0001": 0.2,
+          "s0004.ss0001.p0001": 0.03,
+          "s0004.ss0002.p0001": 0.07,
+          "s0004.ss0002.p0002": 0.19,
+          "s0004.ss0002.p0003": 0.09,
+          "s0004.ss0002.p0004": 0.04,
+          "s0004.ss0002.p0005": 0.0,
+          "s0004.ss0003.p0001": 0.03,
+          "s0004.ss0003.p0002": 0.07,
+          "s0004.ss0003.p0003": 0.01,
+          "s0004.ss0003.p0004": 0.01,
+          "s0004.ss0003.p0005": 0.01,
+          "s0004.ss0003.p0006": 0.02,
+          "s0004.ss0003.p0007": 0.01,
+          "s0004.ss0003.p0008": 0.02,
+          "s0004.ss0003.p0009": 0.04,
+          "s0004.ss0003.p0010": 0.0,
+          "s0004.ss0003.p0011": 0.03,
+          "s0004.ss0003.p0012": 0.0,
+          "s0004.ss0003.p0013": 0.01,
+          "s0004.ss0003.p0014": 0.04,
+          "s0004.ss0003.p0015": 0.01,
+          "s0004.ss0003.p0016": 0.01,
+          "s0004.ss0003.p0017": 0.02,
+          "s0004.ss0003.p0018": 0.01,
+          "s0004.ss0003.p0019": 0.01,
+          "s0004.ss0004.p0001": 0.01,
+          "s0004.ss0004.p0002": 0.01
+        },
+        "close_ids": [
+          "s0004.p0001",
+          "s0004.ss0002.p0002"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000120",
+        "probabilities": {
+          "s0004.p0001": 0.23,
+          "s0004.ss0002.p0002": 0.77
+        },
+        "close_ids": [
+          "s0004.ss0002.p0002"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 372,
+      "event_id": "event-000372",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-b178b7a06e80",
+      "target_id": null,
+      "margin": 0.1,
+      "options": 28,
+      "first": {
+        "attempt_id": "attempt-000128",
+        "probabilities": {
+          "s0004.p0001": 0.42,
+          "s0004.ss0001.p0001": 0.04,
+          "s0004.ss0002.p0001": 0.04,
+          "s0004.ss0002.p0002": 0.0,
+          "s0004.ss0002.p0003": 0.0,
+          "s0004.ss0002.p0004": 0.0,
+          "s0004.ss0002.p0005": 0.0,
+          "s0004.ss0003.p0001": 0.01,
+          "s0004.ss0003.p0002": 0.0,
+          "s0004.ss0003.p0003": 0.0,
+          "s0004.ss0003.p0004": 0.0,
+          "s0004.ss0003.p0005": 0.0,
+          "s0004.ss0003.p0006": 0.0,
+          "s0004.ss0003.p0007": 0.0,
+          "s0004.ss0003.p0008": 0.0,
+          "s0004.ss0003.p0009": 0.01,
+          "s0004.ss0003.p0010": 0.0,
+          "s0004.ss0003.p0011": 0.01,
+          "s0004.ss0003.p0012": 0.0,
+          "s0004.ss0003.p0013": 0.0,
+          "s0004.ss0003.p0014": 0.0,
+          "s0004.ss0003.p0015": 0.0,
+          "s0004.ss0003.p0016": 0.0,
+          "s0004.ss0003.p0017": 0.0,
+          "s0004.ss0003.p0018": 0.0,
+          "s0004.ss0003.p0019": 0.0,
+          "s0004.ss0004.p0001": 0.46,
+          "s0004.ss0004.p0002": 0.01
+        },
+        "close_ids": [
+          "s0004.ss0004.p0001",
+          "s0004.p0001"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000129",
+        "probabilities": {
+          "s0004.p0001": 0.48,
+          "s0004.ss0004.p0001": 0.52
+        },
+        "close_ids": [
+          "s0004.ss0004.p0001",
+          "s0004.p0001"
+        ]
+      },
+      "outcome": "held"
+    },
+    {
+      "sequence": 393,
+      "event_id": "event-000393",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-856119f080c8",
+      "direction": "new_to_group",
+      "source_id": "s0006.ss0002.p0005",
+      "target_id": "paragraph-group-084672dae852",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0006.ss0002.p0005",
+      "margin": 0.1,
+      "options": 7,
+      "first": {
+        "attempt_id": "attempt-000149",
+        "probabilities": {
+          "paragraph-group-02cc1b1af7c7": 0.03,
+          "paragraph-group-04cc37247dd7": 0.04,
+          "paragraph-group-084672dae852": 0.42,
+          "paragraph-group-24052c65334c": 0.02,
+          "paragraph-group-6e1a9e7546f8": 0.01,
+          "paragraph-group-aa25e3dc6e65": 0.36,
+          "paragraph-group-ae758ca40a31": 0.12
+        },
+        "close_ids": [
+          "paragraph-group-084672dae852",
+          "paragraph-group-aa25e3dc6e65"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000150",
+        "probabilities": {
+          "paragraph-group-084672dae852": 0.87,
+          "paragraph-group-aa25e3dc6e65": 0.13
+        },
+        "close_ids": [
+          "paragraph-group-084672dae852"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 402,
+      "event_id": "event-000402",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-856119f080c8",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-084672dae852",
+      "target_id": "s0006.ss0002.p0006",
+      "margin": 0.1,
+      "options": 14,
+      "first": {
+        "attempt_id": "attempt-000158",
+        "probabilities": {
+          "s0006.p0001": 0.36,
+          "s0006.ss0001.p0001": 0.03,
+          "s0006.ss0001.p0002": 0.0,
+          "s0006.ss0001.p0003": 0.0,
+          "s0006.ss0002.p0001": 0.01,
+          "s0006.ss0002.p0002": 0.0,
+          "s0006.ss0002.p0003": 0.0,
+          "s0006.ss0002.p0004": 0.0,
+          "s0006.ss0002.p0005": 0.24,
+          "s0006.ss0002.p0006": 0.31,
+          "s0006.ss0002.p0007": 0.03,
+          "s0006.ss0002.p0008": 0.02,
+          "s0006.ss0002.p0009": 0.0,
+          "s0006.ss0002.p0010": 0.0
+        },
+        "close_ids": [
+          "s0006.p0001",
+          "s0006.ss0002.p0006"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000159",
+        "probabilities": {
+          "s0006.p0001": 0.38,
+          "s0006.ss0002.p0006": 0.62
+        },
+        "close_ids": [
+          "s0006.ss0002.p0006"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 410,
+      "event_id": "event-000410",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "new_to_group",
+      "source_id": "s0007.p0003",
+      "target_id": "paragraph-group-be2b2109ec76",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0007.p0003",
+      "margin": 0.1,
+      "options": 12,
+      "first": {
+        "attempt_id": "attempt-000166",
+        "probabilities": {
+          "paragraph-group-03b06ba6937b": 0.01,
+          "paragraph-group-12fbd84b8bce": 0.24,
+          "paragraph-group-3043b091015b": 0.0,
+          "paragraph-group-31f4d2bc55bd": 0.11,
+          "paragraph-group-7b16725528e1": 0.0,
+          "paragraph-group-999e698c8b95": 0.3,
+          "paragraph-group-aad6d47225f9": 0.0,
+          "paragraph-group-be2b2109ec76": 0.31,
+          "paragraph-group-cab857cb6db3": 0.0,
+          "paragraph-group-d0ea5e61e949": 0.01,
+          "paragraph-group-f0a0c8197ac7": 0.01,
+          "paragraph-group-fbaae25ab8d0": 0.01
+        },
+        "close_ids": [
+          "paragraph-group-be2b2109ec76",
+          "paragraph-group-999e698c8b95",
+          "paragraph-group-12fbd84b8bce"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000167",
+        "probabilities": {
+          "paragraph-group-12fbd84b8bce": 0.13,
+          "paragraph-group-999e698c8b95": 0.22,
+          "paragraph-group-be2b2109ec76": 0.65
+        },
+        "close_ids": [
+          "paragraph-group-be2b2109ec76"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 434,
+      "event_id": "event-000434",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "new_to_group",
+      "source_id": "s0007.ss0004.p0005",
+      "target_id": null,
+      "paper_id": "corpusstudio",
+      "unit_id": "s0007.ss0004.p0005",
+      "margin": 0.1,
+      "options": 12,
+      "first": {
+        "attempt_id": "attempt-000190",
+        "probabilities": {
+          "paragraph-group-03b06ba6937b": 0.01,
+          "paragraph-group-12fbd84b8bce": 0.05,
+          "paragraph-group-3043b091015b": 0.34,
+          "paragraph-group-31f4d2bc55bd": 0.02,
+          "paragraph-group-7b16725528e1": 0.01,
+          "paragraph-group-999e698c8b95": 0.07,
+          "paragraph-group-aad6d47225f9": 0.02,
+          "paragraph-group-be2b2109ec76": 0.04,
+          "paragraph-group-cab857cb6db3": 0.03,
+          "paragraph-group-d0ea5e61e949": 0.29,
+          "paragraph-group-f0a0c8197ac7": 0.05,
+          "paragraph-group-fbaae25ab8d0": 0.07
+        },
+        "close_ids": [
+          "paragraph-group-3043b091015b",
+          "paragraph-group-d0ea5e61e949"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000191",
+        "probabilities": {
+          "paragraph-group-3043b091015b": 0.49,
+          "paragraph-group-d0ea5e61e949": 0.51
+        },
+        "close_ids": [
+          "paragraph-group-d0ea5e61e949",
+          "paragraph-group-3043b091015b"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-d0ea5e61e949",
+        "member_count": 5,
+        "still_alone": false
+      }
+    },
+    {
+      "sequence": 452,
+      "event_id": "event-000452",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-03b06ba6937b",
+      "target_id": "s0007.p0002",
+      "margin": 0.1,
+      "options": 42,
+      "first": {
+        "attempt_id": "attempt-000208",
+        "probabilities": {
+          "s0007.p0001": 0.05,
+          "s0007.p0002": 0.17,
+          "s0007.p0003": 0.07,
+          "s0007.p0004": 0.02,
+          "s0007.ss0001.p0001": 0.0,
+          "s0007.ss0001.p0002": 0.02,
+          "s0007.ss0001.p0003": 0.01,
+          "s0007.ss0001.p0004": 0.02,
+          "s0007.ss0001.p0005": 0.05,
+          "s0007.ss0001.p0006": 0.02,
+          "s0007.ss0002.p0001": 0.04,
+          "s0007.ss0002.p0002": 0.01,
+          "s0007.ss0002.p0003": 0.01,
+          "s0007.ss0002.p0004": 0.01,
+          "s0007.ss0002.p0005": 0.07,
+          "s0007.ss0002.p0006": 0.03,
+          "s0007.ss0002.p0007": 0.02,
+          "s0007.ss0002.p0008": 0.01,
+          "s0007.ss0002.p0009": 0.01,
+          "s0007.ss0003.p0001": 0.0,
+          "s0007.ss0003.p0002": 0.0,
+          "s0007.ss0004.p0001": 0.0,
+          "s0007.ss0004.p0002": 0.0,
+          "s0007.ss0004.p0003": 0.0,
+          "s0007.ss0004.p0004": 0.0,
+          "s0007.ss0004.p0005": 0.01,
+          "s0007.ss0005.p0001": 0.01,
+          "s0007.ss0005.p0002": 0.0,
+          "s0007.ss0005.p0003": 0.01,
+          "s0007.ss0006.p0001": 0.01,
+          "s0008.p0001": 0.05,
+          "s0008.ss0001.p0001": 0.05,
+          "s0008.ss0001.p0002": 0.01,
+          "s0008.ss0001.p0003": 0.02,
+          "s0008.ss0001.p0004": 0.01,
+          "s0008.ss0001.p0005": 0.02,
+          "s0008.ss0001.p0006": 0.01,
+          "s0008.ss0001.p0007": 0.0,
+          "s0008.ss0002.p0001": 0.01,
+          "s0008.ss0002.p0002": 0.03,
+          "s0008.ss0002.p0003": 0.02,
+          "s0008.ss0002.p0004": 0.09
+        },
+        "close_ids": [
+          "s0007.p0002",
+          "s0008.ss0002.p0004"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000209",
+        "probabilities": {
+          "s0007.p0002": 0.57,
+          "s0008.ss0002.p0004": 0.43
+        },
+        "close_ids": [
+          "s0007.p0002"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 463,
+      "event_id": "event-000463",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-f0a0c8197ac7",
+      "target_id": "s0008.ss0002.p0002",
+      "margin": 0.1,
+      "options": 42,
+      "first": {
+        "attempt_id": "attempt-000219",
+        "probabilities": {
+          "s0007.p0001": 0.06,
+          "s0007.p0002": 0.15,
+          "s0007.p0003": 0.04,
+          "s0007.p0004": 0.05,
+          "s0007.ss0001.p0001": 0.01,
+          "s0007.ss0001.p0002": 0.19,
+          "s0007.ss0001.p0003": 0.0,
+          "s0007.ss0001.p0004": 0.0,
+          "s0007.ss0001.p0005": 0.01,
+          "s0007.ss0001.p0006": 0.03,
+          "s0007.ss0002.p0001": 0.01,
+          "s0007.ss0002.p0002": 0.02,
+          "s0007.ss0002.p0003": 0.0,
+          "s0007.ss0002.p0004": 0.0,
+          "s0007.ss0002.p0005": 0.01,
+          "s0007.ss0002.p0006": 0.01,
+          "s0007.ss0002.p0007": 0.0,
+          "s0007.ss0002.p0008": 0.01,
+          "s0007.ss0002.p0009": 0.01,
+          "s0007.ss0003.p0001": 0.01,
+          "s0007.ss0003.p0002": 0.01,
+          "s0007.ss0004.p0001": 0.01,
+          "s0007.ss0004.p0002": 0.0,
+          "s0007.ss0004.p0003": 0.0,
+          "s0007.ss0004.p0004": 0.01,
+          "s0007.ss0004.p0005": 0.02,
+          "s0007.ss0005.p0001": 0.0,
+          "s0007.ss0005.p0002": 0.01,
+          "s0007.ss0005.p0003": 0.0,
+          "s0007.ss0006.p0001": 0.0,
+          "s0008.p0001": 0.03,
+          "s0008.ss0001.p0001": 0.07,
+          "s0008.ss0001.p0002": 0.01,
+          "s0008.ss0001.p0003": 0.02,
+          "s0008.ss0001.p0004": 0.01,
+          "s0008.ss0001.p0005": 0.02,
+          "s0008.ss0001.p0006": 0.01,
+          "s0008.ss0001.p0007": 0.0,
+          "s0008.ss0002.p0001": 0.01,
+          "s0008.ss0002.p0002": 0.1,
+          "s0008.ss0002.p0003": 0.01,
+          "s0008.ss0002.p0004": 0.03
+        },
+        "close_ids": [
+          "s0007.ss0001.p0002",
+          "s0007.p0002",
+          "s0008.ss0002.p0002"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000220",
+        "probabilities": {
+          "s0007.p0002": 0.31,
+          "s0007.ss0001.p0002": 0.14,
+          "s0008.ss0002.p0002": 0.55
+        },
+        "close_ids": [
+          "s0008.ss0002.p0002"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 468,
+      "event_id": "event-000468",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0001.p0002",
+      "target_id": "paragraph-group-474d73101d08",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0001.p0002",
+      "margin": 0.1,
+      "options": 8,
+      "first": {
+        "attempt_id": "attempt-000224",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.42,
+          "paragraph-group-1fd65e295856": 0.06,
+          "paragraph-group-3b23a41266e1": 0.03,
+          "paragraph-group-474d73101d08": 0.4,
+          "paragraph-group-67706c9ad734": 0.01,
+          "paragraph-group-81653c3028df": 0.01,
+          "paragraph-group-843d8b644e8d": 0.02,
+          "paragraph-group-d8d0ac20401a": 0.05
+        },
+        "close_ids": [
+          "paragraph-group-0dc42568d75f",
+          "paragraph-group-474d73101d08"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000225",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.45,
+          "paragraph-group-474d73101d08": 0.55
+        },
+        "close_ids": [
+          "paragraph-group-474d73101d08"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 472,
+      "event_id": "event-000472",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0002.p0001",
+      "target_id": null,
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0002.p0001",
+      "margin": 0.1,
+      "options": 8,
+      "first": {
+        "attempt_id": "attempt-000228",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.08,
+          "paragraph-group-1fd65e295856": 0.29,
+          "paragraph-group-3b23a41266e1": 0.11,
+          "paragraph-group-474d73101d08": 0.11,
+          "paragraph-group-67706c9ad734": 0.21,
+          "paragraph-group-81653c3028df": 0.02,
+          "paragraph-group-843d8b644e8d": 0.02,
+          "paragraph-group-d8d0ac20401a": 0.16
+        },
+        "close_ids": [
+          "paragraph-group-1fd65e295856",
+          "paragraph-group-67706c9ad734"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000229",
+        "probabilities": {
+          "paragraph-group-1fd65e295856": 0.46,
+          "paragraph-group-67706c9ad734": 0.54
+        },
+        "close_ids": [
+          "paragraph-group-67706c9ad734",
+          "paragraph-group-1fd65e295856"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-bf6dc3c3ea5b",
+        "member_count": 1,
+        "still_alone": true
+      }
+    },
+    {
+      "sequence": 474,
+      "event_id": "event-000474",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0002.p0002",
+      "target_id": "paragraph-group-474d73101d08",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0002.p0002",
+      "margin": 0.1,
+      "options": 8,
+      "first": {
+        "attempt_id": "attempt-000230",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.19,
+          "paragraph-group-1fd65e295856": 0.03,
+          "paragraph-group-3b23a41266e1": 0.06,
+          "paragraph-group-474d73101d08": 0.22,
+          "paragraph-group-67706c9ad734": 0.27,
+          "paragraph-group-81653c3028df": 0.07,
+          "paragraph-group-843d8b644e8d": 0.02,
+          "paragraph-group-d8d0ac20401a": 0.14
+        },
+        "close_ids": [
+          "paragraph-group-67706c9ad734",
+          "paragraph-group-474d73101d08",
+          "paragraph-group-0dc42568d75f"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000231",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.24,
+          "paragraph-group-474d73101d08": 0.57,
+          "paragraph-group-67706c9ad734": 0.19
+        },
+        "close_ids": [
+          "paragraph-group-474d73101d08"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 480,
+      "event_id": "event-000480",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0004.p0001",
+      "target_id": null,
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0004.p0001",
+      "margin": 0.1,
+      "options": 8,
+      "first": {
+        "attempt_id": "attempt-000236",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.28,
+          "paragraph-group-1fd65e295856": 0.29,
+          "paragraph-group-3b23a41266e1": 0.05,
+          "paragraph-group-474d73101d08": 0.06,
+          "paragraph-group-67706c9ad734": 0.02,
+          "paragraph-group-81653c3028df": 0.02,
+          "paragraph-group-843d8b644e8d": 0.16,
+          "paragraph-group-d8d0ac20401a": 0.12
+        },
+        "close_ids": [
+          "paragraph-group-1fd65e295856",
+          "paragraph-group-0dc42568d75f"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000237",
+        "probabilities": {
+          "paragraph-group-0dc42568d75f": 0.48,
+          "paragraph-group-1fd65e295856": 0.52
+        },
+        "close_ids": [
+          "paragraph-group-1fd65e295856",
+          "paragraph-group-0dc42568d75f"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-0654c32fc245",
+        "member_count": 3,
+        "still_alone": false
+      }
+    },
+    {
+      "sequence": 487,
+      "event_id": "event-000487",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-474d73101d08",
+      "target_id": "s0009.ss0005.p0001",
+      "margin": 0.1,
+      "options": 14,
+      "first": {
+        "attempt_id": "attempt-000243",
+        "probabilities": {
+          "s0009.p0001": 0.16,
+          "s0009.ss0001.p0001": 0.02,
+          "s0009.ss0001.p0002": 0.17,
+          "s0009.ss0001.p0003": 0.21,
+          "s0009.ss0001.p0004": 0.01,
+          "s0009.ss0002.p0001": 0.01,
+          "s0009.ss0002.p0002": 0.02,
+          "s0009.ss0002.p0003": 0.01,
+          "s0009.ss0003.p0001": 0.05,
+          "s0009.ss0003.p0002": 0.01,
+          "s0009.ss0003.p0003": 0.08,
+          "s0009.ss0004.p0001": 0.01,
+          "s0009.ss0004.p0002": 0.01,
+          "s0009.ss0005.p0001": 0.23
+        },
+        "close_ids": [
+          "s0009.ss0005.p0001",
+          "s0009.ss0001.p0003",
+          "s0009.ss0001.p0002",
+          "s0009.p0001"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000244",
+        "probabilities": {
+          "s0009.p0001": 0.11,
+          "s0009.ss0001.p0002": 0.07,
+          "s0009.ss0001.p0003": 0.26,
+          "s0009.ss0005.p0001": 0.56
+        },
+        "close_ids": [
+          "s0009.ss0005.p0001"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 490,
+      "event_id": "event-000490",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-81653c3028df",
+      "target_id": "s0009.ss0005.p0001",
+      "margin": 0.1,
+      "options": 14,
+      "first": {
+        "attempt_id": "attempt-000246",
+        "probabilities": {
+          "s0009.p0001": 0.14,
+          "s0009.ss0001.p0001": 0.01,
+          "s0009.ss0001.p0002": 0.27,
+          "s0009.ss0001.p0003": 0.27,
+          "s0009.ss0001.p0004": 0.01,
+          "s0009.ss0002.p0001": 0.01,
+          "s0009.ss0002.p0002": 0.02,
+          "s0009.ss0002.p0003": 0.0,
+          "s0009.ss0003.p0001": 0.01,
+          "s0009.ss0003.p0002": 0.01,
+          "s0009.ss0003.p0003": 0.01,
+          "s0009.ss0004.p0001": 0.02,
+          "s0009.ss0004.p0002": 0.01,
+          "s0009.ss0005.p0001": 0.21
+        },
+        "close_ids": [
+          "s0009.ss0001.p0002",
+          "s0009.ss0001.p0003",
+          "s0009.ss0005.p0001"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000247",
+        "probabilities": {
+          "s0009.ss0001.p0002": 0.05,
+          "s0009.ss0001.p0003": 0.24,
+          "s0009.ss0005.p0001": 0.71
+        },
+        "close_ids": [
+          "s0009.ss0005.p0001"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 492,
+      "event_id": "event-000492",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-843d8b644e8d",
+      "target_id": "s0009.ss0005.p0001",
+      "margin": 0.1,
+      "options": 14,
+      "first": {
+        "attempt_id": "attempt-000248",
+        "probabilities": {
+          "s0009.p0001": 0.3,
+          "s0009.ss0001.p0001": 0.07,
+          "s0009.ss0001.p0002": 0.06,
+          "s0009.ss0001.p0003": 0.28,
+          "s0009.ss0001.p0004": 0.01,
+          "s0009.ss0002.p0001": 0.01,
+          "s0009.ss0002.p0002": 0.02,
+          "s0009.ss0002.p0003": 0.0,
+          "s0009.ss0003.p0001": 0.01,
+          "s0009.ss0003.p0002": 0.01,
+          "s0009.ss0003.p0003": 0.01,
+          "s0009.ss0004.p0001": 0.01,
+          "s0009.ss0004.p0002": 0.0,
+          "s0009.ss0005.p0001": 0.21
+        },
+        "close_ids": [
+          "s0009.p0001",
+          "s0009.ss0001.p0003",
+          "s0009.ss0005.p0001"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000249",
+        "probabilities": {
+          "s0009.p0001": 0.2,
+          "s0009.ss0001.p0003": 0.26,
+          "s0009.ss0005.p0001": 0.54
+        },
+        "close_ids": [
+          "s0009.ss0005.p0001"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 924,
+      "event_id": "event-000924",
+      "paper_index": 2,
+      "level": "section",
+      "parent_id": null,
+      "direction": "new_to_group",
+      "source_id": "s0003.ss0002",
+      "target_id": "section-group-e6a0a0b75d91",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0003.ss0002",
+      "margin": 0.1,
+      "options": 9,
+      "first": {
+        "attempt_id": "attempt-000332",
+        "probabilities": {
+          "section-group-11be0cec7f77": 0.01,
+          "section-group-31dae278f99b": 0.42,
+          "section-group-3b857ae1dbaf": 0.02,
+          "section-group-856119f080c8": 0.0,
+          "section-group-95569492e9e8": 0.0,
+          "section-group-b475b9d6107e": 0.0,
+          "section-group-cb1db7901cee": 0.01,
+          "section-group-e6a0a0b75d91": 0.47,
+          "section-group-f494dac7115f": 0.07
+        },
+        "close_ids": [
+          "section-group-e6a0a0b75d91",
+          "section-group-31dae278f99b"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000333",
+        "probabilities": {
+          "section-group-31dae278f99b": 0.09,
+          "section-group-e6a0a0b75d91": 0.91
+        },
+        "close_ids": [
+          "section-group-e6a0a0b75d91"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1176,
+      "event_id": "event-001176",
+      "paper_index": 2,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0002.p0001",
+      "target_id": "paragraph-group-64d350f6a0b6",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0002.p0001",
+      "margin": 0.1,
+      "options": 19,
+      "first": {
+        "attempt_id": "attempt-000484",
+        "probabilities": {
+          "paragraph-group-0fdf95e56cba": 0.01,
+          "paragraph-group-1cf2abf642b9": 0.03,
+          "paragraph-group-2d4532350d4d": 0.0,
+          "paragraph-group-4b923b9ef4e8": 0.02,
+          "paragraph-group-5d4077d0c259": 0.25,
+          "paragraph-group-64d350f6a0b6": 0.22,
+          "paragraph-group-6bbff5c76533": 0.0,
+          "paragraph-group-7d3a33f97ae1": 0.16,
+          "paragraph-group-9139847c6691": 0.0,
+          "paragraph-group-a0c55c109d3d": 0.05,
+          "paragraph-group-aa89d7d8564d": 0.01,
+          "paragraph-group-b178b7a06e80": 0.01,
+          "paragraph-group-b64d7dac0700": 0.01,
+          "paragraph-group-c1f8be3dc5d4": 0.02,
+          "paragraph-group-c7a49bf8c6da": 0.14,
+          "paragraph-group-d50414cd1274": 0.02,
+          "paragraph-group-d8919c62364d": 0.0,
+          "paragraph-group-eb4c3c4cad3e": 0.04,
+          "paragraph-group-f709e4640315": 0.01
+        },
+        "close_ids": [
+          "paragraph-group-5d4077d0c259",
+          "paragraph-group-64d350f6a0b6",
+          "paragraph-group-7d3a33f97ae1"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000485",
+        "probabilities": {
+          "paragraph-group-5d4077d0c259": 0.24,
+          "paragraph-group-64d350f6a0b6": 0.45,
+          "paragraph-group-7d3a33f97ae1": 0.31
+        },
+        "close_ids": [
+          "paragraph-group-64d350f6a0b6"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1205,
+      "event_id": "event-001205",
+      "paper_index": 2,
+      "level": "section",
+      "parent_id": null,
+      "direction": "new_to_group",
+      "source_id": "s0009.ss0003",
+      "target_id": "section-group-f494dac7115f",
+      "paper_id": "corpusstudio",
+      "unit_id": "s0009.ss0003",
+      "margin": 0.1,
+      "options": 9,
+      "first": {
+        "attempt_id": "attempt-000508",
+        "probabilities": {
+          "section-group-11be0cec7f77": 0.02,
+          "section-group-264d31b73b39": 0.37,
+          "section-group-3b857ae1dbaf": 0.01,
+          "section-group-856119f080c8": 0.0,
+          "section-group-95569492e9e8": 0.0,
+          "section-group-b475b9d6107e": 0.08,
+          "section-group-cb1db7901cee": 0.02,
+          "section-group-e6a0a0b75d91": 0.09,
+          "section-group-f494dac7115f": 0.41
+        },
+        "close_ids": [
+          "section-group-f494dac7115f",
+          "section-group-264d31b73b39"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000509",
+        "probabilities": {
+          "section-group-264d31b73b39": 0.24,
+          "section-group-f494dac7115f": 0.76
+        },
+        "close_ids": [
+          "section-group-f494dac7115f"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1412,
+      "event_id": "event-001412",
+      "paper_index": 3,
+      "level": "section",
+      "parent_id": null,
+      "direction": "group_to_new",
+      "source_id": "section-group-11be0cec7f77",
+      "target_id": "s0007",
+      "margin": 0.1,
+      "options": 9,
+      "first": {
+        "attempt_id": "attempt-000692",
+        "probabilities": {
+          "s0001": 0.02,
+          "s0002": 0.01,
+          "s0003": 0.01,
+          "s0005": 0.01,
+          "s0006": 0.0,
+          "s0007": 0.47,
+          "s0008": 0.43,
+          "s0009": 0.05,
+          "s0011": 0.0
+        },
+        "close_ids": [
+          "s0007",
+          "s0008"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000693",
+        "probabilities": {
+          "s0007": 0.69,
+          "s0008": 0.31
+        },
+        "close_ids": [
+          "s0007"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1605,
+      "event_id": "event-001605",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-e6a0a0b75d91",
+      "direction": "new_to_group",
+      "source_id": "s0002.p0001",
+      "target_id": null,
+      "paper_id": "examplore_chi18",
+      "unit_id": "s0002.p0001",
+      "margin": 0.1,
+      "options": 6,
+      "first": {
+        "attempt_id": "attempt-000854",
+        "probabilities": {
+          "paragraph-group-373c32114173": 0.02,
+          "paragraph-group-61f566c7a1ad": 0.29,
+          "paragraph-group-6af4632db7df": 0.07,
+          "paragraph-group-a601659510a8": 0.29,
+          "paragraph-group-adefb4d2e785": 0.19,
+          "paragraph-group-e8ca289e6963": 0.14
+        },
+        "close_ids": [
+          "paragraph-group-61f566c7a1ad",
+          "paragraph-group-a601659510a8"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000855",
+        "probabilities": {
+          "paragraph-group-61f566c7a1ad": 0.54,
+          "paragraph-group-a601659510a8": 0.46
+        },
+        "close_ids": [
+          "paragraph-group-61f566c7a1ad",
+          "paragraph-group-a601659510a8"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-3f48b195241c",
+        "member_count": 1,
+        "still_alone": true
+      }
+    },
+    {
+      "sequence": 1617,
+      "event_id": "event-001617",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-e6a0a0b75d91",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-6af4632db7df",
+      "target_id": "s0002.p0003",
+      "margin": 0.1,
+      "options": 4,
+      "first": {
+        "attempt_id": "attempt-000863",
+        "probabilities": {
+          "s0002.p0001": 0.2,
+          "s0002.p0002": 0.06,
+          "s0002.p0003": 0.33,
+          "s0002.p0004": 0.41
+        },
+        "close_ids": [
+          "s0002.p0004",
+          "s0002.p0003"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000864",
+        "probabilities": {
+          "s0002.p0003": 0.72,
+          "s0002.p0004": 0.28
+        },
+        "close_ids": [
+          "s0002.p0003"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1733,
+      "event_id": "event-001733",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-264d31b73b39",
+      "direction": "new_to_group",
+      "source_id": "s0003.ss0001.p0001",
+      "target_id": "paragraph-group-1ba77e130fb0",
+      "paper_id": "examplore_chi18",
+      "unit_id": "s0003.ss0001.p0001",
+      "margin": 0.1,
+      "options": 7,
+      "first": {
+        "attempt_id": "attempt-000978",
+        "probabilities": {
+          "paragraph-group-1ba77e130fb0": 0.41,
+          "paragraph-group-4d080c92bfeb": 0.11,
+          "paragraph-group-54401d74e595": 0.03,
+          "paragraph-group-70cb97c0e8ac": 0.06,
+          "paragraph-group-b23de011475a": 0.33,
+          "paragraph-group-b5b58191ccd1": 0.04,
+          "paragraph-group-baec5a752cae": 0.02
+        },
+        "close_ids": [
+          "paragraph-group-1ba77e130fb0",
+          "paragraph-group-b23de011475a"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-000979",
+        "probabilities": {
+          "paragraph-group-1ba77e130fb0": 0.63,
+          "paragraph-group-b23de011475a": 0.37
+        },
+        "close_ids": [
+          "paragraph-group-1ba77e130fb0"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 1904,
+      "event_id": "event-001904",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "new_to_group",
+      "source_id": "s0006.ss0002.p0002",
+      "target_id": null,
+      "paper_id": "examplore_chi18",
+      "unit_id": "s0006.ss0002.p0002",
+      "margin": 0.1,
+      "options": 2,
+      "first": {
+        "attempt_id": "attempt-001141",
+        "probabilities": {
+          "paragraph-group-9139847c6691": 0.48,
+          "paragraph-group-d11bc667dbe6": 0.52
+        },
+        "close_ids": [
+          "paragraph-group-d11bc667dbe6",
+          "paragraph-group-9139847c6691"
+        ]
+      },
+      "outcome": "held",
+      "final": {
+        "node_id": "paragraph-group-d11bc667dbe6",
+        "member_count": 6,
+        "still_alone": false
+      }
+    },
+    {
+      "sequence": 1917,
+      "event_id": "event-001917",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-c1f8be3dc5d4",
+      "target_id": null,
+      "margin": 0.1,
+      "options": 2,
+      "first": {
+        "attempt_id": "attempt-001149",
+        "probabilities": {
+          "s0005.p0002": 0.53,
+          "s0005.p0003": 0.47
+        },
+        "close_ids": [
+          "s0005.p0002",
+          "s0005.p0003"
+        ]
+      },
+      "outcome": "held"
+    },
+    {
+      "sequence": 1922,
+      "event_id": "event-001922",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-f494dac7115f",
+      "direction": "group_to_new",
+      "source_id": "paragraph-group-da0b3b936770",
+      "target_id": "s0005.p0006",
+      "margin": 0.1,
+      "options": 5,
+      "first": {
+        "attempt_id": "attempt-001152",
+        "probabilities": {
+          "s0005.p0001": 0.13,
+          "s0005.p0003": 0.13,
+          "s0005.p0004": 0.39,
+          "s0005.p0005": 0.05,
+          "s0005.p0006": 0.3
+        },
+        "close_ids": [
+          "s0005.p0004",
+          "s0005.p0006"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-001153",
+        "probabilities": {
+          "s0005.p0004": 0.39,
+          "s0005.p0006": 0.61
+        },
+        "close_ids": [
+          "s0005.p0006"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 2152,
+      "event_id": "event-002152",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "new_to_group",
+      "source_id": "s0008.ss0001.p0007",
+      "target_id": "paragraph-group-6a0ae446a863",
+      "paper_id": "examplore_chi18",
+      "unit_id": "s0008.ss0001.p0007",
+      "margin": 0.1,
+      "options": 6,
+      "first": {
+        "attempt_id": "attempt-001372",
+        "probabilities": {
+          "paragraph-group-2f94b7c53ca7": 0.3,
+          "paragraph-group-3043b091015b": 0.11,
+          "paragraph-group-3e30c9c380c4": 0.04,
+          "paragraph-group-6a0ae446a863": 0.38,
+          "paragraph-group-cab857cb6db3": 0.04,
+          "paragraph-group-d0ea5e61e949": 0.13
+        },
+        "close_ids": [
+          "paragraph-group-6a0ae446a863",
+          "paragraph-group-2f94b7c53ca7"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-001373",
+        "probabilities": {
+          "paragraph-group-2f94b7c53ca7": 0.37,
+          "paragraph-group-6a0ae446a863": 0.63
+        },
+        "close_ids": [
+          "paragraph-group-6a0ae446a863"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 2212,
+      "event_id": "event-002212",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-31dae278f99b",
+      "direction": "new_to_group",
+      "source_id": "s0009.p0001",
+      "target_id": "paragraph-group-67706c9ad734",
+      "paper_id": "examplore_chi18",
+      "unit_id": "s0009.p0001",
+      "margin": 0.1,
+      "options": 4,
+      "first": {
+        "attempt_id": "attempt-001424",
+        "probabilities": {
+          "paragraph-group-3b23a41266e1": 0.13,
+          "paragraph-group-474d73101d08": 0.06,
+          "paragraph-group-67706c9ad734": 0.43,
+          "paragraph-group-d8d0ac20401a": 0.38
+        },
+        "close_ids": [
+          "paragraph-group-67706c9ad734",
+          "paragraph-group-d8d0ac20401a"
+        ]
+      },
+      "reask": {
+        "attempt_id": "attempt-001425",
+        "probabilities": {
+          "paragraph-group-67706c9ad734": 0.61,
+          "paragraph-group-d8d0ac20401a": 0.39
+        },
+        "close_ids": [
+          "paragraph-group-67706c9ad734"
+        ]
+      },
+      "outcome": "resolved"
+    },
+    {
+      "sequence": 2513,
+      "event_id": "event-002513",
+      "paper_index": 3,
+      "level": "paragraph",
+      "parent_id": "section-group-b475b9d6107e",
+      "direction": "group_to_singleton",
+      "source_id": "paragraph-group-6a0ae446a863",
+      "target_id": null,
+      "margin": 0.1,
+      "options": 2,
+      "first": {
+        "attempt_id": "attempt-001614",
+        "probabilities": {
+          "paragraph-group-f0a0c8197ac7": 0.53,
+          "paragraph-group-fbaae25ab8d0": 0.47
+        },
+        "close_ids": [
+          "paragraph-group-f0a0c8197ac7",
+          "paragraph-group-fbaae25ab8d0"
+        ]
+      },
+      "outcome": "held"
+    }
+  ]
+}

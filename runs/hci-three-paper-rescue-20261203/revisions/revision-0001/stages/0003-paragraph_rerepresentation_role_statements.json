@@ -1,0 +1,996 @@
+[
+  {
+    "group_id": "paragraph-group-01ed254e5a80",
+    "role_statement": "This paragraph reports the statistical outcome of a secondary set of comparison items within the same experimental condition, clarifying that while an overall preference result was significant, a related cluster of finer-grained evaluation questions showed no significant differences, thereby tempering and adding nuance to the preceding positive finding.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-027b422bd1c2",
+    "role_statement": "This paragraph states the specific research questions the study aims to answer, framing the investigation that follows by articulating the guiding inquiries about feature effects, individual differences, and feature interdependence.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-02cc1b1af7c7",
+    "role_statement": "This paragraph documents the consent and pre-study survey step as the opening procedural stage in the study's chronological walkthrough, establishing the ethical and baseline-data groundwork that precedes and contextualizes the main task procedures described afterward.",
+    "source": "model",
+    "attempt_id": "attempt-001707"
+  },
+  {
+    "group_id": "paragraph-group-03b06ba6937b",
+    "role_statement": "This paragraph extends the preceding evidence by presenting participant ratings and illustrative quotations on a related but distinct benefit of the approach, showing how it supports engaging with a larger and more varied set of items than usual and surfacing instances that might otherwise go unnoticed.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-04cc37247dd7",
+    "role_statement": "This paragraph establishes the study's participant sample by reporting recruitment source and demographics along with a quantified measure of relevant prior experience or disposition, thereby grounding the subsequent results in a characterized population before the procedure and findings are presented.",
+    "source": "model",
+    "attempt_id": "attempt-001708"
+  },
+  {
+    "group_id": "paragraph-group-0552e72cc7f7",
+    "role_statement": "This paragraph justifies a specific design parameter by connecting it to the theoretical rationale established earlier in the section, then reports an informal exploratory comparison of alternative settings that led to the chosen value, bridging conceptual motivation and concrete implementation choice.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-05b7dde4404b",
+    "role_statement": "This paragraph opens the section by establishing, through appeal to prior theoretical literature, why the topic under discussion matters, framing the stakes before the subsequent paragraphs break the concept down into its components and discuss how it is learned.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0626487b3eab",
+    "role_statement": "This paragraph extends the findings subsection by presenting an additional, distinct piece of participant feedback on a specific probed idea, reporting positive reactions alongside caveats and concerns raised by participants, thereby broadening the evidentiary basis for the study's design implications beyond what was covered in the preceding paragraph.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0654c32fc245",
+    "role_statement": "These paragraphs cite an external cognitive or design theory from prior literature and draw an explicit analogy between that theory (or a related prior system embodying it) and the authors' own design or findings, thereby grounding the paper's choices or results in an established theoretical lineage.",
+    "source": "model",
+    "attempt_id": "attempt-001709"
+  },
+  {
+    "group_id": "paragraph-group-0821e275e3a6",
+    "role_statement": "This paragraph closes out the section by drawing a general design implication from the preceding discussion, offering a forward-looking recommendation for practitioners facing a similar design tension rather than introducing new evidence or findings.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-084672dae852",
+    "role_statement": "These paragraphs specify the first hands-on task within the study procedure, detailing its scenario, goals, interface conditions, time limits, and data-collection methods so as to operationalize one half of the paper's two-task evaluation design before the second task is introduced.",
+    "source": "model",
+    "attempt_id": "attempt-001710"
+  },
+  {
+    "group_id": "paragraph-group-089eda401d43",
+    "role_statement": "This paragraph introduces another specific interface feature within the broader feature inventory, explaining its mechanism and purpose, and noting a supplementary capability for exporting the resulting user-generated content to support external sharing.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0a5d2df0d9aa",
+    "role_statement": "This paragraph closes the subgroup analysis by presenting qualitative interview evidence for the contrasting user segment, mirroring the structure of the preceding paragraph but illustrating the opposite reaction pattern, thereby completing the comparative picture needed to support the section's overall claim that individual differences shape responses to the studied conditions.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0a6201631d14",
+    "role_statement": "This paragraph reconciles a preceding statistical analysis that found no significant effect with qualitative evidence suggesting a real but subtler benefit, tempering the null quantitative result with corroborating observational insight.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0b7987a840a6",
+    "role_statement": "This paragraph explains the theoretical mechanism underlying a previously introduced algorithmic technique, describing how it operationalizes a cited conceptual framework and then grounding that explanation with a concrete illustrative example drawn from the system's output to show readers how the technique's results should be interpreted.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0bbde7bceb3c",
+    "role_statement": "This paragraph opens the results subsection by presenting the primary quantitative outcome of the study—participant preference rankings across experimental conditions—establishing the headline finding that anchors the subsequent, more detailed analyses.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0e274b294956",
+    "role_statement": "This paragraph inserts a brief, isolated participant observation as a transitional data point before the discussion shifts to the next thematic topic, offering a minimal illustrative anecdote rather than developing a fully elaborated point.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-0fdf95e56cba",
+    "role_statement": "This paragraph briefly introduces an additional supporting feature by explaining its purpose and basic interaction mechanics, continuing the pattern established by preceding paragraphs of cataloguing discrete system capabilities one at a time.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-12fbd84b8bce",
+    "role_statement": "This paragraph opens the Results section with a high-level overview that summarizes participants' overall positive reactions and benefits before the discussion proceeds to more granular, theme-specific findings.",
+    "source": "model",
+    "attempt_id": "attempt-001711"
+  },
+  {
+    "group_id": "paragraph-group-1a6c0a33229f",
+    "role_statement": "This paragraph introduces a supplementary interface feature that addresses a potential gap left by the preceding core feature description, explaining how it supplies additional contextual detail and provenance information on demand to prevent misinterpretation of the surfaced material.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-1a8d95a1c6de",
+    "role_statement": "This paragraph specifies the core task participants performed in each experimental condition and identifies the post-condition measurement instrument used to assess their subjective workload, establishing the procedural basis for the comparative data collected across conditions.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-1ba77e130fb0",
+    "role_statement": "Each passage surveys a cluster of closely related prior tools/techniques within the Related Work section and uses that survey to expose a specific limitation or unaddressed gap in them, thereby motivating and differentiating the paper's own approach from the most comparable existing work.",
+    "source": "model",
+    "attempt_id": "attempt-001712"
+  },
+  {
+    "group_id": "paragraph-group-1cf2abf642b9",
+    "role_statement": "This paragraph specifies one of the two predefined category options introduced in the prior paragraph, naming the concrete set of fixed classification labels and grounding their origin in a manual annotation process applied to a sample of the corpus.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-1e82f9287443",
+    "role_statement": "This paragraph closes out the procedure description by explaining the analytic purpose behind the design probes just introduced—clarifying how participants were prompted to engage with them—and points the reader to supplementary material where the subsequent analysis method is detailed, thereby transitioning the section toward the findings that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-1fd65e295856",
+    "role_statement": "It situates the work's contribution relative to established conceptual paradigms in the field by naming them and clarifying that the paper builds on, rather than refutes, them, citing other prior work that similarly justifies departing from these paradigms under specific conditions.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-22651654f335",
+    "role_statement": "This paragraph opens the section by stating the dual purpose of the study, introducing its participants and session structure, and previewing the two-part procedure, thereby orienting the reader to the design and scope of the formative investigation before its details are elaborated in the following subsections.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2274819d56c4",
+    "role_statement": "This paragraph serves as a transitional framing statement that introduces the next major feature category being described, explaining its intended purpose and the general kind of insight it is meant to provide before the subsequent paragraphs detail the specific mechanism that implements it.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-232d8e3317e5",
+    "role_statement": "This paragraph establishes the study's participant sample by reporting recruitment source, sample size and demographic composition, eligibility criteria, session duration, and compensation, grounding the subsequent methodological and results sections in a concrete study population.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-234126d69c36",
+    "role_statement": "This paragraph builds the problem motivation by citing prior empirical findings that document the risks and shortcomings of relying on individual examples, then reinforces the need for the proposed approach by noting explicit user demand (from prior surveys) for tools that reveal multiple examples and alternative usage patterns, thereby justifying why the section's broader topic matters.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-24052c65334c",
+    "role_statement": "Each paragraph fills in a concrete procedural or logistical detail of the user-study methodology section—session format, compensation, participant background, or step-by-step task sequence—jointly fleshing out the operational specifics of how the study was administered before the paper turns to reporting its results.",
+    "source": "model",
+    "attempt_id": "attempt-001713"
+  },
+  {
+    "group_id": "paragraph-group-27b4ec3fa4d3",
+    "role_statement": "This paragraph extends the section's examination of a feature's benefits by addressing a finer-grained level of analysis, illustrating with a specific participant example how the feature resolved ambiguity encountered at that level.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-281af4dfb489",
+    "role_statement": "This paragraph presents an additional survey-based result that reinforces the section's overall claim, connecting it back to the qualitative findings discussed earlier to corroborate the quantitative evidence.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2bb32c9c27f0",
+    "role_statement": "This paragraph grounds the preceding normalization rules in a concrete worked example, walking through the running figure to show how each abstract processing step maps to specific extracted segments of that example, thereby making the previously described procedure tangible and verifiable.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2c7f9614a15a",
+    "role_statement": "This paragraph extends the section's thematic analysis by introducing an additional use case uncovered in the qualitative data, supporting it with illustrative participant quotations to show how the tool's benefits manifested in a specific, previously undiscussed way.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2d4532350d4d",
+    "role_statement": "This paragraph addresses the practical performance implications of the preceding processing pipeline by clarifying which outputs are precomputed versus computed on the fly, reassuring the reader about system responsiveness before moving on to a more complex dynamic feature in the next paragraph.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2d999d5a3c1d",
+    "role_statement": "This paragraph motivates and grounds the section's central construct by explaining why it is needed, tracing its design rationale back to prior findings on user challenges, and pointing ahead to a figure that illustrates its layout within the interface.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2e2941f990c2",
+    "role_statement": "This paragraph builds on the preceding setup by interpreting the study findings as justification for the design trade-off introduced earlier, arguing that the benefits observed outweigh the acknowledged cognitive costs and framing this balance as a broader consideration for similar future design efforts.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-2f94b7c53ca7",
+    "role_statement": "This paragraph adds a qualifying note to the section's overview by presenting a case where the studied tool did not shift users' core understanding yet still delivered secondary benefits, illustrated with a brief anecdotal example, thereby tempering the preceding claims with a more nuanced, partial counterpoint before the discussion moves into detailed subthemes.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-315498db4772",
+    "role_statement": "This paragraph extends the preceding discussion by detailing the varied purposes behind the annotation behavior introduced earlier, citing specific participant examples to illustrate each purpose, and closing with a brief caveat from a dissenting participant before summarizing the overall functional significance of the combined behaviors for both personal use and sharing with others.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-31f4d2bc55bd",
+    "role_statement": "This paragraph closes the results section by reporting participants' forward-looking reflections on how the evaluated feature or tool could be applied to their own future work, providing evidence of anticipated practical value and adoption beyond the study's immediate tasks.",
+    "source": "model",
+    "attempt_id": "attempt-001714"
+  },
+  {
+    "group_id": "paragraph-group-33a9c6164c1b",
+    "role_statement": "This paragraph extends a previously introduced mechanism by describing an additional interaction technique that builds on it, explaining how a secondary user action modifies the mechanism's behavior to serve a related but more advanced purpose.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-359394885990",
+    "role_statement": "This paragraph extends the preceding discussion of early-stage feature use by presenting a complementary set of participant accounts that shows how the same tool was repurposed for revision and iteration once drafting had progressed, thereby rounding out the section's argument that utility shifts across stages of the writing process.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-373c32114173",
+    "role_statement": "It narrows the related-work discussion by introducing a specific prior tool that exemplifies the broader category just described, summarizing its approach and scaffolding mechanism, then uses it as a direct point of contrast to clarify how the current work's approach differs in method and scale.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-378cbfac00e4",
+    "role_statement": "This paragraph advances the walkthrough by having the persona perform a concrete interaction with the tool, demonstrating how a user's selection triggers an update in the displayed results, thereby illustrating the mechanics of filtering in practice before the next paragraph explores its downstream effects.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-3a890c4b9fb9",
+    "role_statement": "This paragraph walks through the moment-by-moment participant experience of the study session, detailing the sequence of onboarding steps (introduction, consent, pre-measures, and setup calibration) that preceded the actual experimental tasks, thereby grounding the procedural narrative before the task structure and conditions are described in subsequent paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-3b23a41266e1",
+    "role_statement": "This paragraph opens the limitations and future work discussion by addressing the generalizability of the approach beyond the specific context studied, explaining the underlying theoretical condition that would need to hold for such generalization to succeed and what adaptation would be required for new contexts while noting that most of the approach would transfer unchanged.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-3c58a4240b7c",
+    "role_statement": "It introduces the subsection's overall purpose and process by stating the high-level goal of transforming raw inputs into a standardized form and how the resulting structured data is stored for downstream use, setting up the specific techniques detailed in the paragraphs that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-3d2ff41ff553",
+    "role_statement": "This paragraph opens the section by stating the study's purpose, framing the overall experimental manipulation as systematically varying several interacting design elements to determine their individual and combined contribution to a target user capability, thereby setting up the rationale for the methodology and research questions that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-3f48b195241c",
+    "role_statement": "This paragraph opens the section by establishing the broad significance and ubiquity of the general problem being addressed, framing it as a universal challenge before narrowing toward the specific difficulties that motivate the work.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-440d3f612fc1",
+    "role_statement": "This paragraph presents observed behavioral patterns of how participants engaged with and leveraged the feature under discussion, illustrating the range of distinct approaches users adopted drawn from study observations and participant quotations.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-451d8bf281b3",
+    "role_statement": "This paragraph opens the key findings subsection by establishing the baseline problem context, presenting participants' reported difficulties and shortcomings with current tools, which sets up a contrast for the subsequent paragraphs that report reactions to the proposed design probes.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-45edf785fd89",
+    "role_statement": "This paragraph introduces an additional, secondary use pattern that emerged from the study data, illustrating with participant-sourced examples how the tool was repurposed for a purpose beyond its primary intended function, and closes by synthesizing this observation into a broader claim about the system's dual-purpose value before transitioning to the next identified use pattern.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-46770fb6ed18",
+    "role_statement": "This paragraph reports participant feedback on one of two alternative interface rendering options introduced earlier, explaining the perceived benefits users attributed to it and citing specific user quotes to illustrate how it supported their task performance.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-474d73101d08",
+    "role_statement": "This paragraph advances the section's argument by positioning the newly proposed paradigm relative to the previously discussed existing paradigms, articulating its distinguishing principles, summarizing how the empirical findings support its value, and closing with a speculative extension suggesting the approach's applicability to other domains beyond the one studied.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-47f75e5c1ff7",
+    "role_statement": "This paragraph extends the walkthrough by illustrating a default summarized view of the data and showing how the user can adjust the level of detail displayed, demonstrating the tool's flexibility in balancing overview against depth.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4842db800238",
+    "role_statement": "Each passage opens the system-presentation section by articulating the paper's foundational design rationale—stating the overarching goals or core organizing concept that motivate the system—thereby framing and justifying the more detailed design and feature discussion that follows.",
+    "source": "model",
+    "attempt_id": "attempt-001715"
+  },
+  {
+    "group_id": "paragraph-group-49167849790c",
+    "role_statement": "This paragraph extends the section's argument by introducing a new recurring use pattern observed among participants, illustrating it with specific anecdotal evidence from multiple participants to show how the tool's content prompted users to notice and correct a particular type of oversight in their own work.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4a85b91ab780",
+    "role_statement": "This paragraph opens the subsection by situating the forthcoming findings in context, summarizing participants' prior practices and baseline approaches before the intervention was introduced, thereby establishing a point of comparison for the observations that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4b923b9ef4e8",
+    "role_statement": "This paragraph serves as the closing beat of a walkthrough-style user scenario, presenting a final illustrative task that shows the persona applying another combination of the tool's capabilities to a new exploratory goal, thereby rounding out the demonstration of the system's range of supported use cases before the narrative concludes.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4c1206db2acc",
+    "role_statement": "This paragraph describes a procedural safeguard applied before each task begins, explaining how participants were briefed on the relevant concept being tested and clarifying the evaluative framing (that the tool, not the participant, was under evaluation) so as to reduce performance anxiety and ensure consistent task understanding across participants.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4c93b14bcc5d",
+    "role_statement": "This opening paragraph of the subsection introduces the subsection's central claim by summarizing the overall finding to be elaborated, framing the more detailed discussion that follows in subsequent paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4d080c92bfeb",
+    "role_statement": "It opens the subsection by defining and contrasting two broad categories of reading support through their core distinguishing mechanisms, then critiques the limitations of one category to motivate why the alternative approach deserves deeper examination, while also preemptively countering an assumed advantage of the critiqued category by citing evidence of its own drawbacks.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4e5b90d879d7",
+    "role_statement": "This paragraph closes the section by tempering the study's findings with scope caveats tied to participant and corpus characteristics and task framing, then points to unaddressed contexts and a methodological constraint (limited task duration) as directions for future investigation.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-4fa0edac2ef7",
+    "role_statement": "This paragraph cites empirical observations about how users actually behave when confronted with large result sets, using these findings to motivate the design choice described at the end of the paragraph, thereby transitioning from a problem framing to a justification for the proposed approach.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-51d0cf781905",
+    "role_statement": "This paragraph introduces illustrative examples drawn from system logs to ground the preceding observation in concrete instances, then qualifies the generalizability of those instances by noting that their relevance was contingent on each participant's individual goals and context, citing varied participant preferences as supporting evidence.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-51e6acb2510a",
+    "role_statement": "This paragraph builds on the preceding theoretical grounding by articulating the underlying rationale and mechanism for why the proposed approach should work, framing it as augmenting rather than replacing human cognitive processes and linking it to a broader established concept from another field to justify the method's expected value.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-528e112d9d90",
+    "role_statement": "This paragraph introduces a secondary explanatory factor beyond the primary comparison, operationalizing a participant trait into a categorical variable and pointing to supplementary figures that visualize how this trait correlates with the preference and workload outcomes already reported, thereby extending the section's argument from a simple aggregate result toward an individual-differences explanation that sets up the more detailed subgroup analyses that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-54401d74e595",
+    "role_statement": "This paragraph narrows the discussion from general large-scale alignment approaches to the closest prior methods, showing how an existing technique approached the scaling problem and then pinpointing a specific limitation in that technique that creates an opening for the current work's distinct approach.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-59c774c6a9cd",
+    "role_statement": "This paragraph closes out the subsection's statistical reporting by addressing a specific pair of related hypotheses (identifying norms and identifying norm-breaking), presenting the quantitative null result for both, and then tempering that null result by pointing to qualitative evidence that suggests a more nuanced interpretation than the statistics alone would imply.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5ae866a0e2a8",
+    "role_statement": "This paragraph extends the preceding discussion of a related visual-support feature by presenting contrasting and divided user reactions to a second, complementary feature, illustrating that reception of design elements can vary even among the same participant pool.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5b099ce8f25c",
+    "role_statement": "This paragraph articulates the underlying rationale for a preceding cluster of design decisions, explaining how the combination of features is collectively intended to achieve a stated non-functional goal rather than introducing a new feature itself.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5c235c793ec5",
+    "role_statement": "This paragraph extends the preceding subgroup's results by presenting qualitative evidence for the contrasting subgroup, illustrating through participant quotes how the same condition that benefited one group instead provoked frustration and distraction in the other, thereby reinforcing the section's overall argument about divergent responses to the tested design.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5d4077d0c259",
+    "role_statement": "This paragraph provides the theoretical justification for a system design choice just introduced, framing it in terms of an established cognitive theory and defining key terms from that theory so the reader understands the conceptual basis for the grouping mechanism before its implementation details are elaborated in the following paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5d8f6dcd23c0",
+    "role_statement": "This paragraph provides a visual pointer to supplementary material, directing the reader to a figure that illustrates the concrete outputs discussed in the preceding content, thereby bridging the descriptive text with corresponding visual evidence.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-5fcb614b5781",
+    "role_statement": "This paragraph identifies a closely related prior system within the same category of surveyed work and explains why its approach, while similar in spirit, does not transfer directly to the problem setting addressed here, thereby sharpening the boundary between existing solutions and the gap the current work aims to fill.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-61f566c7a1ad",
+    "role_statement": "This paragraph closes the introduction by enumerating, in a bulleted list, the paper's claimed contributions, giving readers a concise preview of what the work delivers and what the remaining sections will substantiate.",
+    "source": "model",
+    "attempt_id": "attempt-001716"
+  },
+  {
+    "group_id": "paragraph-group-64d350f6a0b6",
+    "role_statement": "This paragraph explains the practical benefit of a previously introduced feature by describing the cognitive rationale for its design and then walking through how a user interacts with it in the interface, connecting the mechanism to the concrete UI elements that realize it.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-675e5bdd0466",
+    "role_statement": "This paragraph introduces an additional individual-difference factor as a motivating rationale for the study, framing why the evaluation will examine not just the isolated effects of the tested features but also how a relevant personality trait might moderate participants' responses to them, thereby setting up a secondary analytical lens that complements the primary ablation comparisons.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-67706c9ad734",
+    "role_statement": "Each of these paragraphs discusses the discussion/limitations section's role of identifying a specific shortcoming or trade-off in the proposed approach and proposing a concrete future-work direction to address it.",
+    "source": "model",
+    "attempt_id": "attempt-001717"
+  },
+  {
+    "group_id": "paragraph-group-683083f9fc78",
+    "role_statement": "This paragraph previews the evaluation conducted to validate the proposed approach, summarizing its design and key results in advance to give the reader an early sense of the evidence supporting the paper's claims before the contributions are listed.",
+    "source": "model",
+    "attempt_id": "attempt-001718"
+  },
+  {
+    "group_id": "paragraph-group-69dda4219eef",
+    "role_statement": "This paragraph justifies a methodological choice in the data preparation pipeline by recounting an initial approach that proved inadequate, explaining the alternative technique adopted instead, and noting what accompanying information was preserved during this processing step.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-69efa9a7d84e",
+    "role_statement": "This paragraph extends the preceding observation by elaborating on how users' goals shaped their interaction with the tool across different levels, connecting this behavior to analogous findings in related literature, and using this pattern to challenge a standard assumption in the broader field, thereby reframing the section's central claim as a more general conceptual point.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6a0ae446a863",
+    "role_statement": "These paragraphs present participant quotes and qualitative observations that explain or illustrate why the quantitative results held, surfacing nuanced user behaviors and perceptions that enrich and contextualize the preceding statistical findings.",
+    "source": "model",
+    "attempt_id": "attempt-001719"
+  },
+  {
+    "group_id": "paragraph-group-6a5f04977fc6",
+    "role_statement": "This paragraph closes out the procedure description by specifying how the study session concluded, detailing a final data-collection step that gathers participants' retrospective comparative judgments and explanatory feedback after they have experienced all experimental conditions.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6af4632db7df",
+    "role_statement": "This paragraph motivates the problem further by introducing a proposed solution direction while immediately complicating it with a tension or tradeoff that the paper will need to address, setting up the design challenge the work must solve.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6bbff5c76533",
+    "role_statement": "This paragraph extends the preceding description of a pipeline stage by explaining how its output is subsequently used in a following processing step, linking two stages of the described procedure together.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6cd38a0f67ae",
+    "role_statement": "This paragraph introduces an additional interactive mechanism within the system, explaining how a user-initiated action triggers a reordering and recomputation of the previously described output, thereby extending the section's account of supported interactions beyond the initial rendering and retrieval behavior already covered.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6e1a9e7546f8",
+    "role_statement": "This paragraph closes out the procedural description by detailing the final data-collection steps immediately following the hands-on tasks, specifying the structured reflection activity and closing questionnaire used to capture participants' subjective impressions, as well as noting the behind-the-scenes instrumentation used to passively record usage patterns throughout the session, thereby rounding out the methodological account with both qualitative and quantitative measurement mechanisms before the paper transitions to reporting results.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-6ffb0a1f93ee",
+    "role_statement": "This paragraph opens the subsection by establishing a contrast between the paper's design philosophy and a prevailing alternative approach in the field, explaining the rationale behind that choice and noting a quality-assurance property that follows from it.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-70cb97c0e8ac",
+    "role_statement": "This paragraph positions the present system within the body of prior work just surveyed by stating its shared affiliation with that category while articulating the specific point of differentiation that distinguishes its approach from those predecessors, thereby transitioning from a general review of related efforts to a claim about this work's particular contribution.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-71316b5c67a5",
+    "role_statement": "This paragraph establishes the concrete experimental setup for the procedure by specifying the stimulus materials used, how they were presented across conditions, and the time constraint imposed on participants, thereby grounding the subsequent methodological details that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-71ed0e4f65f7",
+    "role_statement": "This paragraph deepens the motivation established in the prior paragraph by citing specific evidence that existing learning resources fall short, narrowing the problem space before the section pivots to alternative information sources in the following paragraph.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-72c3ac244a1e",
+    "role_statement": "This paragraph opens the subsection by stating the overall finding—that the feature was generally useful with one noted drawback—before the subsequent paragraphs break down that finding in detail, thereby framing the structure of the evidence to follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-73eb5d2f67ab",
+    "role_statement": "This paragraph reports survey-based results on a specific self-reported outcome related to the study's broader research question, breaking down participant responses into categories and linking them back to supporting qualitative observations noted earlier in the section.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-743376ff3e57",
+    "role_statement": "This paragraph transitions from the preceding theoretical grounding to a concrete description of the system by introducing the core interface component where users interact, establishing a baseline element before subsequent paragraphs elaborate on its specific capabilities.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-76e73bae1aba",
+    "role_statement": "This paragraph surveys a pair of closely related prior systems that operate on the same non-textual data modality, explaining their shared approach and how they differ from each other, in order to establish a point of comparison before the following paragraphs turn to systems operating on more directly analogous data types.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-790eb7d0235e",
+    "role_statement": "This paragraph presents triangulating observational evidence (eye-tracking patterns) for a subgroup identified earlier, reinforcing the preceding quantitative claim by showing a behavioral correlate that distinguishes this subgroup's experience from the other, before the following paragraphs unpack each subgroup's qualitative rationale in more depth.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-7b16725528e1",
+    "role_statement": "Each passage reports survey-based subjective ratings (usefulness, preference, confidence) that supplement and corroborate the preceding objective/quantitative performance findings, adding a user-perception dimension of evidence to the results section.",
+    "source": "model",
+    "attempt_id": "attempt-001720"
+  },
+  {
+    "group_id": "paragraph-group-7d3a33f97ae1",
+    "role_statement": "This group's paragraphs justify a specific design/implementation choice by recounting a brief empirical or collaborative testing process used to compare alternatives and select the final parameter or scheme adopted in the system.",
+    "source": "model",
+    "attempt_id": "attempt-001721"
+  },
+  {
+    "group_id": "paragraph-group-7e194ecc6177",
+    "role_statement": "This paragraph extends the section's opening claim by presenting specific observed behaviors and connecting them to an established theoretical framework from the literature, using this contrast to problematize a standard assumption in the field and arrive at a more nuanced general claim that reframes the preceding point.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-805ad82376e6",
+    "role_statement": "This paragraph situates the preceding detailed design within a broader justificatory frame, asserting that its components are not arbitrary but reflect established expert consensus, thereby grounding the design's validity in external domain knowledge rather than novel invention.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-81653c3028df",
+    "role_statement": "This paragraph situates the preceding claim within a broader theoretical framing, drawing a conceptual link to an established notion from the literature to explain why the observed effect matters and what it implies about the division of labor between the automated system and the human user.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-81ef9bd0e62c",
+    "role_statement": "This paragraph opens the procedure description by detailing the content and goals of the first study phase, establishing the baseline topics and context-gathering questions before the section moves on to describe the subsequent design-probe phase of the session.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-83a695da8f64",
+    "role_statement": "This paragraph elaborates on a feature introduced in the preceding paragraphs by explaining the specific cognitive-support mechanisms layered on top of it, detailing how visual and ordering cues are designed to help users perceive shared structure versus variation within grouped items.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-840807fc10d2",
+    "role_statement": "This paragraph deepens the preceding subgroup finding by weaving together interview testimony with the earlier quantitative and gaze-based evidence, offering interpretive reasoning for why one subgroup favored the combined condition and illustrating that pattern with representative participant quotations.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-843d8b644e8d",
+    "role_statement": "This paragraph opens the subsection by introducing and naming a new conceptual category that frames the work's contribution, situating it in relation to analogous mechanisms from prior literature to establish both continuity with existing approaches and the novelty of what is being added.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-8680d18aa409",
+    "role_statement": "This paragraph opens the subsection by describing the general usage pattern observed for the feature under discussion, establishing an initial behavioral baseline before the subsequent paragraph details more specific or varied applications of that behavior.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-88c3c1c21825",
+    "role_statement": "This paragraph introduces and defines a core technical mechanism underlying one of the features described in the section, explaining at a conceptual level how it combines multiple inputs to produce its output and pointing the reader to later sections for implementation specifics.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-8c29d2cbe72e",
+    "role_statement": "This paragraph transitions from characterizing the problem (implicit norms and the difficulty of learning them) to situating the paper's approach within a specific theoretical tradition, citing prior research that offers a pedagogical framework and signaling which strategies from that framework the current work will adopt going forward.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-8ca3db799e7e",
+    "role_statement": "This paragraph serves as a transitional framing statement that restates the section's overarching purpose and introduces the theoretical lens that will guide the detailed feature descriptions to follow, setting up the reader's expectations for how subsequent subsections should be interpreted.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-8f06689f6d0f",
+    "role_statement": "This paragraph supplies implementation-level detail about how a previously introduced visual element is displayed and manipulated, specifying the quantitative indicators used to represent frequency and the interactive mechanism for revealing or concealing additional detail, thereby grounding the preceding conceptual description in concrete interface behavior.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-902c950cd1be",
+    "role_statement": "This paragraph introduces a second theoretical framework, complementing the one presented in the prior paragraph, to justify a specific design choice made in rendering the retrieved examples, linking that design decision to established cognitive theory about pattern perception.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-9139847c6691",
+    "role_statement": "Each passage describes one stage of the system's technical data-processing pipeline, detailing the methods and procedures used to collect, transform, or derive the underlying data, so readers understand how the implementation realizes the previously introduced design before the paper proceeds to subsequent pipeline stages or evaluation.",
+    "source": "model",
+    "attempt_id": "attempt-001722"
+  },
+  {
+    "group_id": "paragraph-group-91a83a0f8eb1",
+    "role_statement": "This paragraph complements the preceding positive-feature analysis by examining the comparison condition, using participants' reactions to its shortcomings as indirect evidence that reinforces the value of the capabilities the new approach provides.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-92b054ee4f16",
+    "role_statement": "This paragraph opens the subsection by introducing a standardized workload measure used to assess participants' experience during the writing task, reporting general perceptions of difficulty and effort alongside a sense of successful task completion, thereby setting a baseline context before more granular quantitative findings are presented in subsequent paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-936204d9c400",
+    "role_statement": "This paragraph supports an earlier claim about a particular subgroup's preferences by presenting corroborating qualitative evidence drawn from interview excerpts, illustrating the underlying reasons and subjective experience behind the quantitative pattern already reported.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-93b14d929c2e",
+    "role_statement": "This paragraph grounds the preceding conceptual description in concrete engineering terms by specifying the technology stack, infrastructure, and deployment setup used to realize the system, establishing the practical feasibility of the approach before the section moves on to discuss specific implementation choices in greater depth.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-95c04981f47d",
+    "role_statement": "This paragraph introduces a prior theoretical framing used to motivate example-based writing support tools, then identifies a key practical limitation of that approach that the current work will need to address.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-9793f6bcb25f",
+    "role_statement": "This paragraph supplements the preceding statistical comparison by reporting descriptive, self-reported participant perceptions (framed as proportions of the sample) about which condition felt more difficult or overwhelming and why, adding interpretive nuance to the quantitative results without introducing new statistical tests.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-97fa4fd3ce94",
+    "role_statement": "This paragraph qualifies the overall result by identifying the conditions under which the observed benefit is strongest versus weakest, using a breakdown by subgroup familiarity to nuance the claim and address a potential limitation where the effect might not hold uniformly.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-9998f479d7cf",
+    "role_statement": "This paragraph transitions from presenting the system's design to validating it empirically, briefly introducing the evaluation method by naming the participant sample size and population, the general activities they performed, and the type of feedback instrument used, thereby setting up the subsequent reporting of findings.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-9ea7ec0abea5",
+    "role_statement": "This paragraph develops the section's broader claim by zooming into one specific level of the feature being discussed, illustrating with a participant quotation how that particular aspect provided a concrete benefit.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a05841fb0d79",
+    "role_statement": "This paragraph opens the qualitative analysis by presenting a frequency-ranked breakdown of recurring themes coded from open-ended participant feedback, establishing which aspects of the experimental tool were most and least frequently praised to ground the subsequent, more detailed qualitative discussion.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a0c55c109d3d",
+    "role_statement": "This paragraph extends the preceding description of a built-in categorization scheme by introducing a complementary, user-configurable mechanism, explaining how users create it, what inputs it requires, and how its output is integrated into the same visual display introduced earlier, while deferring technical implementation specifics to a later section.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a1932e236e21",
+    "role_statement": "These acknowledgments paragraphs perform the conventional function of crediting funding sources, sponsoring institutions, and non-author contributors (participants, collaborators, or related-effort researchers) whose support enabled the work, situating the paper within its institutional and financial context without contributing to its substantive argument.",
+    "source": "model",
+    "attempt_id": "attempt-001723"
+  },
+  {
+    "group_id": "paragraph-group-a1ec90e73727",
+    "role_statement": "This paragraph narrows the section's opening claim by unpacking the components that make up the concept being discussed, then grounds the resulting complexity with a concrete illustrative example that exposes an open question left unanswered by existing high-level guidance, thereby motivating the need for the more detailed treatment that follows.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a51d527698d7",
+    "role_statement": "This paragraph closes the subsection by shifting from individual strategies to a broader coping mechanism users adopted when faced with the full set of tool features, using a representative participant quote to illustrate how selective engagement helped manage cognitive load, thereby offering an interpretive takeaway that synthesizes the preceding examples into a general observation about usability trade-offs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a5f19d3cb3d1",
+    "role_statement": "This paragraph extends the section's argument by presenting a secondary observation about unanticipated user behaviors and interpretive pitfalls arising from the study, then draws out a design implication that recommends how future systems should proactively address these interpretive risks.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-a601659510a8",
+    "role_statement": "These paragraphs establish the paper's motivating problem by describing existing approaches or resources relevant to the task and identifying their shared limitations or gaps, thereby setting up the contrast that justifies the need for the paper's proposed approach.",
+    "source": "model",
+    "attempt_id": "attempt-001724"
+  },
+  {
+    "group_id": "paragraph-group-aa25e3dc6e65",
+    "role_statement": "These paragraphs open the user-study evaluation section by establishing the study's evaluative framing—stating the design rationale, baseline/comparison condition, and task/materials specifics—so readers understand how the subsequent evaluation was set up before its procedures and results are detailed.",
+    "source": "model",
+    "attempt_id": "attempt-001725"
+  },
+  {
+    "group_id": "paragraph-group-aa89d7d8564d",
+    "role_statement": "This paragraph applies the structural grouping concept introduced just before it, illustrating with concrete examples how items are clustered under shared patterns and pointing the reader to further illustrative material, while also previewing the navigation mechanisms (sequential stepping and a broader overview mode) that will be elaborated in the subsequent paragraph, thereby bridging the conceptual definition of the grouping method to its practical interface controls.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-aad6d47225f9",
+    "role_statement": "This paragraph follows up on a primary quantitative result by supplying corroborating evidence—whether behavioral log data or qualitative observational detail—that reinforces and helps explain why the main statistical finding favors the evaluated system over the comparison condition.",
+    "source": "model",
+    "attempt_id": "attempt-001726"
+  },
+  {
+    "group_id": "paragraph-group-ad6983bef766",
+    "role_statement": "This paragraph justifies a specific technical design decision by acknowledging the underlying complexity of the general problem, citing established precedent for the chosen approach, noting an alternative that was explored, and explaining why empirical testing led to favoring the simpler method over the alternative.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-adefb4d2e785",
+    "role_statement": "Together these paragraphs form the Introduction's pivot from motivating background and prior work to the paper's own proposed system, first narrowing in on the specific gap or closest related approach left unaddressed and then naming the system and describing at a high level what it does and how it works, thereby bridging the problem statement with the solution detailed in the rest of the paper.",
+    "source": "model",
+    "attempt_id": "attempt-001727"
+  },
+  {
+    "group_id": "paragraph-group-ae3dea08ab03",
+    "role_statement": "This paragraph extends the section's discussion of a specific feature by presenting a concrete example of how one level of contextual detail concretely shaped a participant's reconsideration of their own structural choices, illustrating the practical impact introduced in the preceding general claims.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-ae758ca40a31",
+    "role_statement": "These paragraphs each specify the second task in a two-task study protocol, detailing its purpose, procedural steps, time allotments, and concurrent data-collection methods to inform readers how this portion of the study was conducted.",
+    "source": "model",
+    "attempt_id": "attempt-001728"
+  },
+  {
+    "group_id": "paragraph-group-b178b7a06e80",
+    "role_statement": "Each passage opens its implementation/data section by establishing the provenance, scope, and scale of the dataset underlying the system, grounding the subsequent technical description in concrete data facts.",
+    "source": "model",
+    "attempt_id": "attempt-001729"
+  },
+  {
+    "group_id": "paragraph-group-b23de011475a",
+    "role_statement": "This paragraph establishes the section's scope by surveying prior systems that use shared structure for sensemaking across document corpora, naming representative examples and noting a common design strategy (templates/schemas) some of them employ, thereby setting up the comparison the section will make with the present approach.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b3d609da135d",
+    "role_statement": "This paragraph presents participant reactions to specific design probes shown during the study, reporting both the perceived benefits and the concerns or tensions participants raised about those prototype elements, thereby grounding the section's claims about design opportunities in direct evidence from user feedback.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b5b58191ccd1",
+    "role_statement": "It sets up a contrast with the theoretical thrust of the section by noting that a competing category of related systems targets a different goal (serial exploration support rather than scaled-up close reading and comparison), thereby narrowing the scope of what the section will subsequently examine in depth.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b5ea45869fc6",
+    "role_statement": "This paragraph introduces one of the two main feature categories promised earlier in the section, explaining the underlying rationale (helping users understand common and uncommon patterns at this level) and identifying the computational method used to generate the visualized output, thereby transitioning from the general theoretical framing to a concrete description of a specific design element.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b64d7dac0700",
+    "role_statement": "Each passage serves as the closing step of the system's implementation account, describing how previously processed/back-end data or logic is delivered to and rendered in the live front-end interface, thereby linking the technical build-out to the interactive experience users encounter.",
+    "source": "model",
+    "attempt_id": "attempt-001730"
+  },
+  {
+    "group_id": "paragraph-group-b6b9e9b32937",
+    "role_statement": "This paragraph specifies a particular piece of apparatus used to collect behavioral data during the procedure, explaining what equipment was employed and how it was positioned and operated to capture participant responses.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b6f754f19ee5",
+    "role_statement": "This paragraph reconciles a null quantitative result with the paper's qualitative findings, suggesting that the absence of statistically significant differences does not contradict the richer evidence of subjective benefit reported elsewhere, thereby tempering the preceding statistical analysis with interpretive context before the discussion moves to related survey-based observations.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b7480a0fa96e",
+    "role_statement": "Each passage serves as the opening or early step of an illustrative usage-scenario walkthrough, introducing a persona (or orienting the reader within that persona's experience) to demonstrate concretely how the system's features are interacted with in practice, thereby grounding the preceding abstract system description before the paper proceeds to implementation and evaluation.",
+    "source": "model",
+    "attempt_id": "attempt-001731"
+  },
+  {
+    "group_id": "paragraph-group-b7b27746e49f",
+    "role_statement": "This paragraph substantiates the feasibility claim made in the preceding paragraph by citing external evidence from the literature that the target document type exhibits the kind of recurring structural pattern the approach depends on, grounding the methodological choice in established domain knowledge.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-b93bcfd9be20",
+    "role_statement": "This paragraph reports the primary quantitative outcome of the controlled comparison, presenting summary statistics and a formal significance test to substantiate the section's central empirical claim.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-ba82de38603c",
+    "role_statement": "This paragraph presents a thematic finding from the qualitative analysis, illustrating with participant quotes and examples how the tool's outputs affected users' emotional and evaluative stance toward their own work, including a secondary, more nuanced effect that participants drew on cross-referenced contextual information to temper their interpretation of these findings.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-baec5a752cae",
+    "role_statement": "This paragraph broadens the discussion by noting a related strand of work that scales text alignment to larger textual units, then clarifies why that strand is not directly applicable by pointing out its orientation toward machine consumption rather than human-facing presentation, thereby delimiting the scope of relevant prior work before the section proceeds to more directly comparable approaches.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-be2b2109ec76",
+    "role_statement": "This paragraph opens the subsection by introducing a key sub-theme with qualitative participant testimony, presenting illustrative quotes that identify and characterize the main mechanisms users credited for the observed benefit, thereby setting up the claim that is subsequently corroborated with quantitative evidence in the following paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-bf6dc3c3ea5b",
+    "role_statement": "This paragraph opens the subsection by situating the design choice against common alternative practice in the field, then explains the rationale behind the chosen approach and the compensatory mechanism introduced to address its anticipated drawback, while acknowledging that this mitigation was only partially successful.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-bff9ec8312c8",
+    "role_statement": "This paragraph presents a statistical comparison across the two task sub-conditions (rather than across interface conditions) for the same set of survey items, reporting one significant result and interpreting it as a possible learning or strategy-transfer effect, while noting that the remaining items showed no such difference.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-c07669de613b",
+    "role_statement": "This paragraph extends the section's opening claim by articulating a broader implication of the proposed approach, arguing for an additional benefit beyond the immediate design rationale and pointing to how a supporting feature could serve that broader, community-oriented purpose.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-c0e599be8cb2",
+    "role_statement": "This paragraph extends the quantitative analysis by presenting findings from a separate evaluative task, comparing the qualitative content of participants' critiques across the two experimental conditions to show a differing pattern in the type of feedback produced under each condition.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-c1f8be3dc5d4",
+    "role_statement": "This paragraph follows up on a previously introduced interface element by explaining the default state and user-controllable interaction options for that element, clarifying how the earlier-described capability translates into practical, toggleable user behavior and what functional benefit that interaction affords.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-c2e59e5193b0",
+    "role_statement": "This paragraph supplements the participant profile by reporting additional characteristics relevant to the study context, specifically their target audience and the extent to which they consult prior published examples in their own work, situating the sample within the task domain the study addresses.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-c7a49bf8c6da",
+    "role_statement": "This paragraph serves as a transitional bridge that grounds the upcoming subset of design decisions in the paper's theoretical framework, briefly restating the relevant theoretical principle and then announcing, via a forward-pointing list, the two specific design mechanisms that will be detailed in the subsequent paragraphs.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-cab857cb6db3",
+    "role_statement": "This paragraph qualifies the preceding usage and satisfaction findings by introducing a moderating factor (user experience level), presenting contrasting illustrative quotes from participants at different experience levels to explain variation in the feature's effectiveness, and concluding with a design implication drawn from these observations.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-cbffcb62085d",
+    "role_statement": "This paragraph closes out the illustrative walkthrough by briefly indicating how the user continues to engage with the tool's capabilities repeatedly over the course of the broader task, signaling the ongoing, iterative nature of the interaction rather than introducing any new capability.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-cc4425ba5acd",
+    "role_statement": "It marks the closing step of the procedural walkthrough, indicating the final data-collection activity that brings the session to an end after the preceding task-by-task description.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-cebe5d04262b",
+    "role_statement": "This paragraph extends the preceding argument by identifying a further potential benefit of the approach, then proposes a concrete direction for future investigation that would test this claim.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-d0ea5e61e949",
+    "role_statement": "These paragraphs collectively voice participants' critical feedback and reported shortcomings from the evaluation, tempering the otherwise positive results by surfacing specific usability concerns, limitations, and unmet needs before the discussion moves on.",
+    "source": "model",
+    "attempt_id": "attempt-001732"
+  },
+  {
+    "group_id": "paragraph-group-d11bc667dbe6",
+    "role_statement": "Each passage zooms in on one specific sub-feature or mechanism of the system (an ordering/alignment rule, a contextual UI element, a rendering/highlighting option, or a code-normalization step), explaining its concrete workings and rationale—often via a worked example—to substantiate in granular detail the broader system description established in the surrounding section.",
+    "source": "model",
+    "attempt_id": "attempt-001733"
+  },
+  {
+    "group_id": "paragraph-group-d13eb5877318",
+    "role_statement": "This paragraph closes the subsection by reporting the overall outcome of the design measures described earlier, confirming through observed participant behavior whether the intended safeguard against the targeted risk actually held in practice.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-d2951640d266",
+    "role_statement": "This paragraph distinguishes the current contribution from the authors' own prior related work, clarifying that the underlying technical mechanism was previously established and is reused here, while asserting that the present paper's novelty lies instead in a new presentation layer built atop that foundation.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-d50414cd1274",
+    "role_statement": "This paragraph introduces a specific interface view as a navigational aid, explaining how it aggregates and ranks the previously defined groupings to give the reader a high-level map of pattern frequency before they commit to drilling into any one grouping for detailed inspection.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-d5552b313466",
+    "role_statement": "This paragraph opens the section by introducing its organizing theme—how feature usage shifted across different phases of the task—and supports that claim with specific participant examples contrasting early-stage versus late-stage preferences.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-d6fb089ffaa9",
+    "role_statement": "This paragraph establishes the methodology by which the study's qualitative/quantitative results were derived and judged, grounding the credibility of the findings reported in the surrounding results section before those findings are presented.",
+    "source": "model",
+    "attempt_id": "attempt-001734"
+  },
+  {
+    "group_id": "paragraph-group-d8d0ac20401a",
+    "role_statement": "This paragraph opens the discussion section by briefly recapping the study's key empirical result and framing it as the basis for the interpretive reflection that follows.",
+    "source": "model",
+    "attempt_id": "attempt-001735"
+  },
+  {
+    "group_id": "paragraph-group-d91fe8f4f758",
+    "role_statement": "This paragraph reports descriptive usage-frequency data for each individual feature under evaluation, ranking them by how often participants engaged with them and briefly noting participants' stated reasons for usage patterns, while pointing to an earlier subsection for fuller qualitative explanation, thereby grounding the overall positive usefulness ratings presented next in concrete behavioral evidence.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-da0b3b936770",
+    "role_statement": "Each passage extends a usage-scenario walkthrough by depicting the persona/user performing a further, related step with the tool's features, thereby showing through a second concrete example how the system supports an additional facet of the task beyond the initial demonstration.",
+    "source": "model",
+    "attempt_id": "attempt-001736"
+  },
+  {
+    "group_id": "paragraph-group-db1fad02b74b",
+    "role_statement": "This paragraph extends the scope of the preceding design description by addressing its applicability beyond the primary context, noting how it could transfer to related settings and what additional considerations might be needed to support substantially different cases.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-db7249a5d646",
+    "role_statement": "This paragraph shifts from the preceding theoretical framing to a concrete technical description of a core interface component, introducing it as a foundational structural element before subsequent paragraphs detail its specific behaviors and supported input types.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-dd67557a1a89",
+    "role_statement": "This paragraph specifies the experimental design logic used to manage participant exposure to conditions, explaining how a mixed within- and between-subjects structure with balanced assignment was employed to control for fatigue while still allowing comparison across all conditions, and points to supplementary material for further detail.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-e03ef436cd75",
+    "role_statement": "These paragraphs disclose procedural controls imposed on participants during the study task—clarifying what instructions, permissions, or constraints they were given—so readers can accurately interpret how the task conditions shaped the study's outcomes.",
+    "source": "model",
+    "attempt_id": "attempt-001737"
+  },
+  {
+    "group_id": "paragraph-group-e13de9fee9cd",
+    "role_statement": "This paragraph opens the subsection by framing the breadth of prior work being surveyed, noting that such work spans diverse data types and that each prior interface's design is shaped by the particular constraints and opportunities of its data source, thereby setting up the subsequent discussion of specific examples.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-e8ca289e6963",
+    "role_statement": "This opening paragraph establishes the motivating problem by identifying a gap between novice practitioners' lack of tacit knowledge and the insufficiency of existing general guidance, setting up the need for the solution that follows.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-e8ed5fdd5919",
+    "role_statement": "Each passage reviews prior tools or studies addressing a related problem (large-scale document/code exploration, sensemaking, or alignment), summarizing their approaches and scope in order to position them alongside the paper's own contribution within the related work section.",
+    "source": "model",
+    "attempt_id": "attempt-001738"
+  },
+  {
+    "group_id": "paragraph-group-e9d7a4bb8fd7",
+    "role_statement": "This paragraph elaborates on the second part of the study procedure by detailing the design probes presented to participants, explaining their provenance from prior literature and what variations they were meant to illustrate, thereby grounding the later reported feedback in concrete stimuli rather than simply restating the procedure's purpose.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-eb4c3c4cad3e",
+    "role_statement": "This paragraph transitions the section from describing one core mechanism to introducing the next, explaining the technical process by which textual units are broken into smaller pieces and tagged according to a classification scheme, thereby laying groundwork for subsequent paragraphs that build on this classification to explain higher-level organizational features.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-ecd43ea1d975",
+    "role_statement": "As the sole paragraph of the conclusion section, it closes the paper by restating the core contribution and its mechanism and briefly recapping supporting evidence or contrasts, then ending on a forward-looking note of broader significance or future direction, giving the reader a final condensed takeaway of the work's value.",
+    "source": "model",
+    "attempt_id": "attempt-001739"
+  },
+  {
+    "group_id": "paragraph-group-ecfcfcd552ae",
+    "role_statement": "This paragraph marks a transition in the procedure narrative by explaining a disclosure step taken before the main tasks began, clarifying why participants were given certain contextual information so that subsequent descriptions of their task engagement can be properly interpreted.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f0a0c8197ac7",
+    "role_statement": "This paragraph opens the subsection by presenting quantitative usage statistics and corroborating qualitative quotes to establish that users actively engaged with the feature in question, before transitioning to a more nuanced or mixed assessment in the sentences that follow.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f3c17a6d764b",
+    "role_statement": "This paragraph opens the subsection by presenting initial observational findings on how participants engaged with the content, introducing variation in engagement styles and pointing to a supporting figure before the subsequent paragraphs elaborate on specific themes in greater depth.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f5007379e41d",
+    "role_statement": "This paragraph enumerates and defines the complete set of components that make up the proposed structural model, explaining the rationale and giving a concrete illustrative example for each component in turn.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f5ee81c80d21",
+    "role_statement": "This paragraph presents a secondary quantitative outcome measure (a self-reported workload metric) to corroborate the preceding preference-based finding, comparing results across conditions and explicitly interpreting the pattern as reinforcing the paragraph's opening claim about the features' combined necessity.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f709e4640315",
+    "role_statement": "This paragraph closes out the catalog of system components by introducing a final supplementary feature, rounding out the enumeration of interface capabilities before the section transitions to a walkthrough scenario.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f7998674605a",
+    "role_statement": "This paragraph constitutes the entirety of the paper's abstract, compressing the full narrative arc—motivating problem, gap in existing approaches, proposed system or concept, evaluation method, and key outcomes—into a single standalone passage that orients readers before they engage with the detailed sections.",
+    "source": "model",
+    "attempt_id": "attempt-001740"
+  },
+  {
+    "group_id": "paragraph-group-f7c7548e0664",
+    "role_statement": "This paragraph deepens the preceding behavioral/quantitative claim by presenting corroborating qualitative evidence—direct participant quotes from interviews—that illustrate the mechanism behind the pattern, thereby reinforcing and explaining why one subgroup responded favorably to the condition described, before the section pivots to contrast this with the other subgroup's experience.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f885cf8aa67e",
+    "role_statement": "This paragraph serves as a synthesizing conclusion for the section, summarizing the key limitation identified in the preceding discussion and positioning the current approach as a solution that reframes the problem to overcome that limitation.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-f9803ce3a562",
+    "role_statement": "This paragraph extends the preceding discussion by introducing supplementary design decisions that reinforce the stated goal, clarifying how they work together with the previously described mechanism to achieve the intended outcome.",
+    "source": "member_role_statement"
+  },
+  {
+    "group_id": "paragraph-group-fcfd69049283",
+    "role_statement": "This paragraph opens the subsection by reporting the first statistical comparison of the two study conditions, presenting the headline significance result along with a brief interpretive gloss that links the quantitative outcome back to the qualitative observations discussed earlier in the paper, thereby establishing the overall pattern that subsequent, more granular comparisons in the subsection will refine.",
+    "source": "member_role_statement"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "pipeline_id": "incremental-role-graph-v1",
+  "max_granularity": "section",
+  "paper_count": 3,
+  "paper_order": [
+    "abstractexplorer",
+    "corpusstudio",
+    "examplore_chi18"
+  ],
+  "graph_hash": "12885de899fdd90af52988e81d5e1ac3bdf251463b1e090bd8cc3ddb86d64675",
+  "event_count": 3049,
+  "attempt_count": 1897,
+  "dataset_dir": "runs/hci-three-paper-rescue-20261203/revisions/revision-0001/dataset"
+}

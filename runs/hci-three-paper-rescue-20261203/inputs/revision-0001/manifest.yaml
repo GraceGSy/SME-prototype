@@ -1,0 +1,12 @@
+schema_version: 1
+max_granularity: section
+papers:
+- paper_id: abstractexplorer
+  title: AbstractExplorer
+  file: paper-0001.json
+- paper_id: corpusstudio
+  title: CorpusStudio
+  file: paper-0002.json
+- paper_id: examplore_chi18
+  title: Examplore (CHI 2018)
+  file: paper-0003.json

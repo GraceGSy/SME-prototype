@@ -9,6 +9,9 @@ from .server import VIEWER, RunCatalog
 
 # The publication list is explicit: discovering a new local run does not authorize publishing it.
 LABELS = {
+    "hci-three-paper-rescue-20261203": (
+        "HCI | 3 papers | Jev: fan-in check, subsection rescue | Dec 3"
+    ),
     "hci-five-paper-clean-20261119": (
         "HCI | 5 papers | Jev: shortlist 10, fan-in, close calls; clean run | Nov 19"
     ),
