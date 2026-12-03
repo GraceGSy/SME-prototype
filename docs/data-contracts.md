@@ -137,14 +137,25 @@ runs/<run>/
   cache/
   revisions/revision-0001/
     config.json
-    provenance/attempts.jsonl
-    provenance/events.jsonl
-    stages/
-    events.json
+    provenance/attempts.jsonl.xz   # attempts.jsonl while the run is going
+    provenance/events.jsonl.xz     # events.jsonl while the run is going
+    stages.json.xz                 # stages/*.json while the run is going
     summary.json
     reports/singletons.json
     dataset/
 ```
+
+When a revision finishes, it is compacted: the two journals are stored as `.xz`
+(they repeat whole papers in every prompt, so they shrink about 25x), the stage
+results are merged into `stages.json.xz`, and the copies of the event log that
+`events.json` and `dataset/graph-replay.json` used to hold are dropped
+(`graph-replay.json` keeps its layouts and names `events_file`). The viewer dataset
+stays plain JSON. Read journals with
+[`journal_files.py`](../pipeline/incremental_graph/journal_files.py)
+(`read_events`, `read_attempts`, `read_stage`), which accept either form, so older
+and unfinished runs load too. `python -m pipeline.incremental_graph.compact runs/<run>`
+compacts runs saved before Dec 3. Frozen inputs stay in the run: retry needs them,
+and their prepared originals are often outside Git under `output/`.
 
 `run.json` stores the current successful revision, latest attempted revision,
 input hashes, latest resolved configuration, and scientific policy fingerprint. Failed execution

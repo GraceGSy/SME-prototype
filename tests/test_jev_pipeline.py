@@ -13,6 +13,7 @@ from test_jev import answer
 from pipeline.document import ROLE_FIELD
 from pipeline.files import read_json, write_json
 from pipeline.incremental_graph.compare import compare_revisions, load_revision
+from pipeline.incremental_graph.journal_files import read_attempts, read_events, read_stages
 from pipeline.incremental_graph.runs import retry_graph, start_graph
 from pipeline.incremental_graph.smoke_check import check_smoke
 from pipeline.providers.contracts import SkillRef
@@ -120,7 +121,7 @@ class JevPipelineTest(unittest.TestCase):
                 rev = Path(result["revision_dir"])
                 groups = read_json(rev / "section-checkpoint.json")["section_groups"].values()
                 self.assertEqual(sorted(len(group["members"]) for group in groups), [1, 1, 2])
-                self.assertFalse(any((rev / "stages").glob("*paragraph*")))
+                self.assertFalse(any("paragraph" in name for name in read_stages(rev)))
                 self.assertFalse((rev / "summary.json").exists())
                 self.assertIsNone(read_json(run / "run.json")["current_revision"])
                 calls = network.call_count
@@ -222,14 +223,9 @@ class JevPipelineTest(unittest.TestCase):
                 ):
                     self.assertIn("role_statement", group)
                     self.assertNotIn("overarching_question", group)
-                events = read_json(revision / "events.json")
+                events = read_events(revision)
                 self.assertFalse(any(e["action"] == "accepted_match_explained" for e in events))
-                attempts = [
-                    json.loads(line)
-                    for line in (revision / "provenance/attempts.jsonl")
-                    .read_text(encoding="utf-8")
-                    .splitlines()
-                ]
+                attempts = read_attempts(revision)
                 # Inherited single-paragraph matches keep their deterministic note.
                 votes = [a for a in attempts if "jev" in (a.get("raw_response") or {})]
                 self.assertTrue(votes)

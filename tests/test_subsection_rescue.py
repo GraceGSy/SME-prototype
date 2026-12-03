@@ -12,6 +12,7 @@ from test_pairwise_nodes import STANDARD, ScriptedJev, roles
 
 from pipeline.files import read_json
 from pipeline.incremental_graph.graph import graph_from_events
+from pipeline.incremental_graph.journal_files import read_events
 from pipeline.incremental_graph.match_rules import counts_as_matched, rescue_triggered
 from pipeline.incremental_graph.runs import RunState
 from pipeline.viewer import trace
@@ -98,7 +99,7 @@ class SubsectionRescueTest(unittest.TestCase):
             subsection_rescue=rescue,
         )
         self.revision = revision
-        self.events = read_json(revision / "events.json")
+        self.events = read_events(revision)
         self.snapshot = read_json(revision / "dataset/final_snapshot.json")
         return jev
 
@@ -267,7 +268,7 @@ class SubsectionRescueTest(unittest.TestCase):
             jev=KeywordJev(),
             sections_only=False,
         )
-        events = read_json(revision / "events.json")
+        events = read_events(revision)
         checked = [e for e in events if e["action"] == "subsection_rescue_checked"]
         self.assertEqual({e["paper_index"] for e in checked}, {2})
         [beta_check] = checked

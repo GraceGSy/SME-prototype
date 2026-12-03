@@ -11,6 +11,7 @@ from time import perf_counter
 from .files import read_json, write_json
 from .incremental_graph.evidence_encoding import encode_evidence
 from .incremental_graph.jev_selection import JevSelector
+from .incremental_graph.journal_files import read_attempts
 from .incremental_graph.match_evidence import candidate_handle
 from .incremental_graph.models import JudgmentRequest
 from .providers.jev import JevSettings, encode_request, validate_response
@@ -50,13 +51,7 @@ def decode_saved_state(state: dict) -> dict:
 
 
 def saved_cases(revision: Path, cases: list[dict]) -> list[tuple[dict, JudgmentRequest]]:
-    attempts = {
-        item["attempt_id"]: item
-        for line in (revision / "provenance/attempts.jsonl")
-        .read_text(encoding="utf-8")
-        .splitlines()
-        if (item := json.loads(line))
-    }
+    attempts = {item["attempt_id"]: item for item in read_attempts(revision)}
     ids = [case["attempt_id"] for case in cases]
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("Specify a nonempty list of unique saved attempts")

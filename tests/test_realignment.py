@@ -9,6 +9,7 @@ from test_incremental_graph import CONFIG_PATH, ScriptedJudge, paper
 
 from pipeline.incremental_graph.configuration import load_pipeline_config
 from pipeline.incremental_graph.graph import graph_from_events, stable_id
+from pipeline.incremental_graph.journal_files import read_stage
 from pipeline.incremental_graph.models import Paragraph
 from pipeline.incremental_graph.runner import IncrementalGraphRunner
 from pipeline.viewer.package import validate_dataset
@@ -312,16 +313,9 @@ class RealignmentTest(unittest.TestCase):
                 )
             )
             for i in range(1, 5):
-                self.assertTrue(
-                    (
-                        runner.revision_dir / "stages" / f"{i:04d}-section_rerepresentation.json"
-                    ).is_file()
-                )
-                self.assertTrue(
-                    (
-                        runner.revision_dir / "stages" / f"{i:04d}-paragraph_rerepresentation.json"
-                    ).is_file()
-                )
+                for level in ("section", "paragraph"):
+                    stage = f"{level}_rerepresentation"
+                    self.assertIsNotNone(read_stage(runner.revision_dir, i, stage))
             creation = next(
                 e
                 for e in runner.journal.events

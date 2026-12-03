@@ -9,6 +9,8 @@ from pathlib import Path
 
 from ..files import read_json
 from ..incremental_graph.graph import graph_from_events
+from ..incremental_graph.journal_files import read_events, read_jsonl
+from ..incremental_graph.journal_files import read_stage as saved_stage
 from ..providers.jev import encode_request
 from ..providers.jev_store import JevStore
 from . import unit_story
@@ -21,21 +23,8 @@ def inside(root, path):
 
 
 def journal(revision, name):
-    path = inside(revision, revision / "provenance" / (name + ".jsonl"))
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8") as stream:
-        # An active run may still be appending the final line.
-        rows = []
-        for line in stream:
-            if not line.strip():
-                continue
-            try:
-                rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                if line.endswith("\n"):
-                    raise
-        return rows
+    """A journal, plain while a run is going or compressed once it finished."""
+    return read_jsonl(inside(revision, revision / "provenance" / (name + ".jsonl")))
 
 
 def refs(event):
@@ -54,10 +43,7 @@ class Trace:
         self.run = run
         self.revision = inside(run, run / "revisions" / rev)
         self.attempts = {a["attempt_id"]: a for a in journal(self.revision, "attempts")}
-        self.events = journal(self.revision, "events")
-        fallback = inside(self.revision, self.revision / "events.json")
-        if not self.events and fallback.is_file():
-            self.events = read_json(fallback)
+        self.events = read_events(inside(run, self.revision))
         self.by_event = {e["event_id"]: i for i, e in enumerate(self.events)}
         self.effects = defaultdict(list)
         self.explanations = set()
@@ -229,10 +215,7 @@ class Trace:
             return {}
 
         def read_stage(name):
-            path = inside(
-                self.revision, self.revision / "stages" / f"{a['paper_index']:04d}-{name}.json"
-            )
-            return read_json(path) if path.is_file() else None
+            return saved_stage(self.revision, a["paper_index"], name)
 
         data = read_stage(stage)
         key = a["attempt_id"]
@@ -396,7 +379,11 @@ def load(root: Path, run: str, rev: str):
     p = inside(directory, directory / "revisions" / rev)
     if not inside(p, p / "provenance").is_dir():
         raise KeyError(rev)
-    watched = [p / "provenance" / name for name in ("events.jsonl", "attempts.jsonl")]
+    watched = [
+        p / "provenance" / f"{name}{suffix}"
+        for name in ("events.jsonl", "attempts.jsonl")
+        for suffix in ("", ".xz")
+    ]
     watched += [
         directory / "cache" / name
         for name in ("responses", "openai-responses", "jev/responses", "rejected")

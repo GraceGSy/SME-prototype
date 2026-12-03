@@ -10,6 +10,7 @@ from test_incremental_graph import CANONICAL_MANIFEST, CONFIG_PATH, ScriptedJudg
 from pipeline.incremental_graph.configuration import load_pipeline_config
 from pipeline.incremental_graph.graph import graph_from_events, stable_id
 from pipeline.incremental_graph.input_data import load_manifest
+from pipeline.incremental_graph.journal_files import read_jsonl
 from pipeline.incremental_graph.match_evidence import validate_evidence
 from pipeline.incremental_graph.models import Paper, Paragraph, Section
 from pipeline.incremental_graph.runner import IncrementalGraphRunner
@@ -72,10 +73,7 @@ class SingleParagraphInheritanceTest(unittest.TestCase):
         groups = list(runner.role_graph.nodes("paragraph"))
         self.assertEqual(len(groups), 1)
         self.assertEqual(len(groups[0][1]["members"]), 2)
-        attempts = [
-            json.loads(line)
-            for line in runner.journal.attempt_path.read_text(encoding="utf-8").splitlines()
-        ]
+        attempts = read_jsonl(runner.journal.attempt_path)
         inherited = [a for a in attempts if a["model"].get("provider") == "deterministic"]
         self.assertEqual(len(inherited), 2)
         for attempt in inherited:

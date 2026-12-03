@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from ..files import write_json
+from .journal_files import stage_name
 from .models import JudgmentRequest, JudgmentResult
 
 
@@ -70,11 +71,8 @@ class RevisionJournal:
         return attempt_id
 
     def stage(self, paper_index: int, stage_id: str, value: Any) -> None:
-        safe_id = stage_id.replace("/", "-").replace("\\", "-")
-        write_json(self.revision_dir / "stages" / f"{paper_index:04d}-{safe_id}.json", value)
-
-    def finalize(self) -> None:
-        write_json(self.revision_dir / "events.json", self.events)
+        name = stage_name(paper_index, stage_id)
+        write_json(self.revision_dir / "stages" / f"{name}.json", value)
 
     @staticmethod
     def _append(path: Path, value: dict[str, Any]) -> None:

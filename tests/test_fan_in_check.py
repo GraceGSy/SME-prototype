@@ -8,7 +8,7 @@ import test_pairwise_nodes
 from test_jev import answer
 from test_pairwise_nodes import STANDARD, ScriptedJev
 
-from pipeline.files import read_json
+from pipeline.incremental_graph.journal_files import read_attempts, read_events
 from pipeline.viewer import trace
 
 PUMP = ("Pump", "adds that a dry pump also cuts the water supply.")
@@ -65,7 +65,7 @@ class FanInCheckTest(unittest.TestCase):
         )
         self.revision = revision
         # Paper 2 holds every fan-in these cases set up; paper 3 adds unrelated ones.
-        events = [e for e in read_json(revision / "events.json") if e["paper_index"] == 2]
+        events = [e for e in read_events(revision) if e["paper_index"] == 2]
         return jev, events
 
     def verdict(self, unit):
@@ -102,13 +102,7 @@ class FanInCheckTest(unittest.TestCase):
         self.assertEqual(blocked[0]["members"], [{"paper_id": "beta", "unit_id": "s0002"}])
         self.assertEqual(self.actions(events, "section_fan_in_added"), [])
         # Recovery asks the identical question in the same insertion: Jev's cache answers.
-        attempts = {
-            a["attempt_id"]: a
-            for a in map(
-                json.loads,
-                (self.revision / "provenance/attempts.jsonl").read_text("utf-8").splitlines(),
-            )
-        }
+        attempts = {a["attempt_id"]: a for a in read_attempts(self.revision)}
         self.assertEqual([attempts[e["attempt_id"]]["cache_hit"] for e in blocked], [False, True])
         story = self.verdict("beta:s0002")
         self.assertIn(

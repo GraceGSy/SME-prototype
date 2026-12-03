@@ -197,7 +197,9 @@ the stage order, including paragraph-only mode and reparented sections.
 Each `start`, `add`, or `retry` attempt writes a new immutable revision under
 `runs/<name>/revisions/`. A successful revision contains the graph, source
 passages, correspondence reports, a singleton report, event/provenance records,
-and a viewer dataset. `run.json` points to the last completed revision and the
+and a viewer dataset. When it finishes, its journals are compressed and duplicate
+copies of the event log are dropped
+([run storage](docs/data-contracts.md#run-storage)). `run.json` points to the last completed revision and the
 latest attempt. Unchanged model judgments may be reused when an addition or
 retry replays the ordered sequence. Matching code, prompt, Skill, scientific
 configuration, or dependency changes require a new run rather than mixing policies.

@@ -10,6 +10,7 @@ from pipeline.incremental_graph.configuration import load_pipeline_config
 from pipeline.incremental_graph.graph import RoleGraph, graph_from_events, stable_id
 from pipeline.incremental_graph.input_data import load_manifest, load_paper
 from pipeline.incremental_graph.journal import RevisionJournal
+from pipeline.incremental_graph.journal_files import read_graph_replay
 from pipeline.incremental_graph.models import (
     JudgmentResult,
     Paper,
@@ -513,9 +514,7 @@ class IncrementalGraphTest(unittest.TestCase):
             self.assertEqual(set(replayed.nodes), set(graph.nodes))
             self.assertEqual(set(replayed.edges(keys=True)), set(graph.edges(keys=True)))
             self.assertEqual(summary["graph_hash"], runner.role_graph.graph_hash())
-            replay = json.loads(
-                (revision / "dataset" / "graph-replay.json").read_text(encoding="utf-8")
-            )
+            replay = read_graph_replay(revision)
             self.assertEqual(replay["final_graph_hash"], summary["graph_hash"])
             self.assertIn("section", replay["layouts"])
             self.assertIn("paragraph", replay["layouts"])

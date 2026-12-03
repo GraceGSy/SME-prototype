@@ -15,6 +15,7 @@ from .evidence import Evidence
 from .export import export_revision
 from .graph import RoleGraph
 from .journal import RevisionJournal
+from .journal_files import compact_revision
 from .judgments import CachedJudgments, JudgmentProvider, inherited_structural_match
 from .match_rules import (
     adjacent_core_anchors,
@@ -115,7 +116,6 @@ class IncrementalGraphRunner:
                 and paper_index >= RESCUE_FROM_PAPER
             ):
                 self._rescue_subsections(insertion)
-        self.journal.finalize()
         if sections_only:
             if self.config.close_call_margin:
                 write_close_call_report(
@@ -127,6 +127,7 @@ class IncrementalGraphRunner:
                 "section_groups": {gid: data for gid, data in self.role_graph.nodes("section")},
             }
             write_json(self.revision_dir / "section-checkpoint.json", checkpoint)
+            compact_revision(self.revision_dir)
             return {"completed_phase": "structural", "revision_dir": str(self.revision_dir)}
         export_revision(self.revision_dir / "dataset", self.role_graph, self.papers)
         # The singleton report creates reports/; the close-call report joins it there.
@@ -152,6 +153,8 @@ class IncrementalGraphRunner:
             self.revision_dir / "summary.json",
             {**summary, "dataset_dir": repo_relative(Path(summary["dataset_dir"]))},
         )
+        # Finished: store the journals compressed and drop the copies of the event log.
+        compact_revision(self.revision_dir)
         return summary
 
     def _run_phase(self, phase: Phase, insertion: InsertionState) -> None:

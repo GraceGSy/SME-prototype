@@ -14,6 +14,7 @@ from test_jev_pipeline import ScriptedSkills
 from pipeline.document import ROLE_FIELD
 from pipeline.files import read_json, write_json
 from pipeline.incremental_graph.close_calls import close_options
+from pipeline.incremental_graph.journal_files import read_events, read_stage
 from pipeline.incremental_graph.runs import start_graph
 from pipeline.viewer.package_catalog import package_catalog
 
@@ -216,7 +217,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         self.assertEqual(self.rankings(jev), [3, 2])
         reask = jev.bodies[-1]["questions"]["match"]["criteria"]
         self.assertEqual(list(reask), list(jev.first_ranking)[:2])  # The far option is dropped.
-        [call] = [e for e in read_json(revision / "events.json") if e["action"] == "close_call"]
+        [call] = [e for e in read_events(revision) if e["action"] == "close_call"]
         self.assertEqual(call["outcome"], "resolved")
         self.assertEqual(len(call["first"]["close_ids"]), 2)
         self.assertEqual(len(call["reask"]["close_ids"]), 1)
@@ -232,7 +233,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         _, _, revision = self.run_three(
             self.ALL, self.THREE, self.THREE, jev=jev, close_call_margin=0.10
         )
-        calls = [e for e in read_json(revision / "events.json") if e["action"] == "close_call"]
+        calls = [e for e in read_events(revision) if e["action"] == "close_call"]
         # Insertion holds it; singleton recovery asks again and holds it again.
         self.assertEqual(
             [(c["direction"], c["outcome"]) for c in calls],
@@ -254,7 +255,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         )
         # Singleton recovery repeats the identical ranking, answered from the cache.
         self.assertEqual(self.rankings(jev), [2])
-        calls = [e for e in read_json(revision / "events.json") if e["action"] == "close_call"]
+        calls = [e for e in read_events(revision) if e["action"] == "close_call"]
         self.assertEqual(len(calls), 2)
         self.assertTrue(all("reask" not in c and c["outcome"] == "held" for c in calls))
         self.assertEqual(self.gamma_group_size(revision), 1)
@@ -270,7 +271,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
             [("Both", "covers the water supply and a small sample in one section.")], jev=jev
         )
         self.assertEqual(self.rankings(jev), [2])
-        events = read_json(revision / "events.json")
+        events = read_events(revision)
         self.assertFalse(any(e["action"] == "close_call" for e in events))
         self.assertFalse((revision / "reports/close-calls.json").exists())
         self.assertEqual(self.gamma_group_size(revision), 3)
@@ -283,7 +284,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         # Three-way rejected in both windows, the two-option half (close but not held),
         # then the final (held). Singleton recovery repeats them from the cache.
         self.assertEqual(self.rankings(jev), [3, 3, 2, 2])
-        calls = [e for e in read_json(revision / "events.json") if e["action"] == "close_call"]
+        calls = [e for e in read_events(revision) if e["action"] == "close_call"]
         self.assertEqual([c["outcome"] for c in calls], ["held", "held"])
 
     def test_third_paper_scores_each_node_with_two_complete_papers(self):
@@ -307,7 +308,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
             self.assertEqual(state.count("Alpha paper"), 1)
             self.assertEqual(state.count("Gamma paper"), 2)
 
-        events = read_json(revision / "events.json")
+        events = read_events(revision)
         self.assertEqual(sum(e["action"] == "pair_scored" for e in events), 4)
         groups = read_json(revision / "section-checkpoint.json")["section_groups"].values()
         self.assertEqual(sorted(len(g["members"]) for g in groups), [3, 3])
@@ -332,7 +333,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         self.assertEqual(ranking.count("Beta paper"), 2)
         recorded = [
             e
-            for e in read_json(revision / "events.json")
+            for e in read_events(revision)
             if e["action"] == "match_recorded" and e["paper_index"] == 3
         ]
         forward = next(e for e in recorded if e["direction"] == "new_to_group")
@@ -376,7 +377,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         self.assertEqual(rankings, [3, 3, 2, 2])
         forward = next(
             e
-            for e in read_json(revision / "events.json")
+            for e in read_events(revision)
             if e["action"] == "match_recorded"
             and e["paper_index"] == 3
             and e["direction"] == "new_to_group"
@@ -448,7 +449,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         ]
         # Every third-paper yes/no question that reached Jev showed Beta complete.
         self.assertTrue(gates and all("Beta thanks" in s and "Beta explains" in s for s in gates))
-        events = read_json(revision / "events.json")
+        events = read_events(revision)
         self.assertFalse(any(e["action"] == "pair_context_reduced" for e in events))
         groups = read_json(revision / "section-checkpoint.json")["section_groups"].values()
         self.assertEqual(sorted(len(g["members"]) for g in groups if len(g["members"]) > 1), [3, 3])
@@ -486,9 +487,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
                     if m["paper_id"] == "beta"
                 }
                 fan_in_events = [
-                    e
-                    for e in read_json(revision / "events.json")
-                    if e["action"] == "section_fan_in_added"
+                    e for e in read_events(revision) if e["action"] == "section_fan_in_added"
                 ]
                 if enabled:
                     # The second water-supply section sits beside the reciprocal core.
@@ -542,7 +541,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
             if any(m["paper"] == "alpha" and m["unit_id"] == "s0001.p0001" for m in g["members"])
         )
         self.assertEqual(sum(m["paper"] == "beta" for m in alpha_method["members"]), 1)
-        stage = read_json(revision / "stages/0002-paragraph_matching.json")
+        stage = read_stage(revision, 2, "paragraph_matching")
         self.assertEqual(
             sorted(entry["section_ids"] for entry in stage.values()),
             [["s0001", "s0002"], ["s0003"]],
@@ -577,14 +576,14 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         # A full run writes both reports into one folder.
         self.assertTrue((revision / "reports/close-calls.json").is_file())
         self.assertTrue(any(p.name != "close-calls.json" for p in (revision / "reports").iterdir()))
-        events = read_json(revision / "events.json")
+        events = read_events(revision)
         [absorbed] = [
             e
             for e in events
             if e["action"] == "section_fan_in_added" and e["direction"] == "group_to_new"
         ]
         self.assertEqual((absorbed["paper_id"], absorbed["unit_id"]), ("alpha", "s0002"))
-        recursion = read_json(revision / "stages/0002-recursive_paragraph_matching.json")
+        recursion = read_stage(revision, 2, "recursive_paragraph_matching")
         self.assertEqual(
             [(r["paper_id"], r["section_ids"], r["parent_id"]) for r in recursion],
             [("alpha", ["s0002"], absorbed["node_id"])],
@@ -636,7 +635,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
             _, _, revision = self.run_three(
                 docs, docs, docs, jev=jev, sections_only=False, shortlist=limit
             )
-            events = read_json(revision / "events.json")
+            events = read_events(revision)
             third = [b for b in jev.bodies if "Gamma " in b["state"] and "[focus" in b["state"]]
             results[limit] = (third, events)
         full_yes_no = [b for b in results[0][0] if list(b["questions"]) == ["has_match"]]

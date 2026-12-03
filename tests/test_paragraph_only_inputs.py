@@ -11,6 +11,7 @@ from helpers.prepare_content_corpus import flatten_to_single_section, prepare_co
 from pipeline.files import read_json, write_json
 from pipeline.incremental_graph.configuration import load_pipeline_config
 from pipeline.incremental_graph.input_data import load_manifest
+from pipeline.incremental_graph.journal_files import read_stage
 from pipeline.incremental_graph.runner import IncrementalGraphRunner
 
 
@@ -94,9 +95,7 @@ class ParagraphOnlyInputsTest(unittest.TestCase):
             matches = [r for r in judge.requests if r.stage_id == "paragraph_matching"]
             self.assertEqual(len(matches), 6)
             self.assertTrue(all(len(r.allowed_match_ids) == 3 for r in matches))
-            self.assertTrue(
-                (root / "revision/stages/0002-paragraph_rerepresentation.json").is_file()
-            )
+            self.assertIsNotNone(read_stage(root / "revision", 2, "paragraph_rerepresentation"))
             crossing = next(
                 r for r in matches if r.key == "second:paragraph_matching:new_to_group:s0001.p0002"
             )
