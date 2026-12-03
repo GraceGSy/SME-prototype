@@ -20,7 +20,7 @@ CLI, so inspect the corpus and model configuration before starting a large run.
 **Jev and run comparisons:** the [Jev guide](docs/jev.md) includes a much smaller
 two-document smoke test, macOS/Windows key setup, recovery instructions, and
 standalone comparisons of completed runs. Jev selects matches; the generative
-provider (Claude) writes role statements. Both keys are required. See the [detailed pipeline diagram](docs/diagrams/jev-pipeline.svg).
+provider (Claude) writes role statements. Both keys are required.
 
 **How matching works:** [docs/matching/README.md](docs/matching/README.md) has one
 diagram and a short walkthrough of the steps every new document goes through. The

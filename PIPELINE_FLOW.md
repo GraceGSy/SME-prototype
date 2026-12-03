@@ -72,13 +72,10 @@ dot -Tpng -Gdpi=150 docs/diagrams/section-fan-in-flow.dot -o docs/diagrams/secti
 
 ## Implemented Jev flow
 
-Jev selection is available with `start --jev`. The
-[detailed diagram](docs/diagrams/jev-pipeline.svg) shows the full run lifecycle,
-both matching directions, singleton recovery, oversized-pool selection,
-fixed-target evidence, caching, failure recovery, viewer export, and run comparison.
-The [Jev guide](docs/jev.md) gives exact startup and minimal-run commands.
-
-![Implemented Jev pipeline](docs/diagrams/jev-pipeline.png)
+Jev selection is available with `start --jev`. The [Jev guide](docs/jev.md) gives
+exact startup and minimal-run commands. [docs/matching/README.md](docs/matching/README.md)
+and [docs/diagrams/matching-process.svg](docs/diagrams/matching-process.svg) show the
+current matching steps.
 
 Jev chooses candidates through TypeSafe's Choice endpoint: a has-match yes/no gate,
 then a ranking when several options pass. The generative provider (Claude) writes role
@@ -86,8 +83,6 @@ statements only; Jev's matches get no generated explanation. Python retains all 
 rules.
 
 ## From source to viewer
-
-![Source-to-viewer pipeline](docs/diagrams/pipeline-overview.png)
 
 ```mermaid
 flowchart TD
@@ -134,8 +129,6 @@ packaging make no model calls.
 
 ## One document insertion
 
-![Per-document graph stages](docs/diagrams/document-insertion.png)
-
 ```mermaid
 flowchart TD
     Paper["Next prepared document<br/>in manifest order"]:::input
@@ -177,12 +170,8 @@ See [architecture](docs/architecture.md) for the exact rules and
 
 ## Current matching decisions
 
-These diagrams describe the maintained working-tree implementation, not the
-frozen policies of historical runs. Orange boxes identify model judgments;
-green boxes identify deterministic rules. No matching behavior was changed to
-make these diagrams.
-
-![Current matching decisions](docs/diagrams/matching-current.png)
+This section describes the maintained working-tree implementation, not the frozen
+policies of historical runs.
 
 The initial pass compares one incoming unit against its entire allowed node
 pool, then independently compares each node against the incoming unit pool.
@@ -223,10 +212,9 @@ The implementation is in
 attribution; [`match-role`](prompts/skills/match-role/SKILL.md) owns the bounded semantic
 matching instructions.
 
-The editable Graphviz sources live beside the PNGs. Regenerate these two images
-with Graphviz installed:
+The editable Graphviz source lives beside the PNG. Regenerate it with Graphviz
+installed:
 
 ```powershell
-dot -Tpng -Gdpi=144 docs/diagrams/matching-current.dot -o docs/diagrams/matching-current.png
 dot -Tpng -Gdpi=144 docs/diagrams/singleton-recovery.dot -o docs/diagrams/singleton-recovery.png
 ```

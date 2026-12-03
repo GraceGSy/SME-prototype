@@ -121,37 +121,6 @@ fingerprints are reused, and cached evidence is validated normally. The new run
 records its cache source separately. This avoids buying unchanged decisions again
 without rewriting an earlier run's scientific-policy hash.
 
-## Detailed flow
-
-The flow has two separate diagrams. Every step has a single responsibility:
-purple for Jev selection, orange for generative LLM work, and green for
-deterministic Python steps. No striped or mixed-responsibility boxes remain.
-
-**A. Run lifecycle and document insertion:**
-[PNG](diagrams/jev-pipeline.png), [zoomable SVG](diagrams/jev-pipeline.svg),
-[Graphviz source](diagrams/jev-pipeline.dot).
-
-![A. Run lifecycle, document insertion, and comparison](diagrams/jev-pipeline.png)
-
-Read A's numbered columns in order. They separate role statement generation, Jev
-selection, validation, reconciliation, and recovery. (The diagrams predate the
-November 16 removal of fixed-target explanations.)
-Named connectors continue execution in another column. Each matching sequence
-runs once per directional request before Python reconciles the complete set.
-
-**B. One directional match:**
-[PNG](diagrams/jev-matching.png), [zoomable SVG](diagrams/jev-matching.svg),
-[Graphviz source](diagrams/jev-matching.dot).
-
-![B. Jev selection, fixed-target evidence, caching, and retry](diagrams/jev-matching.png)
-
-B expands the common matching operation used by all initial, recovery, and
-older-paragraph passes in A. Its three columns show complete-cache lookup,
-recursive Jev selection, and fixed-target evidence. Unlike the earlier Decisions
-API proposal, this implementation calls TypeSafe directly. These historical diagrams predate the sequential gate and ranking calls described below.
-The runner applies single-paragraph inheritance before entering diagram B;
-inherited paragraph matches bypass its selection and explanation steps.
-
 ## Directory and setup
 
 Run all commands from **`hypothesis/SME-prototype-elena-clean`**, the nested
@@ -730,12 +699,3 @@ and membership-based comparisons. Existing graph tests cover reciprocal, recover
 adjacency, and reparenting rules. They do not establish real model behavior.
 
 The sequential flow has offline test coverage, not a live quality evaluation.
-
-Regenerate both diagrams with Graphviz installed:
-
-```bash
-dot -Tsvg docs/diagrams/jev-pipeline.dot -o docs/diagrams/jev-pipeline.svg
-dot -Tpng -Gdpi=144 docs/diagrams/jev-pipeline.dot -o docs/diagrams/jev-pipeline.png
-dot -Tsvg docs/diagrams/jev-matching.dot -o docs/diagrams/jev-matching.svg
-dot -Tpng -Gdpi=144 docs/diagrams/jev-matching.dot -o docs/diagrams/jev-matching.png
-```
