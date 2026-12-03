@@ -37,7 +37,6 @@ export const documentSchema = z
     }),
   )
   .min(1);
-export type SourceDocument = z.infer<typeof documentSchema>;
 export const sourceSchema = z.strictObject({
   paper_id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
   title: nonblank,

@@ -618,7 +618,6 @@ STATUS = {
     "recovered": "recovered",
     "alone": "alone",
 }
-SPLIT = "split"  # A section whose rescued subsection went to another section group.
 
 
 def row(trace, key):
