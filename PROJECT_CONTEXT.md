@@ -10,17 +10,18 @@ specific run before acting. Follow the user's current request and applicable
 
 ## 1. Current status
 
-**December 3: subsection rescue (off by default).** `--subsection-rescue`
-(`PipelineConfig.subsection_rescue`) lets a subsection with fewer than half of its
+**December 3: subsection rescue, on by default** (Kanishk, Dec 3, 11:11;
+`--no-subsection-rescue` turns it off; saved runs without the setting read as off).
+`PipelineConfig.subsection_rescue` lets a subsection with fewer than half of its
 paragraphs matched (mutual or recovery; fan-in not counted), checked after a paper's
 paragraph recovery, ask as one section unit whether it belongs to another section group.
 On a pick its paragraphs move there and are matched again; the section stays in its own
 group and is drawn in split colors in the Paper Map. Decisions (Kanishk, Dec 3): all
 paragraphs of a picking subsection move; recovered paragraphs count as matched.
-Choices made in building it: groups made only of the new paper's own sections are not
-candidates (so paper 1 never asks), and Jev sees the subsection as its own Focus row
+It runs from paper 2 on (corpusstudio in the HCI corpus; Kanishk, Dec 3). Choices made in
+building it: groups made only of the new paper's own sections are not candidates, and Jev sees the subsection as its own Focus row
 (`C1.ss0001`) with its section, minus those paragraphs, as context. Offline on the clean
-HCI run, 68 of 87 subsections would trigger (20 in paper 1, with no candidates). No paid
+HCI run, 48 of the 67 subsections in papers 2-5 would trigger (24 + 5 + 12 + 7). No paid
 run has used it.
 
 **December 3: fan-in asks Jev first.** Every fan-in join (forward, reverse "moved in",

@@ -53,8 +53,8 @@ again for paragraphs inside each section group.
      passes its match down to the paragraph, without asking Jev.
    - **Re-matching:** when fan-in moves an older section to another group, its
      paragraphs are re-matched there.
-9. **Subsection rescue** (off unless `--subsection-rescue`): after step 8, each
-   subsection of the new document counts its paragraphs that joined a group through a
+9. **Subsection rescue** (on unless `--no-subsection-rescue`; from document 2 on):
+   after step 8, each subsection of the new document counts its paragraphs that joined a group through a
    mutual match or recovery (fan-in does not count). With fewer than half matched, the
    whole subsection asks, as one section-level unit, whether it belongs to another
    section group: Claude writes its role statement, then steps 2 to 4 run against every
@@ -70,7 +70,7 @@ again for paragraphs inside each section group.
 | `--shortlist N` | 10 | Yes/no questions go only to a unit's top N candidates. `0` asks every pair. |
 | `--no-fan-in` | fan-in on | Keep only mutual matches, at both levels. |
 | `--no-fan-in-check` | check on | Let fan-in join without first asking Jev whether the unit fits the group (the behaviour before Dec 3). |
-| `--subsection-rescue` | off | Let a mostly unmatched subsection move its paragraphs to another section group (step 9). |
+| `--no-subsection-rescue` | rescue on | Keep every subsection's paragraphs in their own section's group (skip step 9). |
 | `--close-call-margin M` | 0.10 | Re-ask, then hold, when the top two are within M. `0` always takes the top option. |
 
 Long context (262k tokens) is always on, so Jev always sees each paper whole.

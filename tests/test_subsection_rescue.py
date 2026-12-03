@@ -13,6 +13,7 @@ from test_pairwise_nodes import STANDARD, ScriptedJev, roles
 from pipeline.files import read_json
 from pipeline.incremental_graph.graph import graph_from_events
 from pipeline.incremental_graph.match_rules import counts_as_matched, rescue_triggered
+from pipeline.incremental_graph.runs import RunState
 from pipeline.viewer import trace
 from pipeline.viewer.package import validate_dataset
 
@@ -219,12 +220,38 @@ class SubsectionRescueTest(unittest.TestCase):
         self.assertFalse(checked["triggered"])
         self.assertNotIn("outcome", checked)
 
-    def test_off_by_default(self):
+    def test_on_by_default_and_the_flag_restores_the_old_result(self):
         self.run_case([method_with(CAVEATS), COST], rescue=None)
+        self.assertEqual(len(self.actions("subsection_reassigned")), 1)
+        self.run_case([method_with(CAVEATS), COST], rescue=False)
         self.assertEqual(self.actions("subsection_rescue_checked"), [])
-        self.assertNotIn(
-            "subsection_rescue", read_json(self.revision / "summary.json").get("config", {})
+        caveats = self.group_of("gamma", "s0001.ss0001.p0001")
+        self.assertEqual(
+            caveats["parent_group_id"], self.section_group("gamma", "s0001")["group_id"]
         )
+
+    def test_the_first_paper_is_never_rescued_and_the_second_is(self):
+        alpha = [method_with(CAVEATS), *EARLIER[1:]]
+        beta = [method_with(CAVEATS), COST]
+        jev, _, revision = self.run_three(
+            EARLIER,
+            alpha_sections=alpha,
+            beta_sections=beta,
+            jev=KeywordJev(),
+            sections_only=False,
+        )
+        events = read_json(revision / "events.json")
+        checked = [e for e in events if e["action"] == "subsection_rescue_checked"]
+        self.assertEqual({e["paper_index"] for e in checked}, {2})
+        [beta_check] = checked
+        self.assertEqual((beta_check["paper_id"], beta_check["triggered"]), ("beta", True))
+        self.assertEqual(beta_check["outcome"], "reassigned")
+
+    def test_saved_runs_without_the_setting_load_with_it_off(self):
+        older = RunState.runs_before_fan_in_check({"config": {"fan_in": True}})["config"]
+        self.assertEqual(older["subsection_rescue"], False)
+        newer = {"config": {"subsection_rescue": True}}
+        self.assertTrue(RunState.runs_before_fan_in_check(newer)["config"]["subsection_rescue"])
 
 
 if __name__ == "__main__":

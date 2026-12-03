@@ -79,12 +79,18 @@ def main() -> None:
         "group (the check is on by default)",
     )
     start.add_argument(
-        "--subsection-rescue",
-        action="store_true",
+        "--no-subsection-rescue",
+        dest="subsection_rescue",
+        action="store_false",
         default=None,
-        help="After a paper's paragraphs are matched, let a subsection with fewer than half "
-        "of its paragraphs matched ask whether it belongs to another section group (off by "
-        "default)",
+        help="Do not let a subsection with fewer than half of its paragraphs matched ask "
+        "whether it belongs to another section group (rescue is on by default)",
+    )
+    start.add_argument(
+        "--subsection-rescue",
+        dest="subsection_rescue",
+        action="store_true",
+        help="Always on now. Accepted for older commands.",
     )
     start.add_argument(
         "--section-fan-in",

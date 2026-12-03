@@ -158,7 +158,8 @@ class PipelineConfig(StrictModel):
     # After a paper's paragraphs are matched and recovered, a subsection with fewer than
     # half of its paragraphs matched asks, as one unit, whether it belongs to another
     # section group; on a pick its paragraphs are matched again inside that group.
-    subsection_rescue: bool = False
+    # On by default since Dec 3; saved runs without the setting did not rescue.
+    subsection_rescue: bool = True
     # Jev only: when another option is within this probability of the top one, re-ask
     # among just those options; if still close, leave the source without a pick.
     # None always takes the top option.

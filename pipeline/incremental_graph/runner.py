@@ -43,6 +43,8 @@ from .models import (
 from .singleton_report import write_singleton_report
 
 PAIRWISE_FROM_PAPER = 3
+# Subsection rescue needs at least one earlier paper to move a subsection towards.
+RESCUE_FROM_PAPER = 2
 
 
 class PipelineError(RuntimeError):
@@ -107,7 +109,11 @@ class IncrementalGraphRunner:
                 continue  # Recursive reparenting also makes paragraph decisions.
             self._recurse_reparented_sections(insertion)
             self._run_phase("paragraph", insertion)
-            if self.config.subsection_rescue and self.max_granularity != "paragraph":
+            if (
+                self.config.subsection_rescue
+                and self.max_granularity != "paragraph"
+                and paper_index >= RESCUE_FROM_PAPER
+            ):
                 self._rescue_subsections(insertion)
         self.journal.finalize()
         if sections_only:
