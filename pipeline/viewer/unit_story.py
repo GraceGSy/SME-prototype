@@ -89,7 +89,8 @@ class Replay:
                 self.recovered.discard(key)
             elif e["action"] == "subsection_reassigned":
                 sub = e["subsection"]
-                self.split[(sub["paper_id"], sub["section_id"])].append(e["node_id"])
+                if e["node_id"] not in self.split[(sub["paper_id"], sub["section_id"])]:
+                    self.split[(sub["paper_id"], sub["section_id"])].append(e["node_id"])
                 for paragraph in sub["paragraph_ids"]:
                     self.rescued[(sub["paper_id"], paragraph)] = e["node_id"]
             for m in joined:
@@ -324,6 +325,12 @@ class Story:
             return f"{asked}: none fit, so nothing changed."
         if a == "subsection_reassigned":
             sub = e["subsection"]
+            if not self.about_me(e):
+                section = self.replay.unit_label(sub["paper_id"], sub["section_id"])
+                return (
+                    f"{section}'s subsection {sub['subsection_id'].rsplit('.', 1)[-1]} moved into "
+                    f"{n(e['node_id'])}; its paragraphs are matched there."
+                )
             return (
                 f"Subsection {sub['subsection_id'].rsplit('.', 1)[-1]} moved to {n(e['node_id'])}; "
                 f"its paragraphs are matched again there. The section stays in "
@@ -406,6 +413,7 @@ class Story:
                         score=e["score"],
                         yes=e["score"] > YES,
                         attempt_id=e.get("attempt_id"),
+                        event_id=e["event_id"],
                     )
                 )
             elif a in ("fan_in_checked", "fan_in_blocked") and self.about_me(e):
@@ -436,12 +444,30 @@ class Story:
         for k in sorted(rounds):
             r = rounds[k]
             r.update(paper_index=k, paper=self.replay.papers[k][1], own=k == self.paper_index)
-            v = self.verdict(r)
-            moved = [t for t in r["timeline"] if t["action"] == "subsection_reassigned"]
-            if moved and self.level == "paragraph":
+            # A rescued subsection's paragraph is placed again: judge only what followed.
+            cut = max(
+                (
+                    t["event_id"]
+                    for t in r["timeline"]
+                    if t["me"] and t["action"] in ("member_removed", "node_removed")
+                ),
+                default=None,
+            )
+            view = r
+            if cut:
+                view = {
+                    **r,
+                    **{
+                        part: [x for x in r[part] if x.get("event_id", "") > cut]
+                        for part in ("timeline", "yes_no", "picks", "picked_by")
+                    },
+                }
+            v = self.verdict(view)
+            moved = [t for t in r["timeline"] if t["me"] and t["action"] == "subsection_reassigned"]
+            if cut:
                 v["text"] = "Its subsection moved to another section group. " + v["text"]
             elif moved:
-                v = said(moved[-1]["text"], "Jev", v["evidence"])
+                v = said(" ".join(t["text"] for t in moved), "Jev", v["evidence"])
             r.update(
                 verdict=v["text"], decided_by=v["by"], evidence=v["evidence"], quiet=v["quiet"]
             )

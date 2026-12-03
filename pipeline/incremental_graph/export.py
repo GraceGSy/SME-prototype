@@ -37,7 +37,9 @@ def export_revision(dataset_dir: Path, graph: RoleGraph, papers: list[Paper]) ->
     for node_id, data in graph.nodes("section"):
         for subsection in data.get("subsections", []):
             key = (subsection["paper_id"], subsection["section_id"])
-            spans.setdefault(key, [subsection["from_group_id"]]).append(node_id)
+            groups = spans.setdefault(key, [subsection["from_group_id"]])
+            if node_id not in groups:
+                groups.append(node_id)
 
     paragraph_groups: list[dict[str, Any]] = []
     paragraph_singletons: list[dict[str, Any]] = []

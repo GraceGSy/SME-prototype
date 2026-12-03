@@ -185,6 +185,33 @@ class SubsectionRescueTest(unittest.TestCase):
         self.assertTrue(any("left" in t and "its subsection moved" in t for t in texts))
         self.assertTrue(moved["rounds"][0]["verdict"].startswith("Its subsection moved"))
 
+    def test_two_subsections_to_one_group_list_it_once(self):
+        more = ["says a small sample needs caution.", "repeats that a small sample is thin."]
+        own = "explains how closing a valve cuts the water supply."
+        self.run_case([("Method", [own], [("Caveats", CAVEATS), ("More", more)]), COST])
+        self.assertEqual(len(self.actions("subsection_reassigned")), 2)
+        method = self.section_group("gamma", "s0001")
+        limits = self.section_group("alpha", "s0002")
+        member = next(m for m in method["members"] if m["paper"] == "gamma")
+        self.assertEqual(member["spans_group_ids"], [method["group_id"], limits["group_id"]])
+        revision = self.revision
+        data = trace.load(revision.parents[2], revision.parents[1].name, revision.name)
+        rows = {
+            r["unit_id"]: r
+            for p in data.outline()["papers"]
+            if p["paper_id"] == "gamma"
+            for r in p["sections"]
+        }
+        self.assertEqual(len(rows["s0001"]["split"]), 1)
+        verdict = {r["paper_index"]: r for r in data.unit("unit:gamma:s0001")["rounds"]}[3]
+        self.assertIn("Subsection ss0001 moved", verdict["verdict"])
+        self.assertIn("Subsection ss0002 moved", verdict["verdict"])
+        # A member of the receiving group reads it as something that joined its group.
+        alpha = {r["paper_index"]: r for r in data.unit("unit:alpha:s0002")["rounds"]}[3]
+        texts = [t["text"] for t in alpha["timeline"]]
+        self.assertTrue(any("'s subsection ss0001 moved into" in t for t in texts))
+        self.assertNotIn("Subsection ss0001 moved to", alpha["verdict"])
+
     def test_replaying_the_events_reproduces_the_graph(self):
         self.run_case([method_with(CAVEATS), COST], fan_in=True)
         graph = read_json(self.revision / "dataset/graph.json")

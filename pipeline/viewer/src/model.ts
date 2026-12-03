@@ -79,7 +79,8 @@ export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): S
       const own = sectionMap.membership.get(key);
       if (!own) throw new Error("Unknown rescued subsection");
       if (!splits.sections.has(key)) splits.sections.set(key, [own]);
-      splits.sections.get(key)!.push(entry);
+      const groups = splits.sections.get(key)!;
+      if (!groups.includes(entry)) groups.push(entry);
       for (const id of sub.paragraph_ids) splits.paragraphs.set(unitKey(sub.paper, id), entry);
     }
   return splits;
