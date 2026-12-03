@@ -11,6 +11,7 @@ from test_jev import answer
 from test_pairwise_nodes import STANDARD, ScriptedJev, roles
 
 from pipeline.files import read_json
+from pipeline.incremental_graph.export import rescued_matches, section_spans
 from pipeline.incremental_graph.graph import graph_from_events
 from pipeline.incremental_graph.journal_files import read_events
 from pipeline.incremental_graph.match_rules import counts_as_matched, rescue_triggered
@@ -83,6 +84,63 @@ class TriggerTest(unittest.TestCase):
         self.assertFalse(counts_as_matched(fan_in, "gamma", "p1"))
         self.assertTrue(counts_as_matched(recovered, "gamma", "p1"))
         self.assertFalse(counts_as_matched(alone, "gamma", "p1"))
+
+
+class SectionSpansTest(unittest.TestCase):
+    """Only a move with a matched paragraph colours a section; fan-in and alone do not."""
+
+    def test_only_matched_moves_count(self):
+        def para(node, *members):
+            return node, {"level": "paragraph", "members": [dict(m) for m in members]}
+
+        def m(paper, unit, role="core"):
+            return {"paper_id": paper, "unit_id": unit, "membership_role": role}
+
+        def moved(sub, paragraphs):
+            return {
+                "paper_id": "g",
+                "section_id": "s1",
+                "subsection_id": sub,
+                "paragraph_ids": paragraphs,
+            }
+
+        nodes = [
+            ("own", {"level": "section", "members": [m("g", "s1")]}),
+            (
+                "A",
+                {
+                    "level": "section",
+                    "members": [m("a", "s1")],
+                    "subsections": [moved("s1.ss0002", ["s1.ss0002.p1"])],
+                },
+            ),
+            (
+                "B",
+                {
+                    "level": "section",
+                    "members": [m("a", "s2")],
+                    "subsections": [moved("s1.ss0001", ["s1.ss0001.p1"])],
+                },
+            ),
+            (
+                "C",
+                {
+                    "level": "section",
+                    "members": [m("a", "s3")],
+                    "subsections": [moved("s1.ss0003", ["s1.ss0003.p1"])],
+                },
+            ),
+            para("p1", m("a", "x"), m("g", "s1.ss0002.p1")),  # mutual match in A
+            para("p2", m("a", "y"), m("g", "s1.ss0001.p1", "fan_in")),  # fan-in only in B
+            para("p3", m("g", "s1.ss0003.p1")),  # alone in C
+        ]
+        matched = rescued_matches(nodes)
+        self.assertEqual(matched, {("a", "x"), ("g", "s1.ss0002.p1"), ("a", "y")})
+        self.assertEqual(section_spans(nodes, matched), {("g", "s1"): ["own", "A"]})
+        # A section whose only moves did not match keeps one colour.
+        self.assertEqual(
+            section_spans(nodes[:4] + nodes[5:], matched - {("g", "s1.ss0002.p1")}), {}
+        )
 
 
 class SubsectionRescueTest(unittest.TestCase):

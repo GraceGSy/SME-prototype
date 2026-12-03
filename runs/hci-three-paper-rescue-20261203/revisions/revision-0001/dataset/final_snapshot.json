@@ -3667,7 +3667,8 @@
             "s0008.ss0001.p0005",
             "s0008.ss0001.p0006",
             "s0008.ss0001.p0007"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     },
@@ -3719,6 +3720,9 @@
           "paragraph_ids": [
             "s0009.ss0004.p0001",
             "s0009.ss0004.p0002"
+          ],
+          "matched_paragraph_ids": [
+            "s0009.ss0004.p0001"
           ]
         }
       ]
@@ -3745,9 +3749,7 @@
           "ordinal": 9,
           "spans_group_ids": [
             "section-group-31dae278f99b",
-            "section-group-264d31b73b39",
-            "section-group-b475b9d6107e",
-            "section-group-f494dac7115f"
+            "section-group-264d31b73b39"
           ]
         },
         {
@@ -3775,7 +3777,8 @@
             "s0007.ss0002.p0007",
             "s0007.ss0002.p0008",
             "s0007.ss0002.p0009"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     },
@@ -3866,7 +3869,8 @@
             "s0008.ss0002.p0002",
             "s0008.ss0002.p0003",
             "s0008.ss0002.p0004"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     },
@@ -3920,11 +3924,7 @@
           "section_id": "s0007",
           "tag": "This section presents the thematic analysis of qualitative data gathered during the user study, organizing participants' behaviors, strategies, and reflections into categories that illustrate how users engaged with the system's various components, thereby providing interpretive evidence that grounds and contextualizes the quantitative findings presented elsewhere in the paper.",
           "unit_type": "section",
-          "ordinal": 7,
-          "spans_group_ids": [
-            "section-group-b475b9d6107e",
-            "section-group-31dae278f99b"
-          ]
+          "ordinal": 7
         },
         {
           "paper": "corpusstudio",
@@ -3932,12 +3932,7 @@
           "section_id": "s0008",
           "tag": "This section presents statistical analyses of controlled task data and survey responses, providing quantitative evidence that complements the qualitative findings by testing whether observed interface effects reach statistical significance and by summarizing usage patterns and perceived usefulness across experimental conditions.",
           "unit_type": "section",
-          "ordinal": 8,
-          "spans_group_ids": [
-            "section-group-b475b9d6107e",
-            "section-group-11be0cec7f77",
-            "section-group-856119f080c8"
-          ]
+          "ordinal": 8
         },
         {
           "paper": "examplore_chi18",
@@ -3959,7 +3954,8 @@
             "s0009.ss0001.p0002",
             "s0009.ss0001.p0003",
             "s0009.ss0001.p0004"
-          ]
+          ],
+          "matched_paragraph_ids": []
         },
         {
           "paper": "corpusstudio",
@@ -3968,7 +3964,8 @@
           "from_group_id": "section-group-31dae278f99b",
           "paragraph_ids": [
             "s0009.ss0005.p0001"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     },
@@ -3997,6 +3994,9 @@
             "s0003.ss0001.p0002",
             "s0003.ss0001.p0003",
             "s0003.ss0001.p0004"
+          ],
+          "matched_paragraph_ids": [
+            "s0003.ss0001.p0003"
           ]
         },
         {
@@ -4008,7 +4008,8 @@
             "s0003.ss0003.p0001",
             "s0003.ss0003.p0002",
             "s0003.ss0003.p0003"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     },
@@ -4052,6 +4053,9 @@
             "s0003.ss0001.p0001",
             "s0003.ss0001.p0002",
             "s0003.ss0001.p0003"
+          ],
+          "matched_paragraph_ids": [
+            "s0003.ss0001.p0001"
           ]
         },
         {
@@ -4062,6 +4066,10 @@
           "paragraph_ids": [
             "s0003.ss0002.p0001",
             "s0003.ss0002.p0002",
+            "s0003.ss0002.p0003"
+          ],
+          "matched_paragraph_ids": [
+            "s0003.ss0002.p0001",
             "s0003.ss0002.p0003"
           ]
         },
@@ -4074,6 +4082,10 @@
             "s0003.ss0002.p0001",
             "s0003.ss0002.p0002",
             "s0003.ss0002.p0003"
+          ],
+          "matched_paragraph_ids": [
+            "s0003.ss0002.p0001",
+            "s0003.ss0002.p0002"
           ]
         }
       ]
@@ -4155,7 +4167,8 @@
           "from_group_id": "section-group-e74536c6c44a",
           "paragraph_ids": [
             "s0005.ss0001.p0001"
-          ]
+          ],
+          "matched_paragraph_ids": []
         },
         {
           "paper": "corpusstudio",
@@ -4164,7 +4177,8 @@
           "from_group_id": "section-group-e74536c6c44a",
           "paragraph_ids": [
             "s0005.ss0002.p0001"
-          ]
+          ],
+          "matched_paragraph_ids": []
         },
         {
           "paper": "corpusstudio",
@@ -4175,7 +4189,8 @@
             "s0009.ss0002.p0001",
             "s0009.ss0002.p0002",
             "s0009.ss0002.p0003"
-          ]
+          ],
+          "matched_paragraph_ids": []
         },
         {
           "paper": "corpusstudio",
@@ -4186,7 +4201,8 @@
             "s0009.ss0003.p0001",
             "s0009.ss0003.p0002",
             "s0009.ss0003.p0003"
-          ]
+          ],
+          "matched_paragraph_ids": []
         }
       ]
     }

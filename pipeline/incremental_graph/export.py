@@ -9,6 +9,7 @@ from ..files import write_json
 from .correspondence_table import render_correspondence_report_markdown
 from .correspondences import build_correspondences
 from .graph import RoleGraph
+from .match_rules import counts_as_matched
 from .models import Paper
 
 
@@ -31,28 +32,15 @@ def export_revision(dataset_dir: Path, graph: RoleGraph, papers: list[Paper]) ->
         write_json(dataset_dir / filename, _viewer_paper(paper))
     write_json(dataset_dir / "manifest.json", manifest)
 
-    # A rescued subsection's paragraphs sit under another section group; its section
-    # then spans its own (current) group and each other group a subsection went to.
-    home = {
-        (m["paper_id"], m["unit_id"]): node_id
-        for node_id, data in graph.nodes("section")
-        for m in data["members"]
-    }
-    spans: dict[tuple[str, str], list[str]] = {}
-    for node_id, data in graph.nodes("section"):
-        for subsection in data.get("subsections", []):
-            key = (subsection["paper_id"], subsection["section_id"])
-            groups = spans.setdefault(key, [home[key]])
-            if node_id not in groups:
-                groups.append(node_id)
-    # A section that later joined the group its subsection went to no longer spans two.
-    spans = {key: groups for key, groups in spans.items() if len(groups) > 1}
+    nodes = list(graph.nodes())
+    matched = rescued_matches(nodes)
+    spans = section_spans(nodes, matched)
 
     paragraph_groups: list[dict[str, Any]] = []
     paragraph_singletons: list[dict[str, Any]] = []
     section_groups: list[dict[str, Any]] = []
     for node_id, data in graph.nodes():
-        group = _viewer_group(node_id, data, section_lookup, paragraph_lookup, spans)
+        group = _viewer_group(node_id, data, section_lookup, paragraph_lookup, spans, matched)
         if data["level"] == "section":
             section_groups.append(group)
         elif len({member["paper"] for member in group["members"]}) == 1:
@@ -83,6 +71,46 @@ def export_revision(dataset_dir: Path, graph: RoleGraph, papers: list[Paper]) ->
             },
         },
     )
+
+
+def rescued_matches(nodes: list[tuple[str, dict[str, Any]]]) -> set[tuple[str, str]]:
+    """Paragraphs placed by a mutual match or recovery; fan-in and alone do not count."""
+    return {
+        (m["paper_id"], m["unit_id"])
+        for _, data in nodes
+        if data["level"] == "paragraph"
+        for m in data["members"]
+        if counts_as_matched(data["members"], m["paper_id"], m["unit_id"])
+    }
+
+
+def section_spans(
+    nodes: list[tuple[str, dict[str, Any]]], matched: set[tuple[str, str]]
+) -> dict[tuple[str, str], list[str]]:
+    """The section groups each section's content spans: its own group first.
+
+    A group a rescued subsection moved to counts only when one of the subsection's
+    paragraphs matched there; a section spanning just its own group is left out.
+    """
+    home = {
+        (m["paper_id"], m["unit_id"]): node_id
+        for node_id, data in nodes
+        if data["level"] == "section"
+        for m in data["members"]
+    }
+    # Other groups follow in the reading order of the subsections that went there.
+    first: dict[tuple[str, str], dict[str, str]] = {}
+    for node_id, data in nodes:
+        for sub in data.get("subsections", []):
+            key = (sub["paper_id"], sub["section_id"])
+            if node_id != home[key] and any(
+                (sub["paper_id"], p) in matched for p in sub["paragraph_ids"]
+            ):
+                seen = first.setdefault(key, {})
+                seen[node_id] = min(seen.get(node_id, sub["subsection_id"]), sub["subsection_id"])
+    return {
+        key: [home[key], *sorted(seen, key=lambda g: (seen[g], g))] for key, seen in first.items()
+    }
 
 
 def _viewer_paper(paper: Paper, *, include_paragraphs: bool = True) -> dict[str, Any]:
@@ -123,8 +151,9 @@ def _viewer_group(
     section_lookup: dict[tuple[str, str], Any],
     paragraph_lookup: dict[tuple[str, str], tuple[Any, Any]],
     spans: dict[tuple[str, str], list[str]] | None = None,
+    matched: set[tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
-    spans = spans or {}
+    spans, matched = spans or {}, matched or set()
     members = []
     for member in data["members"]:
         paper_id = member["paper_id"]
@@ -172,6 +201,9 @@ def _viewer_group(
                 "subsection_id": subsection["subsection_id"],
                 "from_group_id": subsection["from_group_id"],
                 "paragraph_ids": subsection["paragraph_ids"],
+                "matched_paragraph_ids": [
+                    p for p in subsection["paragraph_ids"] if (subsection["paper_id"], p) in matched
+                ],
             }
             for subsection in data["subsections"]
         ]

@@ -51,6 +51,8 @@ export const groupSchema = z.strictObject({
         subsection_id: id,
         from_group_id: id,
         paragraph_ids: z.array(id).min(1),
+        // Those that matched there (mutual or recovery); only these colour the section.
+        matched_paragraph_ids: z.array(id).optional(),
       }),
     )
     .optional(),

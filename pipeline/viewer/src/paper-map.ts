@@ -1,6 +1,6 @@
-import { groupLabel } from "./contracts";
+import { groupLabel, type Paper } from "./contracts";
 import { element, escapeHtml as html } from "./dom";
-import { type GroupEntry, type Model, type Splits, splitBands, unitKey } from "./model";
+import { type GroupEntry, type Model, type Splits, bandTint, splitBands, unitKey } from "./model";
 
 export class PaperMapView {
   private selected: string | null = null;
@@ -23,6 +23,46 @@ export class PaperMapView {
     if (!entries) return "";
     const names = entries.map((entry) => groupLabel(entry.group)).join("; ");
     return `Its content spans ${entries.length} section groups: ${names}`;
+  }
+
+  // A section's paragraphs, each tinted with the group it belongs to: the section's own,
+  // or the group its subsection moved to when that move shows as a band.
+  private sectionText(paper: Paper, section: { id: string; text: string }, own: GroupEntry) {
+    const paragraphs = paper.paragraphs.filter((p) => p.section_id === section.id);
+    if (!paragraphs.length)
+      return `<div class="paper-map-paragraph-text">${html(section.text)}</div>`;
+    const bands = this.splits?.sections.get(unitKey(paper.paper_id, section.id)) ?? [own];
+    return paragraphs
+      .map((p) => {
+        const moved = this.splits?.tints.get(unitKey(paper.paper_id, p.id));
+        const group = moved && bands.includes(moved) ? moved : own;
+        return `<p class="paper-map-paragraph-text paper-map-section-paragraph" data-band="${html(group.group.group_id)}" style="--band:${bandTint(group)}">${html(p.text)}</p>`;
+      })
+      .join("");
+  }
+
+  // One clickable band per group, behind the box's text; the band picks the group.
+  private bands(entries: GroupEntry[]): string {
+    return `<div class="paper-map-bands" aria-hidden="true">${entries
+      .map(
+        (entry) =>
+          `<span class="paper-map-band" data-band="${html(entry.group.group_id)}" style="--band:${bandTint(entry)}"></span>`,
+      )
+      .join("")}</div>`;
+  }
+
+  // The groups a box belongs to: a split section's bands, else its one group.
+  private static groupsOf(item: HTMLElement): string[] {
+    return item.dataset.groups?.split(" ") ?? [item.dataset.group!];
+  }
+
+  // The group of the band under the pointer (the box's own group from the keyboard).
+  private bandAt(item: HTMLElement, event: MouseEvent): string {
+    const groups = PaperMapView.groupsOf(item);
+    if (groups.length < 2 || !event.clientY) return groups[0];
+    const bounds = item.getBoundingClientRect();
+    const share = (event.clientY - bounds.top) / bounds.height;
+    return groups[Math.min(groups.length - 1, Math.max(0, Math.floor(share * groups.length)))];
   }
 
   // Paragraph level: a thin marker beside the section heading, in each group's color.
@@ -77,11 +117,12 @@ export class PaperMapView {
                 : undefined;
               return `<article class="paper-map-paragraph${entry.singleton ? " singleton" : ""}${bands ? " split" : ""}" tabindex="0" role="button"
               aria-label="${html(this.sectionsOnly ? unit.title : unit.tag)}" data-group="${html(entry.group.group_id)}"
-              ${bands ? `title="${html(this.spans(paper.paper_id, unit.id))}"` : ""}
-              style="--group-color:${entry.color};--group-fill:${bands ? splitBands(bands) : entry.fill}">
+              ${bands ? `data-groups="${html(bands.map((band) => band.group.group_id).join(" "))}" title="${html(this.spans(paper.paper_id, unit.id))}"` : ""}
+              style="--group-color:${entry.color};--group-fill:${entry.fill}">
+              ${bands ? this.bands(bands) : ""}
               ${this.sectionsOnly ? `<h2 class="paper-map-section-head">${html(unit.title)}</h2>` : `<div class="paper-map-paragraph-meta">${html(unit.id)}</div>${this.moved(paper.paper_id, unit.id)}`}
               <div class="paper-map-paragraph-question">${html(unit.tag)}</div>
-              ${this.sectionsOnly ? `<details><summary>Read section text</summary><div class="paper-map-paragraph-text">${html(unit.text)}</div></details>` : `<div class="paper-map-paragraph-text">${html(unit.text)}</div>`}
+              ${this.sectionsOnly ? `<details><summary>Read section text</summary>${this.sectionText(paper, unit, entry)}</details>` : `<div class="paper-map-paragraph-text">${html(unit.text)}</div>`}
             </article>`;
             })
             .join("")}`,
@@ -115,10 +156,19 @@ export class PaperMapView {
       const id = item.dataset.group!;
       item.addEventListener("click", (event) => {
         if ((event.target as Element).closest("details")) return;
+        if (item.dataset.groups) return this.select(this.bandAt(item, event));
         this.select(
           item.classList.contains("paper-map-legend-item") && this.selected === id ? null : id,
         );
       });
+      if (item.dataset.groups)
+        item.addEventListener("mousemove", (event) => {
+          const band = this.bandAt(item, event);
+          if (item.dataset.hover === band) return;
+          item.dataset.hover = band;
+          item.title = groupLabel(this.model.groups.get(band)!.group);
+          this.emphasize(band);
+        });
       if (item.tagName !== "BUTTON")
         item.addEventListener("keydown", (event) => {
           if (event.target === item && (event.key === "Enter" || event.key === " ")) {
@@ -131,6 +181,7 @@ export class PaperMapView {
         if (item.classList.contains("paper-map-legend-item")) this.tooltip(item, id);
       });
       item.addEventListener("mouseleave", () => {
+        delete item.dataset.hover;
         this.emphasize();
         this.hideTooltip();
       });
@@ -197,7 +248,7 @@ export class PaperMapView {
     if (id) {
       for (const column of this.host.querySelectorAll<HTMLElement>(".paper-map-column")) {
         const target = [...column.querySelectorAll<HTMLElement>(".paper-map-paragraph")].find(
-          (item) => item.dataset.group === id,
+          (item) => PaperMapView.groupsOf(item).includes(id),
         );
         if (target)
           column.scrollTop +=
@@ -231,11 +282,18 @@ export class PaperMapView {
     toggle.disabled = this.selected === null;
     toggle.checked = this.hideUnselected;
     this.host.querySelectorAll<HTMLElement>("[data-group]").forEach((item) => {
-      const matches = item.dataset.group === active;
-      item.classList.toggle("highlight", !!active && matches);
+      const groups = PaperMapView.groupsOf(item);
+      const matches = !!active && groups.includes(active);
+      const selected = !!this.selected && groups.includes(this.selected);
+      item.classList.toggle("highlight", matches);
       item.classList.toggle("dim", !!active && !matches);
-      item.classList.toggle("selected", item.dataset.group === this.selected);
-      item.setAttribute("aria-pressed", String(item.dataset.group === this.selected));
+      item.classList.toggle("selected", selected);
+      item.setAttribute("aria-pressed", String(selected));
+      // A split section stands out in the band of the active group; its other bands fade.
+      for (const band of item.querySelectorAll<HTMLElement>(".paper-map-band")) {
+        band.classList.toggle("active", matches && band.dataset.band === active);
+        band.classList.toggle("muted", matches && band.dataset.band !== active);
+      }
       item.classList.toggle(
         "hidden",
         item.classList.contains("paper-map-paragraph") && this.hideUnselected && !matches,
@@ -256,7 +314,7 @@ export class PaperMapView {
     for (const column of this.host.querySelectorAll<HTMLElement>(".paper-map-column")) {
       const bounds = column.getBoundingClientRect();
       const items = [...column.querySelectorAll<HTMLElement>(".paper-map-paragraph")].filter(
-        (item) => item.dataset.group === this.selected,
+        (item) => !!this.selected && PaperMapView.groupsOf(item).includes(this.selected),
       );
       const above = items.filter(
         (item) => item.getBoundingClientRect().bottom < bounds.top + 60,

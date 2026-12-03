@@ -152,15 +152,50 @@ test("a section whose subsection moved is drawn in both groups' colors", async (
   });
   await page.getByRole("button", { name: "Sections", exact: true }).click();
   await page.getByRole("button", { name: "Paper Map", exact: true }).click();
-  // The whole box is split into one band per group, side by side: here 50/50.
+  // The whole box is split into one band per group, stacked: own group on top.
   const split = page.locator('.paper-map-column[data-paper="alpha"] article.split');
   await expect(split).toHaveCount(1);
   await expect(split).toHaveAttribute("title", /spans 2 section groups/);
-  const bands = await split.evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(bands).toContain("linear-gradient(to right");
-  expect(bands).toContain("50%");
+  const bands = split.locator(".paper-map-band");
+  await expect(bands).toHaveCount(2);
+  expect(await bands.evaluateAll((els) => els.map((el) => el.dataset.band))).toEqual([
+    "sg-intro",
+    "sg-method",
+  ]);
+  const [top, bottom] = await bands.evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect().top),
+  );
+  expect(bottom).toBeGreaterThan(top);
   await expect(page.locator(".paper-map-split")).toHaveCount(0);
   await expect(page.locator('.paper-map-column[data-paper="beta"] article.split')).toHaveCount(0);
+
+  // Clicking the lower band selects its group, as clicking a Method section would.
+  const box = (await split.boundingBox())!;
+  // In the box's padding, so the click lands on the band, not on its text.
+  await page.mouse.click(box.x + 3, box.y + box.height * 0.75);
+  await expect(page.locator('.paper-map-legend-item[data-group="sg-method"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(split).toHaveClass(/selected/);
+  await expect(
+    page.locator('.paper-map-column[data-paper="beta"] article.highlight'),
+  ).toHaveAttribute("data-group", "sg-method");
+  await expect(bands.nth(1)).toHaveClass(/active/);
+  await expect(bands.nth(0)).toHaveClass(/muted/);
+  // The upper band selects the section's own group.
+  await page.mouse.click(box.x + 3, box.y + box.height * 0.25);
+  await expect(page.locator('.paper-map-legend-item[data-group="sg-intro"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // Its text: the moved subsection's paragraph takes the Method group's tint.
+  await split.locator("summary").click();
+  const tints = await split
+    .locator(".paper-map-section-paragraph")
+    .evaluateAll((els) => els.map((el) => el.dataset.band));
+  expect(tints).toEqual(["sg-intro", "sg-method"]);
 
   await page.getByRole("button", { name: "Paragraphs", exact: true }).click();
   await page.getByRole("button", { name: "Paper Map", exact: true }).click();
