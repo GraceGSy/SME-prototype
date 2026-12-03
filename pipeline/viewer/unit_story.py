@@ -661,7 +661,7 @@ def row(trace, key):
         status=replay.status(key),
         with_papers=sorted({f"P{replay.paper_of(p)}" for p, _ in others}),
         group=dict(id=node, name=replay.name(node)),
-        split=[replay.name(g) for g in replay.split.get(key, [])],
+        split=[replay.name(g) for g in replay.split.get(key, []) if g != node],
         moved_to=replay.name(replay.rescued[key]) if key in replay.rescued else None,
     )
 

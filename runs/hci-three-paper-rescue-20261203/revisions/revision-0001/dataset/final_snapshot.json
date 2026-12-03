@@ -3693,7 +3693,6 @@
           "ordinal": 3,
           "spans_group_ids": [
             "section-group-264d31b73b39",
-            "section-group-e6a0a0b75d91",
             "section-group-e6a0a0b75d91"
           ]
         },
@@ -3706,7 +3705,6 @@
           "ordinal": 3,
           "spans_group_ids": [
             "section-group-264d31b73b39",
-            "section-group-cb1db7901cee",
             "section-group-cb1db7901cee",
             "section-group-e6a0a0b75d91"
           ]
@@ -3749,8 +3747,6 @@
             "section-group-31dae278f99b",
             "section-group-264d31b73b39",
             "section-group-b475b9d6107e",
-            "section-group-b475b9d6107e",
-            "section-group-f494dac7115f",
             "section-group-f494dac7115f"
           ]
         },
@@ -4132,12 +4128,7 @@
           "section_id": "s0005",
           "tag": "This section establishes the empirical foundation for the system by describing how the underlying corpus was assembled and processed, detailing the data collection scope, preprocessing steps, embedding methodology, and feature-extraction procedures that later sections and evaluations depend upon.",
           "unit_type": "section",
-          "ordinal": 5,
-          "spans_group_ids": [
-            "section-group-e74536c6c44a",
-            "section-group-f494dac7115f",
-            "section-group-f494dac7115f"
-          ]
+          "ordinal": 5
         },
         {
           "paper": "examplore_chi18",

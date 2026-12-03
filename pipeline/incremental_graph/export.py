@@ -32,14 +32,21 @@ def export_revision(dataset_dir: Path, graph: RoleGraph, papers: list[Paper]) ->
     write_json(dataset_dir / "manifest.json", manifest)
 
     # A rescued subsection's paragraphs sit under another section group; its section
-    # then spans its own group and each group a subsection went to.
+    # then spans its own (current) group and each other group a subsection went to.
+    home = {
+        (m["paper_id"], m["unit_id"]): node_id
+        for node_id, data in graph.nodes("section")
+        for m in data["members"]
+    }
     spans: dict[tuple[str, str], list[str]] = {}
     for node_id, data in graph.nodes("section"):
         for subsection in data.get("subsections", []):
             key = (subsection["paper_id"], subsection["section_id"])
-            groups = spans.setdefault(key, [subsection["from_group_id"]])
+            groups = spans.setdefault(key, [home[key]])
             if node_id not in groups:
                 groups.append(node_id)
+    # A section that later joined the group its subsection went to no longer spans two.
+    spans = {key: groups for key, groups in spans.items() if len(groups) > 1}
 
     paragraph_groups: list[dict[str, Any]] = []
     paragraph_singletons: list[dict[str, Any]] = []

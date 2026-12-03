@@ -83,13 +83,24 @@ export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): S
       if (!groups.includes(entry)) groups.push(entry);
       for (const id of sub.paragraph_ids) splits.paragraphs.set(unitKey(sub.paper, id), entry);
     }
+  // A section that later joined the group its subsection went to spans one group again.
+  for (const [key, groups] of splits.sections) if (groups.length < 2) splits.sections.delete(key);
   return splits;
 }
 
-export function splitStripe(entries: GroupEntry[]): string {
+// Equal hard-edged bands, one per group, with a hairline between neighbours. Bands are
+// a light tint of each group's color, so the text over them stays readable.
+export function splitBands(entries: GroupEntry[], direction = "to right", tint = 22): string {
   const step = 100 / entries.length;
-  const stops = entries.map((e, i) => `${e.color} ${i * step}% ${(i + 1) * step}%`);
-  return `linear-gradient(to bottom, ${stops.join(", ")})`;
+  const stops = entries.flatMap((entry, i) => {
+    const color = tint < 100 ? `color-mix(in srgb, ${entry.color} ${tint}%, white)` : entry.color;
+    const start = i ? `calc(${i * step}% + 0.5px)` : "0%";
+    const end = i < entries.length - 1 ? `calc(${(i + 1) * step}% - 0.5px)` : "100%";
+    const line =
+      i < entries.length - 1 ? [`rgb(0 0 0 / 0.18) ${end} calc(${(i + 1) * step}% + 0.5px)`] : [];
+    return [`${color} ${start} ${end}`, ...line];
+  });
+  return `linear-gradient(${direction}, ${stops.join(", ")})`;
 }
 
 // The pattern board for a section checkpoint: every section group is a structural

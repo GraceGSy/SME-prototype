@@ -152,14 +152,15 @@ test("a section whose subsection moved is drawn in both groups' colors", async (
   });
   await page.getByRole("button", { name: "Sections", exact: true }).click();
   await page.getByRole("button", { name: "Paper Map", exact: true }).click();
-  const split = page.locator('.paper-map-column[data-paper="alpha"] .paper-map-split');
+  // The whole box is split into one band per group, side by side: here 50/50.
+  const split = page.locator('.paper-map-column[data-paper="alpha"] article.split');
   await expect(split).toHaveCount(1);
   await expect(split).toHaveAttribute("title", /spans 2 section groups/);
-  const colors = await split.evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(colors.match(/rgb\(/g)).toHaveLength(4); // Two colors, each from start to end.
-  await expect(page.locator('.paper-map-column[data-paper="beta"] .paper-map-split')).toHaveCount(
-    0,
-  );
+  const bands = await split.evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bands).toContain("linear-gradient(to right");
+  expect(bands).toContain("50%");
+  await expect(page.locator(".paper-map-split")).toHaveCount(0);
+  await expect(page.locator('.paper-map-column[data-paper="beta"] article.split')).toHaveCount(0);
 
   await page.getByRole("button", { name: "Paragraphs", exact: true }).click();
   await page.getByRole("button", { name: "Paper Map", exact: true }).click();
