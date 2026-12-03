@@ -37,7 +37,11 @@ again for paragraphs inside each section group.
 5. **Decide** (fixed rules in code):
    - **Mutual match:** the unit and the group picked each other, so the unit joins.
    - **Fan-in:** the unit's pick was one-way. It still joins when its neighbour in the
-     same document joined that group through a mutual match.
+     same document joined that group through a mutual match. Before it joins, Jev is
+     asked one fresh yes/no: does this unit fit that group as it stands now? It joins
+     only on a yes (above 0.5); on a no it stays where it was. The same check guards
+     reverse fan-in (an older unit moving in beside its neighbour) and fan-in during
+     step 6.
    - **Otherwise:** the unit starts a group of one.
 6. **Recover groups of one:** each group of one repeats steps 2 to 5 against groups
    that already span documents.
@@ -56,6 +60,7 @@ again for paragraphs inside each section group.
 |---|---|---|
 | `--shortlist N` | 10 | Yes/no questions go only to a unit's top N candidates. `0` asks every pair. |
 | `--no-fan-in` | fan-in on | Keep only mutual matches, at both levels. |
+| `--no-fan-in-check` | check on | Let fan-in join without first asking Jev whether the unit fits the group (the behaviour before Dec 3). |
 | `--close-call-margin M` | 0.10 | Re-ask, then hold, when the top two are within M. `0` always takes the top option. |
 
 Long context (262k tokens) is always on, so Jev always sees each paper whole.

@@ -42,7 +42,12 @@ runs also enable section fan-in (`start --section-fan-in`).
   two winners are ranked again.
 - **Reconcile** is Python only: reciprocal picks become core members; a one-way
   pick immediately next to a same-paper core in the chosen node becomes a fan-in
-  member; fan-in never chains through another fan-in member.
+  member; fan-in never chains through another fan-in member. With Jev, every
+  fan-in join (forward, reverse and in singleton recovery) first asks one fresh
+  yes/no whether the moving unit fits the target group, and joins only above 0.5
+  (`--no-fan-in-check` skips it). Each check is journaled as `fan_in_checked`; a
+  no adds `fan_in_blocked`; an accepted `*_fan_in_added` event carries
+  `check_score` and `check_attempt_id`.
 - **Singleton recovery** runs once per paper on a frozen snapshot, with the same
   question method and the same core/fan-in rules.
 - **Group roles** are rewritten by Claude for nodes whose membership changed.

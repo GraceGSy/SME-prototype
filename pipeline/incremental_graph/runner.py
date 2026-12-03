@@ -165,6 +165,69 @@ class IncrementalGraphRunner:
     def _fan_in(self, level: str) -> bool:
         return self.config.fan_in
 
+    def _stage(self, handler: str) -> StageConfig:
+        return next(stage for stage in self.config.stages if stage.handler == handler)
+
+    def _node_focus(self, level: str, node_id: str, selectable: bool = False) -> dict[str, Any]:
+        """A graph node as a match unit; a lone paragraph is shown as that paragraph."""
+        unit = self.evidence.node_match_context(node_id, selectable=selectable)
+        if level == "paragraph" and len(unit["members"]) == 1:
+            return {
+                **unit["members"][0],
+                **({"selection_id": node_id} if selectable else {}),
+            }
+        return unit
+
+    def _fan_in_check(
+        self,
+        stage: StageConfig,
+        insertion: InsertionState,
+        *,
+        scope: dict[str, Any],
+        direction: MatchDirection,
+        fan_in_direction: MatchDirection,
+        source_id: str,
+        members: list[dict[str, Any]],
+        target_id: str,
+        focus: dict[str, Any],
+        candidate: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Ask Jev one fresh yes/no before a fan-in join; None means the join is blocked.
+
+        Fan-in joins on adjacency, not on the moving unit's own judgment, so the unit is
+        asked once, against the group as it stands now, with the same has-match question
+        and gate (> 0.5) as the normal yes/no step. Without Jev, or with the check off,
+        fan-in joins as before. The returned fields go on the fan-in event.
+        """
+        if not (self.config.fan_in_check and self.jev_judge):
+            return {}
+        attempt_id, result = self._vote(
+            stage,
+            insertion,
+            direction=direction,
+            source_id=source_id,
+            allowed_ids=[target_id],
+            context={"scope": scope, "focus": focus, "candidates": [candidate]},
+            key_suffix=f":fan_in_check:{target_id}",
+        )
+        score = result.raw_response["jev"]["has_match"]["noul"]
+        record = dict(
+            paper_index=insertion.paper_index,
+            level=scope["level"],
+            parent_id=scope.get("parent_group_id"),
+            direction=fan_in_direction,
+            source_id=source_id,
+            target_id=target_id,
+            members=[{"paper_id": m["paper_id"], "unit_id": m["unit_id"]} for m in members],
+            score=score,
+            attempt_id=attempt_id,
+        )
+        self.journal.event("fan_in_checked", **record)
+        if result.normalized.get("target_id") != target_id:
+            self.journal.event("fan_in_blocked", **record)
+            return None
+        return {"check_score": score, "check_attempt_id": attempt_id}
+
     def _register_paper(self, paper: Paper) -> None:
         self.papers.append(paper)
         self.evidence.register(paper)
@@ -296,13 +359,7 @@ class IncrementalGraphRunner:
         batch = MatchBatch(existing_group_ids=established, new_unit_ids=singletons)
 
         def recovery_unit(node_id, selectable=False):
-            unit = self.evidence.node_match_context(node_id, selectable=selectable)
-            if level == "paragraph" and len(unit["members"]) == 1:
-                return {
-                    **unit["members"][0],
-                    **({"selection_id": node_id} if selectable else {}),
-                }
-            return unit
+            return self._node_focus(level, node_id, selectable)
 
         if self._uses_pairwise(insertion):
             # Admission requires a shared parent, so each parent scope is independent.
@@ -406,6 +463,23 @@ class IncrementalGraphRunner:
                     continue
                 member = nodes[source_id]["members"][0]
                 anchor = anchors[(member["paper_id"], member["unit_id"])]
+                check = self._fan_in_check(
+                    stage,
+                    insertion,
+                    scope={
+                        **self.evidence.scope_context(level, nodes[source_id].get("parent_id")),
+                        "match_mode": "rerepresentation",
+                    },
+                    direction="singleton_to_group",
+                    fan_in_direction="singleton_to_group",
+                    source_id=source_id,
+                    members=[member],
+                    target_id=target_id,
+                    focus=recovery_unit(source_id),
+                    candidate=recovery_unit(target_id, True),
+                )
+                if check is None:
+                    continue
                 self.role_graph.merge_paragraph_group(
                     source_id, target_id, paper_index=insertion.paper_index
                 )
@@ -425,6 +499,7 @@ class IncrementalGraphRunner:
                     direction="singleton_to_group",
                     source_group_id=source_id,
                     attempt_id=decision.attempt_id,
+                    **check,
                 )
                 merged.append(
                     {
@@ -1331,11 +1406,28 @@ class IncrementalGraphRunner:
             if fan_in
             else {}
         )
+        matching = self._stage(f"match_{level}s")
+        scope = self.evidence.scope_context(level, parent_id)
         reverse_fan_in = {}
         if fan_in:
             reverse_fan_in = self._adjacent_existing_group_fan_in(batch, reciprocal)
             for source_id in sorted(reverse_fan_in):
                 target_id, selected_unit_id, anchors = reverse_fan_in[source_id]
+                check = self._fan_in_check(
+                    matching,
+                    insertion,
+                    scope=scope,
+                    direction="new_to_group",
+                    fan_in_direction="group_to_new",
+                    source_id=source_id,
+                    members=self.role_graph.members(source_id),
+                    target_id=target_id,
+                    focus=self._node_focus(level, source_id),
+                    candidate=self.evidence.match_group_context(target_id, selectable=True),
+                )
+                if check is None:
+                    del reverse_fan_in[source_id]  # Its pick is then an ignored projection.
+                    continue
                 moved = self.role_graph.merge_paragraph_group(
                     source_id,
                     target_id,
@@ -1372,12 +1464,33 @@ class IncrementalGraphRunner:
                         direction="group_to_new",
                         source_group_id=source_id,
                         attempt_id=batch.reverse[source_id].attempt_id,
+                        **check,
                     )
         # Insert reciprocal cores before moving their existing singleton neighbors.
         for unit_id in sorted(batch.new_unit_ids, key=lambda unit: unit not in reciprocal):
             previous_group = (
                 insertion.paragraph_assignments.get(unit_id) if level == "paragraph" else None
             )
+            check: dict[str, Any] | None = {}
+            if unit_id in forward_fan_in:
+                check = self._fan_in_check(
+                    matching,
+                    insertion,
+                    scope=scope,
+                    direction="new_to_group",
+                    fan_in_direction="new_to_group",
+                    source_id=unit_id,
+                    members=[{"paper_id": insertion.paper.paper_id, "unit_id": unit_id}],
+                    target_id=forward_fan_in[unit_id],
+                    focus=self.evidence.match_unit_context(
+                        insertion.paper.paper_id, unit_id, level
+                    ),
+                    candidate=self.evidence.match_group_context(
+                        forward_fan_in[unit_id], selectable=True
+                    ),
+                )
+                if check is None:
+                    del forward_fan_in[unit_id]
             selected_group = reciprocal.get(unit_id) or forward_fan_in.get(unit_id)
             if selected_group:
                 assignments[unit_id] = selected_group
@@ -1424,6 +1537,7 @@ class IncrementalGraphRunner:
                         reciprocal_unit_id=anchor_unit_id,
                         direction="new_to_group",
                         attempt_id=batch.forward[unit_id].attempt_id,
+                        **(check or {}),
                     )
             else:
                 if previous_group:

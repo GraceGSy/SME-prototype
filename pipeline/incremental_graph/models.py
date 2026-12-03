@@ -142,6 +142,10 @@ class PipelineConfig(StrictModel):
     # Fan-in, at every level: a one-way pick may join a group beside its reciprocal
     # same-paper neighbor (the "core"). False keeps only reciprocal matches.
     fan_in: bool = True
+    # Jev only: before any fan-in join (forward, reverse or in singleton recovery), ask
+    # one fresh yes/no whether the moving unit fits the target group as it stands then.
+    # The join happens only on a yes (> 0.5). Saved runs from before Dec 3 did not check.
+    fan_in_check: bool = True
     # Jev only: when another option is within this probability of the top one, re-ask
     # among just those options; if still close, leave the source without a pick.
     # None always takes the top option.

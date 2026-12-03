@@ -135,6 +135,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         close_call_margin=0,
         sections_only=True,
         shortlist=0,
+        fan_in_check=None,
     ):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -170,6 +171,7 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
                 jev=True,
                 sections_only=sections_only,
                 fan_in=fan_in,
+                fan_in_check=fan_in_check,
                 close_call_margin=close_call_margin,
                 shortlist=shortlist,
             )

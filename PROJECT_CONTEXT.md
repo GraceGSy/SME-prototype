@@ -10,6 +10,15 @@ specific run before acting. Follow the user's current request and applicable
 
 ## 1. Current status
 
+**December 3: fan-in asks Jev first.** Every fan-in join (forward, reverse "moved in",
+and fan-in during singleton recovery, at both levels) now asks Jev one fresh has-match
+yes/no about the moving unit and the target group, and joins only above 0.5.
+`PipelineConfig.fan_in_check` defaults to on (`--no-fan-in-check` turns it off); runs saved
+before it read as off. Events: `fan_in_checked`, `fan_in_blocked`, and `check_score` on
+accepted fan-ins. Prompted by examplore s0004 moving into Related Work despite its own
+0.35 no. It costs one Jev call per candidate fan-in (the clean HCI run had 9 section and
+138 paragraph fan-ins); no paid run has used it yet.
+
 **November 19 (start here; supersedes the notes below where they differ).**
 
 - **Both levels now match the same way** (user decision, Nov 19):

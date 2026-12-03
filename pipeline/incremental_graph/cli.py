@@ -71,6 +71,14 @@ def main() -> None:
         help="Keep only reciprocal matches at every level (fan-in is on by default)",
     )
     start.add_argument(
+        "--no-fan-in-check",
+        dest="fan_in_check",
+        action="store_false",
+        default=None,
+        help="Jev: let fan-in join without first asking Jev a yes/no about the target "
+        "group (the check is on by default)",
+    )
+    start.add_argument(
         "--section-fan-in",
         dest="fan_in",
         action="store_true",
@@ -125,6 +133,7 @@ def main() -> None:
             cache_from=args.cache_from,
             sections_only=args.sections_only,
             fan_in=args.fan_in,
+            fan_in_check=args.fan_in_check,
             jev_long_context_retry=args.jev_long_context,
             close_call_margin=args.close_call_margin,
             shortlist=args.shortlist,

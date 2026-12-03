@@ -257,16 +257,37 @@ class Story:
             who = "this unit" if me else self.replay.unit_label(e["paper_id"], e["unit_id"])
             Who = who[0].upper() + who[1:]
             beside = self.replay.unit_label(e["paper_id"], e["reciprocal_unit_id"])
+            checked = (
+                f" Jev checked that it fits there: yes ({e['check_score']:.2f})."
+                if e.get("check_score") is not None
+                else ""
+            )
             if e.get("direction") == "group_to_new":
                 return (
                     f"Reverse fan-in: {who}'s group picked new unit {n(e.get('selected_unit_id'))}, "
                     f"which joined {n(e['node_id'])}. {Who} sits right next to {beside}, already "
-                    "in that group, so it moved in too. Its own yes/no was not checked."
+                    "in that group, so it moved in too."
+                    + (checked or " Its own yes/no was not checked.")
                 )
             return (
                 f"Fan-in: {who} picked {n(e['node_id'])} one-way. {Who} sits right next to "
-                f"{beside}, a mutual member there, so it joined too."
+                f"{beside}, a mutual member there, so it joined too." + checked
             )
+        if a in ("fan_in_checked", "fan_in_blocked"):
+            moving = [(m["paper_id"], m["unit_id"]) for m in e.get("members", [])]
+            who = (
+                "it"
+                if self.key in moving
+                else ", ".join(self.replay.unit_label(*m) for m in moving) or n(e["source_id"])
+            )
+            group = n(e["target_id"])
+            if a == "fan_in_blocked":
+                return (
+                    f"Fan-in blocked: Jev said no ({e['score']:.2f}) when asked whether "
+                    f"{who} fits {group}."
+                )
+            verdict = "yes" if e["score"] > YES else "no"
+            return f"Fan-in check: Jev yes/no {e['score']:.2f} ({verdict}) for {who} → {group}"
         if a == "projected_edge_ignored":
             return (
                 f"{n(e['source_group_id'])} picked {n(e['selected_unit_id'])}, but that unit "
@@ -340,6 +361,10 @@ class Story:
                         attempt_id=e.get("attempt_id"),
                     )
                 )
+            elif a in ("fan_in_checked", "fan_in_blocked") and self.about_me(e):
+                r.setdefault(a, []).append(
+                    dict(label=self.name(e["target_id"], i), value=e["score"])
+                )
             elif a == "match_recorded":
                 own = self.is_me(e, i, e["source_id"])
                 (r["picks"] if own else r["picked_by"]).append(self.pick(e, i))
@@ -380,10 +405,12 @@ class Story:
         """
         mine = [t for t in r["timeline"] if t["me"]]
         own = [p for p in r["picks"] if "picked" in p]
-        fan_in = [t for t in mine if "fan_in" in t["action"]]
+        fan_in = [t for t in mine if t["action"].endswith("fan_in_added")]
         if fan_in:
-            evidence = yes_no_bars(r) or (
-                ranking_bars(own[:1]) or ranking_bars(r["picked_by"][:1], mine=False)
+            evidence = (
+                check_bars(r, "fan_in_checked")
+                or yes_no_bars(r)
+                or (ranking_bars(own[:1]) or ranking_bars(r["picked_by"][:1], mine=False))
             )
             return said(fan_in[0]["text"], "Rule", evidence)
         merged = [t["text"] for t in mine if t["action"] == "node_merged"]
@@ -400,6 +427,13 @@ class Story:
         if own and own[-1]["direction"] == "singleton_to_group":
             why = self.why_alone(r, own[-1:])
             return said("Stayed alone in recovery. " + why["text"], why["by"], why["evidence"])
+        blocked = [t for t in mine if t["action"] == "fan_in_blocked"]
+        if blocked:
+            return said(
+                "Stayed where it was. " + blocked[-1]["text"],
+                "Jev",
+                check_bars(r, "fan_in_blocked"),
+            )
         joined = [t for t in r["timeline"] if t["action"] in ("member_added", "node_merged")]
         if joined:
             return said(
@@ -413,6 +447,9 @@ class Story:
         return said("No change to its group.", "Jev", None, True)
 
     def why_alone(self, r, own):
+        blocked = [t for t in r["timeline"] if t["me"] and t["action"] == "fan_in_blocked"]
+        if blocked:
+            return said(blocked[-1]["text"], "Jev", check_bars(r, "fan_in_blocked"))
         held = [p for p in r["picks"] if p.get("held")]
         if held:
             close, (a, b) = held[0], held[0]["top_two"]
@@ -441,6 +478,12 @@ class Story:
         reply = f"that group picked {back[0]['picked']}" if back else "that group made no pick"
         text = f"It picked {pick['picked']}, but {reply}, and fan-in did not apply."
         return said(text, "Jev", ranking_bars([pick]))
+
+
+def check_bars(r, action):
+    """Jev's fan-in check scores in this round, as the evidence for a fan-in verdict."""
+    title = "Jev's fan-in check: does it fit the group?"
+    return bars(title, r.get(action, []), "value", line=YES)
 
 
 def said(text, by, evidence, quiet=False):

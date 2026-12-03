@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from ..files import directory_hash, read_json, write_json
 from ..prompts import REPO_ROOT, request_prompts
@@ -43,6 +43,14 @@ class RunState(StrictModel):
     current_revision: RevisionId | None = None
     latest_revision: RevisionId | None = None
     input_sha256: dict[RevisionId, str] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def runs_before_fan_in_check(cls, data: Any) -> Any:
+        """Runs saved before the fan-in check existed never asked it."""
+        if isinstance(data, dict) and isinstance(data.get("config"), dict):
+            data = {**data, "config": {"fan_in_check": False, **data["config"]}}
+        return data
 
 
 def _policy_hash(config: PipelineConfig) -> str:
@@ -142,6 +150,7 @@ def start_graph(
     cache_from: Path | None = None,
     sections_only: bool = False,
     fan_in: bool | None = None,
+    fan_in_check: bool | None = None,
     jev_long_context_retry: bool = False,
     close_call_margin: float | None = None,
     shortlist: int | None = None,
@@ -175,6 +184,8 @@ def start_graph(
     _set_execution_limits(config, jev_max_calls, max_api_responses)
     if fan_in is not None:
         config.fan_in = fan_in
+    if fan_in_check is not None:
+        config.fan_in_check = fan_in_check
     if close_call_margin is not None:
         # 0 turns close-call handling off: the top option is always taken.
         if not 0 <= close_call_margin < 1:
