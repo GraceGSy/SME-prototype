@@ -83,8 +83,7 @@ The [Jev guide](docs/jev.md) gives exact startup and minimal-run commands.
 Jev chooses candidates through TypeSafe's Choice endpoint: a has-match yes/no gate,
 then a ranking when several options pass. The generative provider (Claude) writes role
 statements only; Jev's matches get no generated explanation. Python retains all graph
-rules. Earlier Decisions API plans are proposals, not the implemented TypeSafe
-transport described here.
+rules.
 
 ## From source to viewer
 
@@ -230,96 +229,4 @@ with Graphviz installed:
 ```powershell
 dot -Tpng -Gdpi=144 docs/diagrams/matching-current.dot -o docs/diagrams/matching-current.png
 dot -Tpng -Gdpi=144 docs/diagrams/singleton-recovery.dot -o docs/diagrams/singleton-recovery.png
-```
-
-## Classified based pipeline flow
-
-The proposed design uses the Decisions API for both directions of initial
-matching and singleton recovery. Python retains candidate eligibility,
-reciprocity, paragraph adjacency, evidence validation, and graph changes.
-There is no additional semantic-verification API call or LLM-selector fallback.
-This integration is not implemented in the pipeline yet.
-
-![Classified based pipeline flow](docs/diagrams/classified-based-pipeline-flow.png)
-
-Open the [step-by-step demo](docs/demos/decisions-pipeline.html) directly in a
-browser. It runs offline with Play/Pause, Back/Next, a step slider, and two
-examples: the complete insertion/recovery sequence and an oversized candidate
-pool. All documents, probabilities, and choices are scripted examples; the demo
-makes no model calls and does not measure matching quality.
-
-The animation keeps one corpus graph on screen. A new paper arrives without
-role statements, separates into sections and paragraphs, gains implicit role statements,
-and joins existing nodes through visible choice and reciprocity arrows. Gray
-singletons remain in place during recovery. Connections play one at a time,
-with highlighted endpoints and Previous/Next arrow controls. The demo hides
-background ownership edges during comparisons and waits for the arrow sequence
-before advancing in Play mode. The example shows accepted fan-in,
-a rejected fan-in chain, wrong-scope exclusion, and a misattributed quotation
-that blocks a commit until repaired. Updated node role statements visibly broaden
-as their accepted evidence changes. The cache/receipt bookkeeping is omitted
-from the presentation.
-
-### Bidirectional choice passes
-
-Purple boxes identify choice questions. Initial matching asks each incoming
-unit to choose a node, then independently asks each existing node to choose an
-incoming unit. Recovery asks each eligible singleton to choose an established
-node, then independently asks each established node to choose an eligible core
-singleton. Each question includes `NO_MATCH`; Python converts it to `null`.
-Reverse questions see all eligible candidates, not only forward proposers, and
-do not receive the forward votes. Empty pools make no choice calls.
-
-Python proposes reciprocal cores and the existing immediate-core paragraph
-fan-in. A generative LLM still supplies missing role statements and group roles.
-Since November 16, accepted Jev matches get no generative explanation or quotations. The Decisions API
-does not generate that evidence. Python checks each quotation against its own
-source passage before committing a proposal. It retries/stops on invalid
-evidence rather than storing it. These checks establish attribution and graph
-consistency, not semantic correctness.
-
-### Oversized choice pools
-
-The [official OpenAI API reference](https://developers.openai.com/api/reference/resources/decisions/methods/create)
-allows 2-255 unique choices and returns a probability for each option. Reserving
-one choice for `NO_MATCH` leaves 254 candidate IDs. Each purple block uses the
-same internal selection procedure:
-
-1. With 1-254 eligible candidates, ask one choice question over all candidates
-   plus `NO_MATCH`.
-2. With more than 254 candidates, split the ordered pool into two halves. Query
-   each half with the same focus, instructions, source evidence, and `NO_MATCH`.
-   Retain up to five candidate IDs from each half's returned probabilities,
-   excluding `NO_MATCH` from those five.
-3. Ask a third choice question over the combined shortlist and `NO_MATCH`, with
-   the original evidence for those candidates. Use its choice for that direction.
-   Do not compare probabilities across the two independently normalized halves.
-
-For 255-508 candidates, that is three logical choice questions per focus. If a
-half still exceeds 254 candidates, apply the same split recursively and obtain
-its top five from its final reranking distribution. The demo uses 300 candidates:
-two 150-candidate questions, then a 10-candidate question, each with `NO_MATCH`.
-Independent questions may share a request; a reranking question depends on the
-earlier results and must follow them. See the
-[Decisions guide](https://developers.openai.com/api/docs/guides/decisions).
-Shortlisting can discard a candidate that a full-pool comparison would prefer;
-this proposal does not guarantee a globally best match.
-
-### Recovery and continuation
-
-Recovery freezes singletons and established nodes once per level per insertion.
-It uses the current level/parent and paper restrictions, including paragraph-only
-adjacent fan-in. Cross-paper core matching is not neighbor-only. It does not
-compare singletons with each other or repeat until convergence. After a structural
-singleton joins a node, its older paragraphs move into the shared scope and use
-the same forward/reverse stages before the incoming paragraphs. Changed target
-nodes get updated role statements. The pipeline then advances to the next document
-and eventually exports its graph, evidence, and reader views.
-
-The editable source is
-[`classified-based-pipeline-flow.dot`](docs/diagrams/classified-based-pipeline-flow.dot).
-Regenerate the colored, 12-point Times New Roman figure with:
-
-```powershell
-dot -Tpng -Gdpi=216 docs/diagrams/classified-based-pipeline-flow.dot -o docs/diagrams/classified-based-pipeline-flow.png
 ```

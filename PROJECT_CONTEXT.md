@@ -207,8 +207,8 @@ Snapshot taken before this documentation change:
 | Existing dirty state | 22 modified tracked files, listed below |
 
 The branch name does not mean the proposed OpenAI Decisions API integration is
-implemented. The running classifier route is Jev/TypeSafe. The Decisions diagrams
-and [offline demo](docs/demos/decisions-pipeline.html) remain design artifacts.
+implemented. The running classifier route is Jev/TypeSafe. (The Decisions design
+diagrams and demo were deleted on Dec 3.)
 
 ### Nine local commits beyond the recorded upstream
 
