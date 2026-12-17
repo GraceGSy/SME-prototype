@@ -775,8 +775,11 @@
     // Edits are logged beside the run and replayed into a separate edited result, which
     // the results viewer lists as "Revision N with expert edits". This page still shows
     // the run's own story; the panel shows the unit as it stands after the edits.
-    async function postEdit(body) {
-      const r = await fetch(base() + "/edits", {
+    // A global edit's preview, waiting for the expert's accept. It is computed without any
+    // model call; accepting runs exactly the calls it lists, by its plan hash.
+    let pendingPreview = null;
+    async function postEdit(body, path = "/edits") {
+      const r = await fetch(base() + path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author: localStorage.getItem("expertAuthor") || "", ...body }),
@@ -811,10 +814,18 @@
         const mine = groups.find((g) => g.members.includes(key));
         const parts = [];
         const error = el("p", null, "edit-error");
+        const global = el("input");
+        global.type = "checkbox";
+        global.checked = localStorage.getItem("expertGlobal") === "1";
+        global.onchange = () => localStorage.setItem("expertGlobal", global.checked ? "1" : "0");
         const run = async (body) => {
           error.textContent = "";
           try {
-            await postEdit(body);
+            if (global.checked && body.kind !== "undo") {
+              // Global: preview first; nothing is logged or called until Accept.
+              const plan = await postEdit({ ...body, scope: "global" }, "/edits/preview");
+              pendingPreview = { body: { ...body, scope: "global" }, plan };
+            } else await postEdit(body);
             await openUnit(state.unit);
           } catch (e) {
             error.textContent = "Not applied: " + e.message;
@@ -826,6 +837,15 @@
         author.placeholder = "Your name (kept on this machine)";
         author.onchange = () => localStorage.setItem("expertAuthor", author.value.trim());
         parts.push(el("label", "Edited by"), author);
+        const globalLabel = el("label");
+        globalLabel.append(
+          global,
+          document.createTextNode(
+            " Global: also re-check what depends on the edit (you see the calls and price first)",
+          ),
+        );
+        parts.push(globalLabel);
+        if (pendingPreview) parts.push(previewBox(pendingPreview, error));
 
         const now = el("p", "Now in: " + (mine ? groupLabel(mine) : "no group") + ". ", "hint");
         if (st.edited_revision) {
@@ -940,10 +960,127 @@
           }
           list.append(item);
         }
-        parts.push(list, error);
+        parts.push(list);
+        parts.push(...suggestionList(st, touching, error));
+        parts.push(error);
         box.replaceChildren(...parts);
       })();
       return box;
+    }
+
+    // The preview of a global edit: its calls, what could change, what is locked, the price.
+    function previewBox(pending, error) {
+      const { plan } = pending;
+      const box = el("div", null, "edits");
+      box.append(el("b", "Global edit preview (no model was called to make it)"));
+      box.append(
+        table(
+          ["Call", "Provider", "Group", "Units", "Est. tokens", "Est. $"],
+          plan.calls.map((c) => [
+            c.kind.replaceAll("_", " ") + " (" + c.why + ")",
+            c.provider,
+            c.group_id,
+            c.units.slice(0, 3).join(", ") + (c.units.length > 3 ? " …" : ""),
+            String(c.input_tokens),
+            c.est_usd.toFixed(5),
+          ]),
+        ),
+      );
+      if (!plan.calls.length)
+        box.append(el("p", "No calls: nothing depends on this edit.", "hint"));
+      const could = [
+        ...plan.affected.groups.map((g) => g.group_id + " (" + g.could_change + ")"),
+        ...plan.affected.units.map((u) => u.unit + " (" + u.could_change + ")"),
+      ];
+      box.append(el("p", "Could change: " + (could.join(", ") || "nothing"), "hint"));
+      const locked = [
+        ...plan.locked.groups.map((g) => g.group_id + " (" + g.why + ")"),
+        ...plan.locked.units.map((u) => u.unit + " (" + u.why + ")"),
+      ];
+      box.append(el("p", "Locked, not touched: " + (locked.join(", ") || "none"), "hint"));
+      box.append(
+        el(
+          "p",
+          "Estimate: " +
+            plan.estimate.calls +
+            " call(s), " +
+            plan.estimate.input_tokens +
+            " input tokens, about $" +
+            plan.estimate.usd.toFixed(4) +
+            " (" +
+            plan.estimate.method +
+            "). Plan " +
+            plan.plan_hash +
+            ".",
+          "hint",
+        ),
+      );
+      const accept = el("button", "Accept and run");
+      accept.onclick = async () => {
+        accept.disabled = true;
+        error.textContent = "";
+        try {
+          await postEdit({ ...pending.body, plan_hash: plan.plan_hash });
+          pendingPreview = null;
+          await openUnit(state.unit);
+        } catch (e) {
+          error.textContent = "Not applied: " + e.message;
+          accept.disabled = false;
+        }
+      };
+      const cancel = el("button", "Cancel");
+      cancel.onclick = () => {
+        pendingPreview = null;
+        openUnit(state.unit);
+      };
+      box.append(editRow(accept, cancel));
+      return box;
+    }
+
+    // Suggestions from accepted global edits that touch this unit or its group.
+    function suggestionList(st, touching, error) {
+      const out = [];
+      for (const record of Object.values(st.followups || {})) {
+        if (!touching.some((e) => e.edit_id === record.edit_id)) continue;
+        out.push(el("label", "Suggestions from global edit " + record.edit_id));
+        for (const s of record.suggestions) {
+          const text =
+            s.kind === "group_role"
+              ? "New group role for " + s.group_id + ": " + s.role_statement
+              : (s.fits ? "Fits: " : "May not fit: ") +
+                s.unit +
+                " (Jev " +
+                s.score.toFixed(2) +
+                ")" +
+                (s.fits ? "" : " → move it out into a group of its own");
+          const row = el("p", text + " ", s.kind === "fit" && !s.fits ? "edit-error" : "hint");
+          const decided = record.decisions[s.id];
+          if (decided) row.append(el("span", decided.accepted ? "(accepted)" : "(rejected)"));
+          else if (s.kind === "group_role" || !s.fits) {
+            for (const [label, yes] of [
+              ["Accept", true],
+              ["Reject", false],
+            ]) {
+              const b = el("button", label);
+              b.onclick = async () => {
+                error.textContent = "";
+                try {
+                  await postEdit(
+                    { edit_id: record.edit_id, suggestion_id: s.id, accept: yes },
+                    "/edits/suggestions",
+                  );
+                  await openUnit(state.unit);
+                } catch (e) {
+                  error.textContent = "Not applied: " + e.message;
+                }
+              };
+              row.append(b);
+            }
+          }
+          out.push(row);
+        }
+      }
+      return out;
     }
 
     async function openUnit(key) {

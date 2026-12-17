@@ -195,12 +195,15 @@ def handler_for(catalog):
             from ..edits.replay import EditError
 
             path = urlsplit(self.path).path
-            match = re.fullmatch(r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})/edits", path)
+            match = re.fullmatch(
+                r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})/edits(?:/(preview|suggestions))?",
+                path,
+            )
             if not match:
                 return self.send_error(404)
             if not self.local_only():
                 return self.send_error(403)
-            run, revision = match.groups()
+            run, revision, action = match.groups()
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 100_000:
@@ -212,7 +215,21 @@ def handler_for(catalog):
                 run_dir = catalog.root / run
                 if not (run_dir / "revisions" / revision / "dataset").is_dir():
                     raise ValueError("Unknown or unfinished run revision")
-                return self.send_json(api.submit(run_dir, revision, author, body))
+                if action == "preview":
+                    return self.send_json(api.preview(run_dir, revision, author, body))
+                if action == "suggestions":
+                    return self.send_json(
+                        api.decide(
+                            run_dir,
+                            revision,
+                            author,
+                            str(body.get("edit_id", "")),
+                            str(body.get("suggestion_id", "")),
+                            bool(body.get("accept")),
+                        )
+                    )
+                plan_hash = str(body.pop("plan_hash", ""))
+                return self.send_json(api.submit(run_dir, revision, author, body, plan_hash))
             except (ValueError, EditError) as error:
                 return self.send_json_error(400, str(error))
 

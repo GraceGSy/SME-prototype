@@ -4,6 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+import test_edits
 from test_edits import EditFixture
 
 from pipeline.edits import followups
@@ -170,6 +171,33 @@ class GlobalEditTest(EditFixture):
         self.assertNotIn(
             f"gamma:{gamma['unit_id']}", [u for c in plan["calls"] for u in c["units"]]
         )
+
+
+class GlobalEditServerTest(EditFixture):
+    serve = test_edits.EditServerTest.serve
+    post = test_edits.EditServerTest.post
+
+    def test_the_inspector_previews_then_accepts_only_the_previewed_plan(self):
+        from urllib.error import HTTPError
+
+        base, edits = self.serve()
+        shared = self.shared_paragraph_group()
+        body = {
+            "author": "Kanishk Tantia",
+            "kind": "group_role",
+            "group_id": shared["group_id"],
+            "role_statement": "Served global role.",
+            "scope": "global",
+        }
+        with patch("pipeline.providers.jev.urlopen", side_effect=refuse):
+            plan = self.post(base + edits + "/preview", body)
+        self.assertEqual(plan["estimate"]["calls"], len(shared["members"]))
+        self.assertEqual(read(self.run_dir), [])
+        with self.assertRaises(HTTPError) as stale:
+            self.post(base + edits, {**body, "plan_hash": "0" * 16})
+        self.assertEqual(stale.exception.code, 400)
+        self.assertIn("preview again", json.load(stale.exception)["error"])
+        self.assertEqual(read(self.run_dir), [])
 
 
 if __name__ == "__main__":
