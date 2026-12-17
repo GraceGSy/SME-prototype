@@ -21,7 +21,11 @@ export function renderPassages(model: Model, group: Group): HTMLElement {
     const units = (structural ? paper.sections : paper.paragraphs)
       .filter((p) => ids.has(p.id))
       .sort((a, b) => a.ordinal - b.ordinal);
-    if (!units.length)
+    // Subsections of this paper's other sections that subsection rescue moved here.
+    const rescued = (("subsections" in group && group.subsections) || []).filter(
+      (sub) => sub.paper === paper.paper_id,
+    );
+    if (!units.length && !rescued.length)
       card.append(
         html("p", "group-column-empty", structural ? "No matched section" : "No matched paragraph"),
       );
@@ -34,6 +38,24 @@ export function renderPassages(model: Model, group: Group): HTMLElement {
         ),
       );
       card.append(html("p", "gx-source-text", unit.text));
+    }
+    for (const sub of rescued) {
+      const section = paper.sections.find((s) => s.id === sub.section_id);
+      const number = Number(sub.subsection_id.split(".ss")[1] ?? 0);
+      card.append(
+        html(
+          "div",
+          "gx-source",
+          `${section?.title || sub.section_id} › subsection ${number} (rescued subsection)`,
+        ),
+      );
+      const ids = new Set(sub.paragraph_ids);
+      const text = paper.paragraphs
+        .filter((p) => ids.has(p.id))
+        .sort((a, b) => a.ordinal - b.ordinal)
+        .map((p) => p.text)
+        .join("\n\n");
+      card.append(html("p", "gx-source-text", text));
     }
     content.append(card);
   }

@@ -219,3 +219,55 @@ test("a section whose subsection moved is drawn in both groups' colors", async (
   await expect(page.getByText("Subsection moved to")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a lone section that took in another paper's subsection is a shared group", async ({
+  page,
+}) => {
+  // Alpha's Intro is alone; beta's Method subsection (p3) was rescued into its group,
+  // and none of p3 matched there. It is still a group, with a color and a band.
+  const beta = structuredClone(papers[1]);
+  beta.paragraphs.push({ ...beta.paragraphs[1], id: "p3", text: "beta rescued paragraph" });
+  const rescued = structuredClone(snapshot) as typeof snapshot & Record<string, unknown>;
+  const solo = group("sg-solo", null, "s1", "s1", "section");
+  solo.members = [solo.members[0]];
+  Object.assign(solo, {
+    subsections: [
+      {
+        paper: "beta",
+        section_id: "s2",
+        subsection_id: "s2.ss0001",
+        from_group_id: "sg-rest",
+        paragraph_ids: ["p3"],
+        matched_paragraph_ids: [],
+      },
+    ],
+  });
+  const rest = group("sg-rest", null, "s2", "s2", "section");
+  rest.members.push({ ...solo.members[0], paper: "beta", unit_id: "s1", section_id: "s1" });
+  const moved = group("pg-moved", "sg-solo", "p3", "s2", "paragraph");
+  moved.members = [{ ...moved.members[1] }];
+  Object.assign(rescued, { section_groups: [solo, rest], singletons: [moved] });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await openFullRun(page, "", {
+    ...files,
+    "beta.json": beta,
+    "final_snapshot.json": rescued,
+    "dataset.json": { ...(files["dataset.json"] as object), paragraph_count: 5 },
+  });
+  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await page.getByRole("button", { name: "Paper Map", exact: true }).click();
+  const alphaIntro = page.locator(
+    '.paper-map-column[data-paper="alpha"] article[data-group="sg-solo"]',
+  );
+  await expect(alphaIntro).toHaveCount(1);
+  await expect(alphaIntro).not.toHaveClass(/singleton/);
+  const split = page.locator('.paper-map-column[data-paper="beta"] article.split');
+  await expect(split).toHaveCount(1);
+  expect(
+    await split.locator(".paper-map-band").evaluateAll((els) => els.map((el) => el.dataset.band)),
+  ).toEqual(["sg-rest", "sg-solo"]);
+  await page.getByRole("button", { name: "Graphical Explorer", exact: true }).click();
+  await expect(page.locator(".gx-node", { hasText: "Role of sg-solo." })).toContainText("2/2");
+  expect(errors).toEqual([]);
+});

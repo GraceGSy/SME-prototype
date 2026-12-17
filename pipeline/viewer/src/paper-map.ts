@@ -1,6 +1,14 @@
 import { groupLabel, type Paper } from "./contracts";
 import { element, escapeHtml as html } from "./dom";
-import { type GroupEntry, type Model, type Splits, bandTint, splitBands, unitKey } from "./model";
+import {
+  type GroupEntry,
+  type Model,
+  type Splits,
+  bandTint,
+  groupPapers,
+  splitBands,
+  unitKey,
+} from "./model";
 
 export class PaperMapView {
   private selected: string | null = null;
@@ -301,7 +309,7 @@ export class PaperMapView {
       );
     });
     const entry = this.selected ? this.model.groups.get(this.selected) : undefined;
-    const papers = new Set(entry?.group.members.map((member) => member.paper));
+    const papers = entry ? groupPapers(entry.group) : new Set<string>();
     for (const column of this.host.querySelectorAll<HTMLElement>(".paper-map-column")) {
       const matches = papers.has(column.dataset.paper!);
       column.classList.toggle("has-selection", matches);
@@ -332,12 +340,17 @@ export class PaperMapView {
     }
   }
 
+  private subsectionNote(entry: GroupEntry): string {
+    const count = ("subsections" in entry.group && entry.group.subsections?.length) || 0;
+    return count ? ` + ${count} rescued subsection${count === 1 ? "" : "s"}` : "";
+  }
+
   private tooltip(anchor: HTMLElement, id: string): void {
     const entry = this.model.groups.get(id)!;
     const tip = element("#paperMapQuestionPreview");
     element("#paperMapQuestionPreviewText").textContent = groupLabel(entry.group);
     element("#paperMapQuestionPreviewMeta").textContent =
-      `${entry.group.members.length} ${this.sectionsOnly ? "sections" : "paragraphs"}; ${new Set(entry.group.members.map((member) => member.paper)).size} papers`;
+      `${entry.group.members.length} ${this.sectionsOnly ? "sections" : "paragraphs"}${this.subsectionNote(entry)}; ${groupPapers(entry.group).size} papers`;
     tip.style.setProperty("--group-color", entry.color);
     tip.classList.add("visible");
     tip.setAttribute("aria-hidden", "false");

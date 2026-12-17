@@ -19,6 +19,14 @@ const HUES = [205, 25, 145, 48, 275, 175, 350, 95, 230, 8, 160, 62];
 export const PAPER_COLORS = ["#4c6ef5", "#f76707", "#37b24d", "#e64980", "#ae3ec9", "#f59f00"];
 export const unitKey = (paper: string, unit: string): string => `${paper}:${unit}`;
 
+// Papers a group holds: its members' papers plus those of subsections rescued into it.
+// A section group that took in another paper's subsection is shared, even with one section.
+export function groupPapers(group: Group): Set<string> {
+  const papers = new Set(group.members.map((member) => member.paper));
+  for (const sub of ("subsections" in group && group.subsections) || []) papers.add(sub.paper);
+  return papers;
+}
+
 // Canonical graph nodes partition paragraphs; ambiguous or incomplete exports are errors.
 export function buildModel(papers: Paper[], snapshot: Snapshot): Model {
   const paragraphs = new Map<string, Paragraph>();
@@ -50,8 +58,9 @@ export function buildSectionMap(papers: Paper[], sectionGroups: Group[]) {
     sections.size !== papers.reduce((total, p) => total + p.sections.length, 0)
   )
     throw new Error("Duplicate paper or section ID");
-  // Shared means more than one paper: fan-in can put two sections of one paper together.
-  const papersIn = (group: Group) => new Set(group.members.map((m) => m.paper)).size;
+  // Shared means more than one paper: fan-in can put two sections of one paper together,
+  // and a rescued subsection brings its own paper.
+  const papersIn = (group: Group) => groupPapers(group).size;
   return {
     papers,
     ...indexGroups(
@@ -72,7 +81,8 @@ export interface Splits {
 }
 
 // Subsection rescue: a section stays in its own group while a subsection's paragraphs
-// sit in another; the section is drawn in every group's color.
+// sit in another; the section is drawn in every group's color. Every rescued subsection
+// counts, whether or not its paragraphs then matched there.
 export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): Splits {
   const splits: Splits = { sections: new Map(), tints: new Map() };
   for (const entry of sectionMap.groups.values()) {
@@ -84,11 +94,17 @@ export function buildSplits(sectionMap: Pick<Model, "groups" | "membership">): S
       if (groups.some((group) => !group)) throw new Error("Unknown section span group");
       splits.sections.set(unitKey(member.paper, member.unit_id), groups as GroupEntry[]);
     }
+  }
+  for (const entry of sectionMap.groups.values()) {
     for (const sub of ("subsections" in entry.group && entry.group.subsections) || []) {
-      // Exports before Dec 3 did not record matches; count those moves as matched.
-      const matched = !sub.matched_paragraph_ids || sub.matched_paragraph_ids.length > 0;
-      if (matched)
-        for (const id of sub.paragraph_ids) splits.tints.set(unitKey(sub.paper, id), entry);
+      for (const id of sub.paragraph_ids) splits.tints.set(unitKey(sub.paper, id), entry);
+      // The export lists a group in spans only when a moved paragraph matched there;
+      // add the others so the section shows a band for every group it went to.
+      const key = unitKey(sub.paper, sub.section_id);
+      const home = sectionMap.membership.get(key);
+      const bands = splits.sections.get(key) ?? (home ? [home] : []);
+      if (!bands.includes(entry)) bands.push(entry);
+      if (bands.length > 1) splits.sections.set(key, bands);
     }
   }
   return splits;
@@ -146,7 +162,7 @@ function indexGroups(
         color: singleton ? "#868e96" : `hsl(${hue % 360} 58% 38%)`,
         fill: singleton ? "#f8f9fa" : `hsl(${hue % 360} 72% 95%)`,
       };
-      const represented = new Set(group.members.map((member) => member.paper));
+      const represented = groupPapers(group);
       if (singleton ? represented.size !== 1 : represented.size < 2)
         throw new Error("Incorrect shared/singleton classification");
       groups.set(group.group_id, entry);

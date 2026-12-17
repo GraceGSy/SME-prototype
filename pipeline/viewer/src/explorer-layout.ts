@@ -1,5 +1,5 @@
 import type { Group } from "./contracts";
-import { type Model, unitKey } from "./model";
+import { groupPapers, type Model, unitKey } from "./model";
 
 export interface ExplorerNode {
   group: Group;
@@ -174,7 +174,7 @@ export function explorerGraph(
     return values.reduce((a, b) => a + b, 0) / values.length;
   };
   const nodes = groups.map((group) => {
-    const papers = [...new Set(group.members.map((m) => m.paper))];
+    const papers = [...groupPapers(group)];
     if (papers.some((id) => !model.papers.some((p) => p.paper_id === id)))
       throw new Error("Unknown explorer source unit");
     if (!positions.has(group.group_id)) throw new Error("Unknown explorer source unit");
