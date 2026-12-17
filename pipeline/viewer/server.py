@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from ..incremental_graph.export import _viewer_group, _viewer_paper
 from ..incremental_graph.input_data import load_manifest
 from .package import VIEWER_ASSETS, DatasetValidationError, validate_dataset
+from .post_roles import apply_post_roles
 
 VIEWER = Path(__file__).parent
 
@@ -158,6 +159,8 @@ def handler_for(catalog):
                 file = (dataset / filename).resolve()
                 if filename not in allowed or not file.is_relative_to(dataset):
                     return self.send_error(404)
+                if filename == "final_snapshot.json":
+                    return self.send_json(apply_post_roles(read_json(file), dataset))
                 self.send_file(file)
             except (ValueError, OSError, DatasetValidationError) as error:
                 self.send_error(400, str(error))

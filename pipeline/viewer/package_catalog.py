@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..files import read_json, write_json
 from .package import _copy_viewer, _require_empty_output, _write_site_config, validate_dataset
+from .post_roles import apply_post_roles
 from .server import VIEWER, RunCatalog
 
 # The publication list is explicit: discovering a new local run does not authorize publishing it.
@@ -91,7 +92,8 @@ def package_catalog(runs: Path, output: Path, labels: dict[str, str] = LABELS) -
             validate_dataset(src)
             dst = public / "runs" / key / rev
             manifest = read_json(src / "manifest.json")
-            snapshot = read_json(src / "final_snapshot.json")
+            # Roles post-generated for groups made shared by subsection rescue, if any.
+            snapshot = apply_post_roles(read_json(src / "final_snapshot.json"), src)
             include_source = (
                 key,
                 rev,
