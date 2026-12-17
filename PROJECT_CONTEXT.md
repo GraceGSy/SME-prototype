@@ -669,7 +669,8 @@ Multi-paragraph sections still follow the ordinary paragraph process.
 
 [jev_selection.py](pipeline/incremental_graph/jev_selection.py) constructs the
 body; [pipeline/providers/jev.py](pipeline/providers/jev.py) sends it. Configured
-Jev model is `jev-1.14.0`; the generative configuration names `claude-sonnet-5`.
+Jev model is `jev-1.14.0`; the generative configuration names `claude-sonnet-5-5`
+(`claude-sonnet-5` before December 16, 2026).
 These are observed repository settings, not a claim about future API availability.
 
 For each directional choice:

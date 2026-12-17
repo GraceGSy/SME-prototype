@@ -78,7 +78,7 @@ class _Files:
 def _adapter(*responses: _Response) -> tuple[ClaudeSkills, _Messages]:
     messages = _Messages(list(responses))
     adapter = object.__new__(ClaudeSkills)
-    adapter.model = "claude-sonnet-5"
+    adapter.model = "claude-sonnet-5-5"
     adapter.session_budget = SkillSessionBudget()
     adapter.session_usage = {
         "api_responses": 0,
@@ -256,7 +256,7 @@ class SkillApiTest(unittest.TestCase):
 
         call = messages.calls[0]
         self.assertEqual(call["max_tokens"], 512)
-        self.assertEqual(call["thinking"], {"type": "disabled"})
+        self.assertEqual(call["thinking"], {"type": "between_tools"})
         self.assertEqual(call["output_config"]["effort"], "low")
         self.assertNotIn("task_budget", call["output_config"])
         self.assertNotIn("task-budgets-2026-03-13", MESSAGE_BETAS)
@@ -282,7 +282,7 @@ class SkillApiTest(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "pipeline/incremental_graph/configs/incremental-v1.yaml"
         )
-        self.assertEqual(config.model.name, "claude-sonnet-5")
+        self.assertEqual(config.model.name, "claude-sonnet-5-5")
         for stage in config.stages:
             if not stage.skill:
                 continue
@@ -296,7 +296,7 @@ class SkillApiTest(unittest.TestCase):
                 )
                 adapter.run_json([SKILL], "prompt", SCHEMA, policy=policy)
                 call = messages.calls[0]
-                self.assertEqual(call["model"], "claude-sonnet-5")
+                self.assertEqual(call["model"], "claude-sonnet-5-5")
                 self.assertEqual(call["thinking"], {"type": "adaptive"})
                 self.assertEqual(call["output_config"]["effort"], "medium")
                 expected_tokens = 2048 if stage.skill == "generate-role-statement" else 8192
@@ -421,3 +421,31 @@ class SkillApiTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThinkingModeTest(unittest.TestCase):
+    def test_sonnet_5_5_rejects_disabled_thinking_before_any_call(self) -> None:
+        adapter, messages = _adapter(_Response("unused", "end_turn", 1, 1))
+        with self.assertRaises(ValueError):
+            adapter.run_json(
+                [SKILL],
+                "prompt",
+                SCHEMA,
+                policy=SkillCallPolicy(max_tokens=512, thinking="disabled"),
+            )
+        self.assertEqual(messages.calls, [])
+
+    def test_between_tools_is_only_for_models_that_accept_it(self) -> None:
+        adapter, messages = _adapter(_Response("unused", "end_turn", 1, 1))
+        adapter.model = "claude-sonnet-5"
+        with self.assertRaises(ValueError):
+            adapter.run_json([SKILL], "prompt", SCHEMA, policy=SkillCallPolicy(max_tokens=512))
+        self.assertEqual(messages.calls, [])
+
+    def test_old_sonnet_5_settings_still_load_for_replay(self) -> None:
+        from pipeline.providers.settings import ModelSettings
+
+        old = ModelSettings(name="claude-sonnet-5", thinking="adaptive", effort="medium")
+        self.assertEqual(old.name, "claude-sonnet-5")
+        with self.assertRaises(ValueError):
+            ModelSettings(name="claude-sonnet-5-5", thinking="disabled")

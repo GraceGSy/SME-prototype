@@ -17,6 +17,7 @@ from .contracts import (
 from .limits import SessionLimits
 from .registry import SkillRegistry, load_api_key
 from .responses import parse_json, save_response, send_recorded, usage_record, without_constraints
+from .settings import check_thinking
 
 MESSAGE_BETAS = [
     "code-execution-2025-08-25",
@@ -188,6 +189,7 @@ class ClaudeSkills(SessionLimits):
             for skill in skills
         ]
         self._check_session_budget()
+        check_thinking(self.model, policy.thinking)
         parameters = dict(
             model=self.model,
             max_tokens=policy.max_tokens,

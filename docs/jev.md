@@ -185,7 +185,7 @@ interpolation, and inline comments. `validate` does not load keys. `start --jev`
 checks that both required keys exist before creating a run or making paid calls;
 that check does not authenticate them with either service.
 
-The default generative configuration remains `claude-sonnet-5`. Jev always uses the
+The default generative configuration is `claude-sonnet-5-5` (runs before December 16, 2026 used `claude-sonnet-5`). Jev always uses the
 separate TypeSafe key.
 
 ## Minimal live Jev run

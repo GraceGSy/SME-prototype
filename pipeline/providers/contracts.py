@@ -36,7 +36,8 @@ class SkillCallPolicy:
 
     max_tokens: int
     effort: Literal["low", "medium", "high"] = "low"
-    thinking: Literal["disabled", "adaptive"] = "disabled"
+    # "between_tools" is the off switch on Claude Sonnet 5.5, which rejects "disabled".
+    thinking: Literal["disabled", "adaptive", "between_tools"] = "between_tools"
     max_input_tokens: int | None = None
     max_prompt_characters: int | None = None
     max_attachment_bytes: int | None = None

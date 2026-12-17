@@ -73,7 +73,7 @@ class GraphRunTest(unittest.TestCase):
             ("name", "different-model"),
             ("max_tokens", config.model.max_tokens + 1),
             ("effort", "high"),
-            ("thinking", "disabled"),
+            ("thinking", "between_tools"),
             (
                 "context_management_trigger_tokens",
                 config.model.context_management_trigger_tokens + 1,

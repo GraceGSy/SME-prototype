@@ -6,7 +6,7 @@ skill_root: ../../../prompts/skills
 
 model:
   provider: anthropic
-  name: claude-sonnet-5
+  name: claude-sonnet-5-5
   # Thinking and the structured answer share this output allowance.
   max_tokens: 8192
   effort: medium

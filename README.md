@@ -175,8 +175,11 @@ re-extract them for a new graph experiment. A manifest's order is the graph's
 insertion order and can affect the result. The [data contract](docs/data-contracts.md)
 defines every accepted field and the paragraph-only constraint.
 
-The configured default model is `claude-sonnet-5` with the settings in
+The configured default model is `claude-sonnet-5-5` with the settings in
 [`incremental-v1.yaml`](pipeline/incremental_graph/configs/incremental-v1.yaml).
+Runs made before December 16, 2026 used `claude-sonnet-5` and keep it in their saved
+configuration, so they still replay. Claude Sonnet 5.5 rejects disabled thinking, so calls
+that keep thinking off (extraction) send `between_tools` instead.
 Pass `--model` (with `--provider anthropic`) on `start` to use another Claude model
 with native Skills support. The selected model remains fixed for `add` and `retry`.
 Provider usage limits are acceptance guards, not guaranteed cost ceilings.

@@ -36,7 +36,7 @@ class ProviderRoutingTest(unittest.TestCase):
             first = manifest(root, ["a", "b"], "first")
             third = manifest(root, ["c"], "third")
             final_hashes, calls = [], {}
-            for provider, model in (("anthropic", "claude-sonnet-5"),):
+            for provider, model in (("anthropic", "claude-sonnet-5-5"),):
                 calls[provider] = []
 
                 def answer(skills, prompt, schema, **kwargs):
