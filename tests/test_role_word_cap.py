@@ -109,3 +109,28 @@ class DefaultRolePromptsTest(unittest.TestCase):
         for stage in role_stages:
             self.assertEqual(role_word_cap(stage.prompt), 15, stage.id)
 
+
+class GroupRoleCachePrefixTest(unittest.TestCase):
+    def test_latest_paper_is_the_cached_prefix_and_members_stay_dynamic(self):
+        config = load_pipeline_config(CONFIG_PATH)
+        prompts = PromptRepository(config.prompt_root, config.context_root)
+        paper = {"paper_key": "paper-2", "title": "Beta", "sections": [{"section_label": "Intro"}]}
+
+        def render(members):
+            return prompts.render(
+                "group-role-statement/v2",
+                "group-role-statement",
+                {
+                    "scope": {"level": "section", "parent_group_id": None},
+                    "group": {"members": members},
+                    "latest_paper": paper,
+                    "latest_paper_members": [{"section_label": m} for m in members],
+                },
+            )
+
+        first, second = render(["Intro"]), render(["Methods"])
+        self.assertIn('"latest_paper"', first.cacheable_context)
+        self.assertNotIn("latest_paper_members", first.cacheable_context)
+        self.assertEqual(first.cacheable_context, second.cacheable_context)
+        self.assertNotEqual(first.user, second.user)
+        self.assertNotIn('"latest_paper":', first.user)

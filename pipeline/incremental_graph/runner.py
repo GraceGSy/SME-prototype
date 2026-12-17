@@ -1859,6 +1859,9 @@ class IncrementalGraphRunner:
             if group_ids is None
             else sorted(group_ids)
         )
+        # Groups that share a latest paper run back to back, so that paper's cached
+        # prompt prefix is reused within the cache window. The sort is stable.
+        selected_ids.sort(key=self.evidence.latest_paper_number)
         for group_id in selected_ids:
             group = self.evidence.group_context(group_id)
             if len(group["members"]) == 1:
@@ -1885,6 +1888,7 @@ class IncrementalGraphRunner:
                 ),
                 "group": group,
                 "latest_paper": self.evidence.latest_paper_context(group_id),
+                "latest_paper_members": self.evidence.latest_paper_members(group_id),
             }
             role_statement, attempt_id = self._role_statement(stage, insertion, group_id, context)
             self.role_graph.set_role_statement(

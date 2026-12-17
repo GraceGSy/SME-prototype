@@ -1,6 +1,11 @@
 include:
+  - latest_paper
   - scope
   - group
+  - latest_paper_members
+# The unmarked latest paper is identical for every group whose latest member is that
+# paper, so it is the cached prefix; the per-group part follows it.
+cache_prefix:
   - latest_paper
 max_characters: 500000
 overflow: fail

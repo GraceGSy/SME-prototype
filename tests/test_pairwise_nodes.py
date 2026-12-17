@@ -127,9 +127,11 @@ class RecordingSkills(ScriptedSkills):
     def __init__(self):
         super().__init__()
         self.users = []
+        self.contexts = []
 
     def run_json(self, skills, user, schema, **kwargs):
         self.users.append(user)
+        self.contexts.append(kwargs.get("cacheable_context"))
         return super().run_json(skills, user, schema, **kwargs)
 
 
@@ -313,14 +315,22 @@ class PairwiseNodeMatchingTest(unittest.TestCase):
         groups = read_json(revision / "section-checkpoint.json")["section_groups"].values()
         self.assertEqual(sorted(len(g["members"]) for g in groups), [3, 3])
 
-        group_roles = [json.loads(u) for u in skills.users if '"latest_paper"' in u]
-        latest = [c["latest_paper"] for c in group_roles if len(c["group"]["members"]) == 3]
+        group_roles = [
+            {**json.loads(cached.split("\n\n", 1)[1]), **json.loads(user)}
+            for user, cached in zip(skills.users, skills.contexts)
+            if cached and '"latest_paper"' in cached
+        ]
+        latest = [c for c in group_roles if len(c["group"]["members"]) == 3]
         self.assertEqual(len(latest), 2)
-        for paper_context in latest:
+        for context in latest:
+            paper_context = context["latest_paper"]
             self.assertEqual(paper_context["title"], "Gamma paper")
-            member = [s for s in paper_context["sections"] if s.get("group_member")]
-            self.assertEqual(len(member), 1)
+            # The paper is complete and unmarked; members are located beside it.
+            self.assertFalse(any("group_member" in s for s in paper_context["sections"]))
+            self.assertEqual(len(context["latest_paper_members"]), 1)
             self.assertNotIn("Alpha", json.dumps(paper_context))
+        # Every group whose latest member is Gamma sees the same paper bytes (one cache prefix).
+        self.assertEqual(len({json.dumps(c["latest_paper"]) for c in latest}), 1)
 
     def test_two_passing_nodes_go_to_one_ranking_question(self):
         jev, _, revision = self.run_three(

@@ -382,36 +382,53 @@ class Evidence:
             )
         return split
 
-    def latest_paper_context(self, group_id: str) -> dict[str, Any]:
-        """The full paper of a node's latest member; member passages appear only once."""
-        data = self.graph.node(group_id)
-        members = data["members"]
-        paper_id = max(
+    def latest_paper_id(self, group_id: str) -> str:
+        members = self.graph.node(group_id)["members"]
+        return max(
             (m["paper_id"] for m in members), key=lambda p: _paper_number(self.paper_keys[p])
         )
-        own = {m["unit_id"] for m in members if m["paper_id"] == paper_id}
-        sections = []
-        for (pid, _), section in self.section_lookup.items():
-            if pid != paper_id:
-                continue
-            if data["level"] == "section" and section.id in own:
-                sections.append({"section_label": section.label, "group_member": True})
-                continue
-            sections.append(
-                {
-                    "section_label": section.label,
-                    "paragraphs": [
-                        {"group_member": True} if p.id in own else p.text
-                        for p in section.paragraphs
-                    ]
-                    or [section.text],
-                }
-            )
+
+    def latest_paper_number(self, group_id: str) -> int:
+        return _paper_number(self.paper_keys[self.latest_paper_id(group_id)])
+
+    def latest_paper_context(self, group_id: str) -> dict[str, Any]:
+        """The full, unmarked paper of a node's latest member.
+
+        The bytes depend only on the paper, so every group whose latest member is this
+        paper shares one cached prompt prefix; latest_paper_members says which passages
+        belong to the group.
+        """
+        paper_id = self.latest_paper_id(group_id)
+        sections = [
+            {
+                "section_label": section.label,
+                "paragraphs": [p.text for p in section.paragraphs] or [section.text],
+            }
+            for (pid, _), section in self.section_lookup.items()
+            if pid == paper_id
+        ]
         return {
             "paper_key": self.paper_keys[paper_id],
             "title": self.paper_titles[self.paper_keys[paper_id]],
             "sections": sections,
         }
+
+    def latest_paper_members(self, group_id: str) -> list[dict[str, Any]]:
+        """Where the group's members sit in latest_paper, in reading order."""
+        data = self.graph.node(group_id)
+        paper_id = self.latest_paper_id(group_id)
+        own = {m["unit_id"] for m in data["members"] if m["paper_id"] == paper_id}
+        located = []
+        for (pid, _), section in self.section_lookup.items():
+            if pid != paper_id:
+                continue
+            if data["level"] == "section" and section.id in own:
+                located.append({"section_label": section.label})
+                continue
+            for number, paragraph in enumerate(section.paragraphs, 1):
+                if paragraph.id in own:
+                    located.append({"section_label": section.label, "paragraph": number})
+        return located
 
     def scope_context(self, level: str, parent_id: str | None) -> dict[str, Any]:
         scope = {"level": level, "parent_group_id": parent_id}
