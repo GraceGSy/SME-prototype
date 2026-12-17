@@ -49,7 +49,12 @@ class RunState(StrictModel):
     def runs_before_fan_in_check(cls, data: Any) -> Any:
         """Runs saved before the fan-in check or subsection rescue existed never used them."""
         if isinstance(data, dict) and isinstance(data.get("config"), dict):
-            older = {"fan_in_check": False, "subsection_rescue": False}
+            older = {
+                "fan_in_check": False,
+                "subsection_rescue": False,
+                "rescue_stay_option": False,
+                "rescue_keep_if_helps": False,
+            }
             data = {**data, "config": {**older, **data["config"]}}
         return data
 

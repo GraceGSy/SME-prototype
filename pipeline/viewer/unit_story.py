@@ -87,6 +87,16 @@ class Replay:
                 for marks in (self.fan_in, self.roles):
                     marks.pop(key, None)
                 self.recovered.discard(key)
+            elif e["action"] == "subsection_unassigned":
+                # A reverted rescue: the subsection's paragraphs went back home.
+                key = (e["paper_id"], e["section_id"])
+                if e["node_id"] in self.split.get(key, []):
+                    self.split[key].remove(e["node_id"])
+                    if not self.split[key]:
+                        del self.split[key]
+                prefix = e["subsection_id"] + ".p"
+                for key in [k for k in self.rescued if k[1].startswith(prefix)]:
+                    del self.rescued[key]
             elif e["action"] == "subsection_reassigned":
                 sub = e["subsection"]
                 if e["node_id"] not in self.split[(sub["paper_id"], sub["section_id"])]:
@@ -320,6 +330,8 @@ class Story:
             )
             if e.get("outcome") == "reassigned":
                 return f"{asked}: it picked {n(e['target_group_id'])}."
+            if e.get("outcome") == "stayed":
+                return f"{asked}: its own section's group fit best, so it stayed."
             if e.get("outcome") == "no_candidates":
                 return f"{asked}, but no other section group spans papers yet."
             return f"{asked}: none fit, so nothing changed."
@@ -335,6 +347,22 @@ class Story:
                 f"Subsection {sub['subsection_id'].rsplit('.', 1)[-1]} moved to {n(e['node_id'])}; "
                 f"its paragraphs are matched again there. The section stays in "
                 f"{n(sub['from_group_id'])}."
+            )
+        if a == "subsection_rescue_reverted":
+            sub = e["subsection_id"].rsplit(".", 1)[-1]
+            return (
+                f"Subsection {sub}'s move to {n(e['target_group_id'])} was undone: "
+                f"{e['grouped_after']} of its paragraphs were grouped there, against "
+                f"{e['grouped_before']} before."
+            )
+        if (
+            a in ("member_removed", "node_removed")
+            and e.get("reason") == "subsection_rescue_reverted"
+        ):
+            m = e["member"]
+            return (
+                f"{self.replay.unit_label(m['paper_id'], m['unit_id'])} left {n(e['node_id'])}: "
+                "its subsection's move was undone."
             )
         if a in ("member_removed", "node_removed"):
             m = e["member"]

@@ -55,11 +55,17 @@ runs also enable section fan-in (`start --section-fan-in`).
   paper 2 on (`RESCUE_FROM_PAPER`), after a paper's
   paragraph matching and recovery. A subsection with fewer than half of its paragraphs
   in a mutual match or recovery merge (fan-in not counted) is asked, as one section unit
-  with a Claude role statement, against every other section group with the same
-  shortlist, yes/no, ranking and close-call steps; a one-way pick is enough. Events:
-  `subsection_rescue_checked` (match fraction, outcome, attempts), then on a pick
-  `member_removed`/`node_removed` for each paragraph, `subsection_reassigned` on the
-  target section group, and normal paragraph matching under that group. The section
+  with a Claude role statement, against every other section group and its own section's
+  group (shown without the paper's own sections; picking it means "stay",
+  `rescue_stay_option`), with the same shortlist, yes/no, ranking and close-call steps;
+  a one-way pick is enough. Events: `subsection_rescue_checked` (match fraction, outcome
+  `reassigned`/`stayed`/`no_pick`, attempts), then on a pick `member_removed`/`node_removed`
+  for each paragraph, `subsection_reassigned` on the target section group, and normal
+  paragraph matching under that group. If fewer of the subsection's paragraphs are grouped
+  (mutual, recovery or fan-in) after the move than before (`rescue_keep_if_helps`), the
+  move is undone with ordinary graph events (`member_removed`/`node_removed` with reason
+  `subsection_rescue_reverted`, `member_added`/`node_created` back home, restored roles,
+  `subsection_unassigned`) and `subsection_rescue_reverted` records both counts. The section
   keeps its own group; exports list the group's `subsections` and the section's
   `spans_group_ids`.
 

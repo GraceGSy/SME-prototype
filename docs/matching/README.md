@@ -60,10 +60,13 @@ again for paragraphs inside each section group.
    after step 8, each subsection of the new document counts its paragraphs that joined a group through a
    mutual match or recovery (fan-in does not count). With fewer than half matched, the
    whole subsection asks, as one section-level unit, whether it belongs to another
-   section group: Claude writes its role statement, then steps 2 to 4 run against every
-   section group except its own section's. Its own pick is enough; no pick back is
-   needed. On a pick, all its paragraphs leave their groups and go through steps 1 to 7
-   inside the chosen section group. The section stays in its own group; the viewer draws
+   section group: Claude writes its role statement, then steps 2 to 4 run against the
+   other section groups and its own section's group, shown without this document's
+   sections. Picking its own group means it stays. Its own pick is enough; no pick back is
+   needed. On a pick of another group, all its paragraphs leave their groups and go
+   through steps 1 to 7 inside the chosen section group. If fewer of its paragraphs end up
+   grouped there (mutual, recovery or fan-in) than before the move, the move is undone and
+   every paragraph returns to the group it was in. The section stays in its own group; the viewer draws
    it in both groups' colors.
 
 ## Settings

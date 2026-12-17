@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
@@ -739,9 +740,12 @@ class IncrementalGraphRunner:
         After this paper's paragraphs are matched and recovered, a subsection with fewer
         than half of its paragraphs matched is read as one section-level unit and goes
         through the usual section steps (shortlist, yes/no, ranking, close calls) against
-        every section group except its own section's. Its pick alone decides: no pick back
-        is needed. On a pick its paragraphs leave their groups and are matched again inside
-        the chosen section group; the section itself stays in its own group.
+        the other section groups and, with ``rescue_stay_option``, its own section's group
+        shown without this paper's sections: picking that one means "stay". Its pick alone
+        decides: no pick back is needed. On a pick its paragraphs leave their groups and are
+        matched again inside the chosen section group; the section itself stays in its own
+        group. With ``rescue_keep_if_helps`` a move that leaves fewer of the subsection's
+        paragraphs grouped than before is reverted.
         """
         paper = insertion.paper
         results = []
@@ -777,9 +781,30 @@ class IncrementalGraphRunner:
                 self.journal.event("subsection_rescue_checked", **record)
                 results.append(record)
                 if record.get("target_group_id"):
+                    before = self._paragraph_placements()
+                    grouped_before = self._grouped(insertion, paragraphs)
                     record.update(
                         self._move_subsection(insertion, section, subsection, paragraphs, record)
                     )
+                    grouped_after = self._grouped(insertion, paragraphs)
+                    if self.config.rescue_keep_if_helps and grouped_after < grouped_before:
+                        self._revert_rescue(insertion, subsection, record, before)
+                        self.journal.event(
+                            "subsection_rescue_reverted",
+                            paper_index=insertion.paper_index,
+                            level="section",
+                            paper_id=paper.paper_id,
+                            subsection_id=subsection.id,
+                            section_group_id=own_group,
+                            target_group_id=record["target_group_id"],
+                            grouped_before=grouped_before,
+                            grouped_after=grouped_after,
+                        )
+                        record.update(
+                            outcome="reverted",
+                            grouped_before=grouped_before,
+                            grouped_after=grouped_after,
+                        )
         self.journal.stage(insertion.paper_index, "subsection_rescue", results)
 
     def _ask_subsection(
@@ -791,9 +816,17 @@ class IncrementalGraphRunner:
         candidates = [
             group_id
             for group_id, data in self.role_graph.nodes("section")
-            if group_id not in (own_group, self.shared_root_id)
+            if group_id != self.shared_root_id
+            and (group_id != own_group or self.config.rescue_stay_option)
             and any(m["paper_id"] != paper.paper_id for m in data["members"])
         ]
+
+        def candidate(group_id: str, selectable: bool) -> dict[str, Any]:
+            # The own group is shown without this paper's sections, which contain the focus.
+            if group_id == own_group:
+                return self.evidence.structural_match_group(group_id, exclude_paper=paper.paper_id)
+            return self.evidence.match_group_context(group_id, selectable=selectable)
+
         if not candidates:
             return {"outcome": "no_candidates", "candidate_ids": []}
         role_statement, role_attempt_id = self._role_statement(
@@ -821,9 +854,7 @@ class IncrementalGraphRunner:
                 eligible={subsection.id: candidates},
                 reverse_eligible=lambda source_id, group_id: False,  # One-way pick only.
                 source_context=lambda source_id, selectable: focus,
-                target_context=lambda group_id, selectable: self.evidence.match_group_context(
-                    group_id, selectable=selectable
-                ),
+                target_context=candidate,
             )
             decision = batch.forward.get(subsection.id)
         else:
@@ -836,13 +867,20 @@ class IncrementalGraphRunner:
                 context={
                     "scope": scope,
                     "focus": focus,
-                    "candidates": [
-                        self.evidence.match_group_context(group_id, selectable=True)
-                        for group_id in candidates
-                    ],
+                    "candidates": [candidate(group_id, True) for group_id in candidates],
                 },
             )
         target_id = decision.target_id if decision else None
+        if target_id == own_group:
+            # The subsection fits its own section's group best: it stays.
+            return {
+                "outcome": "stayed",
+                "candidate_ids": candidates,
+                "role_statement": role_statement,
+                "role_attempt_id": role_attempt_id,
+                "target_group_id": None,
+                "attempt_id": decision.attempt_id,
+            }
         return {
             "outcome": "reassigned" if target_id else "no_pick",
             "candidate_ids": candidates,
@@ -851,6 +889,94 @@ class IncrementalGraphRunner:
             "target_group_id": target_id,
             "attempt_id": decision.attempt_id if decision else None,
         }
+
+    def _paragraph_placements(self) -> dict[str, Any]:
+        """Where every paragraph sits now, with group roles, so a rescue can be undone."""
+        nodes = {node_id: deepcopy(data) for node_id, data in self.role_graph.nodes("paragraph")}
+        units = {
+            (m["paper_id"], m["unit_id"]): node_id
+            for node_id, data in nodes.items()
+            for m in data["members"]
+        }
+        return {"nodes": nodes, "units": units}
+
+    def _grouped(self, insertion: InsertionState, paragraphs: list[Paragraph]) -> int:
+        """Paragraphs in a group with another member: mutual, recovery or fan-in."""
+        return sum(
+            len(self.role_graph.members(insertion.paragraph_assignments[p.id])) > 1
+            for p in paragraphs
+        )
+
+    def _revert_rescue(
+        self,
+        insertion: InsertionState,
+        subsection: Subsection,
+        record: dict[str, Any],
+        before: dict[str, Any],
+    ) -> None:
+        """Put every paragraph the move touched back where it was, with its group's role.
+
+        Uses the ordinary graph operations, so the journal replays to the same graph.
+        A group the move removed is created again; group IDs are stable, so it comes
+        back under the same ID.
+        """
+        index = insertion.paper_index
+        after = self._paragraph_placements()
+        moved = sorted(
+            unit for unit, node_id in after["units"].items() if before["units"].get(unit) != node_id
+        )
+        for paper_id, unit_id in moved:
+            self.role_graph.remove_member(
+                after["units"][(paper_id, unit_id)],
+                paper_id,
+                unit_id,
+                paper_index=index,
+                reason="subsection_rescue_reverted",
+            )
+        for paper_id, unit_id in moved:
+            node_id = before["units"][(paper_id, unit_id)]
+            old = before["nodes"][node_id]
+            member = next(
+                m for m in old["members"] if (m["paper_id"], m["unit_id"]) == (paper_id, unit_id)
+            )
+            fields = dict(
+                paper_index=index,
+                ordinal=member["ordinal"],
+                unit_kind=member.get("unit_kind", "paragraph"),
+                parent_unit_id=member.get("parent_unit_id"),
+                family_id=member.get("family_id"),
+                owner_group_id=member.get("owner_group_id"),
+                membership_role=member.get("membership_role"),
+            )
+            if node_id in self.role_graph.graph:
+                self.role_graph.add_member(node_id, unit_id, paper_id, **fields)
+            else:
+                created = self.role_graph.create_group(
+                    level="paragraph",
+                    parent_id=old.get("parent_id"),
+                    member_id=unit_id,
+                    paper_id=paper_id,
+                    **fields,
+                )
+                if created != node_id:
+                    raise PipelineError(f"Reverting a rescue recreated {created}, not {node_id}")
+            self.insertions_by_paper[paper_id].paragraph_assignments[unit_id] = node_id
+        for node_id, old in before["nodes"].items():
+            if node_id in self.role_graph.graph and (
+                self.role_graph.node(node_id).get("role_statement") != old.get("role_statement")
+            ):
+                self.role_graph.set_role_statement(
+                    node_id, old.get("role_statement", ""), index, None, source="rescue_revert"
+                )
+        for paragraph_id in record["paragraph_ids"]:
+            insertion.paragraph_owners.pop(paragraph_id, None)
+        self.role_graph.unassign_subsection(
+            record["target_group_id"],
+            subsection.id,
+            paper_index=index,
+            paper_id=insertion.paper.paper_id,
+            section_id=record["section_id"],
+        )
 
     def _move_subsection(
         self,

@@ -186,7 +186,8 @@ class SubsectionRescueTest(unittest.TestCase):
         self.assertEqual(checked["subsection_id"], "s0001.ss0001")
         self.assertEqual((checked["matched_fraction"], checked["matched_ids"]), (0.0, []))
         self.assertEqual(checked["section_group_id"], method["group_id"])
-        self.assertNotIn(method["group_id"], checked["candidate_ids"])
+        # Its own section's group is offered ("stay"), but Limits fits better.
+        self.assertIn(method["group_id"], checked["candidate_ids"])
         self.assertEqual(
             (checked["outcome"], checked["target_group_id"]), ("reassigned", limits["group_id"])
         )
@@ -317,7 +318,7 @@ class SubsectionRescueTest(unittest.TestCase):
         )
 
     def test_the_first_paper_is_never_rescued_and_the_second_is(self):
-        alpha = [method_with(CAVEATS), *EARLIER[1:]]
+        alpha = EARLIER
         beta = [method_with(CAVEATS), COST]
         jev, _, revision = self.run_three(
             EARLIER,
@@ -333,9 +334,73 @@ class SubsectionRescueTest(unittest.TestCase):
         self.assertEqual((beta_check["paper_id"], beta_check["triggered"]), ("beta", True))
         self.assertEqual(beta_check["outcome"], "reassigned")
 
+    def test_a_subsection_stays_when_its_own_section_group_fits_best(self):
+        # Alpha's Method holds the same caveats, so beta's caveats fit Method best.
+        alpha = [method_with(CAVEATS), *EARLIER[1:]]
+        beta = [method_with(CAVEATS), COST]
+        jev, _, revision = self.run_three(
+            EARLIER, alpha_sections=alpha, beta_sections=beta, jev=KeywordJev(), sections_only=False
+        )
+        events = read_events(revision)
+        [check] = [e for e in events if e["action"] == "subsection_rescue_checked"]
+        self.assertEqual((check["outcome"], check["target_group_id"]), ("stayed", None))
+        self.assertIn(check["section_group_id"], check["candidate_ids"])
+        for action in ("subsection_reassigned", "node_removed", "member_removed"):
+            self.assertEqual([e for e in events if e["action"] == action], [])
+        # Jev saw the own group without beta's own Method section, which holds the focus.
+        asked = [
+            b["state"]
+            for b in jev.bodies
+            if "Caveats" in b["state"].split("Context", 1)[0] and "Candidates" in b["state"]
+        ]
+        self.assertTrue(asked)
+        self.assertTrue(any("Beta explains how closing a valve" in s for s in asked))
+        for state in asked:
+            candidates = state.split("\nCandidates\n", 1)[1]
+            self.assertNotIn("Beta explains how closing a valve", candidates)
+
+    def test_a_move_that_leaves_fewer_paragraphs_grouped_is_reverted(self):
+        from unittest.mock import patch
+
+        from pipeline.incremental_graph.runner import IncrementalGraphRunner
+
+        self.run_case([method_with(CAVEATS), COST], rescue=False)
+        without = read_json(self.revision / "dataset/graph.json")
+        counts = iter([2, 0])  # Two grouped before the move, none after it.
+        with patch.object(IncrementalGraphRunner, "_grouped", lambda *_: next(counts)):
+            self.run_case([method_with(CAVEATS), COST])
+        [checked] = [e for e in self.actions("subsection_rescue_checked") if e["triggered"]]
+        self.assertEqual(checked["outcome"], "reassigned")
+        [reverted] = self.actions("subsection_rescue_reverted")
+        self.assertEqual((reverted["grouped_before"], reverted["grouped_after"]), (2, 0))
+        self.assertEqual(reverted["target_group_id"], checked["target_group_id"])
+        [unassigned] = self.actions("subsection_unassigned")
+        self.assertEqual(unassigned["subsection_id"], "s0001.ss0001")
+        # Every paragraph is back where it was without rescue, in the same groups.
+        graph = read_json(self.revision / "dataset/graph.json")
+
+        def placement(saved):
+            return {
+                (m["paper_id"], m["unit_id"]): node["node_id"]
+                for node in saved["nodes"]
+                for m in node["members"]
+            }
+
+        self.assertEqual(placement(graph), placement(without))
+        self.assertFalse(any(node.get("subsections") for node in graph["nodes"]))
+        # The journal still replays to the same graph, and the export is valid.
+        replayed = graph_from_events(self.events)
+        self.assertEqual(set(replayed.nodes), {n["node_id"] for n in graph["nodes"]})
+        self.assertEqual(validate_dataset(self.revision / "dataset")["paper_count"], 3)
+        moved = self.group_of("gamma", "s0001.ss0001.p0001")
+        self.assertEqual(moved["parent_group_id"], self.section_group("gamma", "s0001")["group_id"])
+
     def test_saved_runs_without_the_setting_load_with_it_off(self):
         older = RunState.runs_before_fan_in_check({"config": {"fan_in": True}})["config"]
         self.assertEqual(older["subsection_rescue"], False)
+        self.assertEqual(
+            (older["rescue_stay_option"], older["rescue_keep_if_helps"]), (False, False)
+        )
         newer = {"config": {"subsection_rescue": True}}
         self.assertTrue(RunState.runs_before_fan_in_check(newer)["config"]["subsection_rescue"])
 

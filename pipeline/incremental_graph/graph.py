@@ -287,6 +287,26 @@ class RoleGraph:
             **payload,
         )
 
+    def unassign_subsection(
+        self, node_id: str, subsection_id: str, *, paper_index: int, **payload: Any
+    ) -> None:
+        """Undo assign_subsection: the subsection's paragraphs no longer belong here."""
+        data = self.graph.nodes[node_id]
+        kept = [s for s in data.get("subsections", []) if s["subsection_id"] != subsection_id]
+        if len(kept) == len(data.get("subsections", [])):
+            raise ValueError(f"{node_id} holds no subsection {subsection_id}")
+        if kept:
+            data["subsections"] = kept
+        else:
+            data.pop("subsections")
+        self.journal.event(
+            "subsection_unassigned",
+            paper_index=paper_index,
+            node_id=node_id,
+            subsection_id=subsection_id,
+            **payload,
+        )
+
     def _children_and_edges(self, source_id: str) -> tuple[list, list]:
         """Snapshot a node's paragraph children and hierarchy edges before it is removed."""
         incident_edges = [
@@ -475,6 +495,13 @@ def graph_from_events(events: list[dict[str, Any]]) -> nx.MultiDiGraph:
             graph.remove_node(event["node_id"])
         elif action == "subsection_reassigned":
             graph.nodes[event["node_id"]].setdefault("subsections", []).append(event["subsection"])
+        elif action == "subsection_unassigned":
+            node = graph.nodes[event["node_id"]]
+            node["subsections"] = [
+                s for s in node["subsections"] if s["subsection_id"] != event["subsection_id"]
+            ]
+            if not node["subsections"]:
+                node.pop("subsections")
         elif action == "node_merged":
             graph.nodes[event["target_node_id"]]["members"].extend(event["members"])
             graph.remove_node(event["source_node_id"])

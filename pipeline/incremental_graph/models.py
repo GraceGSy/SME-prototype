@@ -160,6 +160,14 @@ class PipelineConfig(StrictModel):
     # section group; on a pick its paragraphs are matched again inside that group.
     # On by default since Dec 3; saved runs without the setting did not rescue.
     subsection_rescue: bool = True
+    # Rescue offers the subsection's own section group as a candidate ("stay"), shown
+    # without this paper's own sections; the subsection moves only if another group wins.
+    # On by default since Dec 17; saved runs without the setting did not offer it.
+    rescue_stay_option: bool = True
+    # A rescue move is kept only if at least as many of the subsection's paragraphs end
+    # up grouped (mutual, recovery or fan-in) as before; otherwise it is reverted.
+    # On by default since Dec 17; saved runs without the setting kept every move.
+    rescue_keep_if_helps: bool = True
     # Jev only: when another option is within this probability of the top one, re-ask
     # among just those options; if still close, leave the source without a pick.
     # None always takes the top option.

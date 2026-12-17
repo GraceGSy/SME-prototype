@@ -259,8 +259,14 @@ class Evidence:
             "source_spans": self.section_spans[paper_id, unit_id],
         }
 
-    def structural_match_group(self, group_id: str) -> dict[str, Any]:
+    def structural_match_group(
+        self, group_id: str, *, exclude_paper: str | None = None
+    ) -> dict[str, Any]:
+        """A section group as a match candidate; ``exclude_paper`` hides that paper's
+        own sections, so a subsection can be compared with its own section's group."""
         group = self.group_context(group_id)
+        if exclude_paper is not None:
+            group["members"] = [m for m in group["members"] if m["paper_id"] != exclude_paper]
         for member in group["members"]:
             member["source_section"] = self.section_positions[
                 member["paper_id"], member["section_id"]
@@ -324,7 +330,7 @@ class Evidence:
             for gid, node in self.graph.nodes(level):
                 if gid == shared_root_id or len(node["members"]) < 2:
                     continue
-                members = {}
+                members, focus_paper = {}, set()
                 for m in node["members"]:
                     key = m["paper_id"], m["unit_id"]
                     if level == "paragraph":
@@ -333,11 +339,17 @@ class Evidence:
                         pos = self.paragraph_positions[key] + 1
                     else:
                         sec, pos = self.section_positions[key], 0
-                    members[self.address(self.paper_keys[key[0]], sec, pos)] = m.get(
-                        "membership_role"
-                    )
+                    address = self.address(self.paper_keys[key[0]], sec, pos)
+                    members[address] = m.get("membership_role")
+                    if key[0] == context["focus"].get("paper_id"):
+                        focus_paper.add(address)
                 if gid != scope_parent and frozenset(members) not in node_members:
-                    continue
+                    # A candidate may be shown without the focus paper's own units, as a
+                    # subsection's own section group is when rescue offers it as "stay".
+                    trimmed = {a: r for a, r in members.items() if a not in focus_paper}
+                    if not focus_paper or frozenset(trimmed) not in node_members:
+                        continue
+                    members = trimmed
                 # The label and off-screen roster depend on source order, not on
                 # whether members were appended, merged or restored from events.
                 ordered = sorted(members, key=self.source_ordinals.__getitem__)
