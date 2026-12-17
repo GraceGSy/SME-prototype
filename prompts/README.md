@@ -8,8 +8,8 @@ directly. They are the runtime sources, not copies maintained for documentation.
 
 | Task | Edit here | Where the inputs come from |
 |---|---|---|
-| Claude: describe one passage in the context of the full cleaned paper | [Section wording](graph/section-role-statement/v1/system.md) or [paragraph wording](graph/paragraph-role-statement/v1/system.md) | [Whole-paper preparer](../pipeline/prepare_roles.py): the system instruction, cached paper outline, and focus address. Units are addressed by printed heading (`section: 3 Formative Interview Study`, `paragraph 2 of 3 Formative Interview Study / 3.1 Procedure`), so the paper's own section numbers cannot conflict with the address. Only top-level sections and paragraphs receive roles. `--policy-from` reuses an earlier preparation's exact wording so new papers stay comparable. This path **does not** use an uploaded Skill. |
-| Claude: label a matched group | [Group wording](graph/group-role-statement/v1/system.md) and [role-writing Skill](skills/generate-role-statement/SKILL.md) | The graph supplies every member's passage and role, plus the latest member's complete paper (`latest_paper`). Group labels do not decide membership. |
+| Claude: describe one passage in the context of the full cleaned paper | [Section wording](graph/section-role-statement/v2/system.md) or [paragraph wording](graph/paragraph-role-statement/v2/system.md) | [Whole-paper preparer](../pipeline/prepare_roles.py): the system instruction, cached paper outline, and focus address. Units are addressed by printed heading (`section: 3 Formative Interview Study`, `paragraph 2 of 3 Formative Interview Study / 3.1 Procedure`), so the paper's own section numbers cannot conflict with the address. Only top-level sections and paragraphs receive roles. `--policy-from` reuses an earlier preparation's exact wording so new papers stay comparable. `--prompt-version` defaults to `v2`, whose prompt asks for at most 15 words. An answer over 15 is kept, not re-asked, and listed in `over-cap.json`; `--role-retries N` re-asks up to N times with the word count. `--prompt-version v1` reproduces the uncapped November roles. This path **does not** use an uploaded Skill. |
+| Claude: label a matched group | [Group wording](graph/group-role-statement/v2/system.md) and [role-writing Skill](skills/generate-role-statement/SKILL.md) | The graph supplies every member's passage and role, plus the latest member's complete paper (`latest_paper`). Group labels do not decide membership. The same 15-word instruction applies. A role over the cap is kept and journaled as `role_statement_over_word_cap`; `start --role-retries N` re-asks it up to N times ([judgments.py](../pipeline/incremental_graph/judgments.py)), default 0. A single-member group still copies its member's role. |
 | Jev: decide if anything matches, then choose the best candidate | [Jev wording](requests/jev.json) | Python [selects the wording and constructs the request](../pipeline/incremental_graph/jev_selection.py). The [outline renderer](../pipeline/incremental_graph/jev_outline.py) supplies the focus, candidates and prior matches from the graph and source documents. |
 
 ### Which Jev wording should I edit?
@@ -70,9 +70,9 @@ provider instruction comes from `requests/providers.json`.
 
 | Stage | Template |
 |---|---|
-| Section role statements | [graph/section-role-statement/](graph/section-role-statement/v1/system.md) |
-| Paragraph role statements | [graph/paragraph-role-statement/](graph/paragraph-role-statement/v1/system.md) |
-| Shared-group and regenerated role statements | [graph/group-role-statement/](graph/group-role-statement/v1/system.md) |
+| Section role statements | [graph/section-role-statement/](graph/section-role-statement/v2/system.md) (v1: uncapped, kept so older runs replay) |
+| Paragraph role statements | [graph/paragraph-role-statement/](graph/paragraph-role-statement/v2/system.md) (v1: uncapped) |
+| Shared-group and regenerated role statements | [graph/group-role-statement/](graph/group-role-statement/v2/system.md) (v1: uncapped) |
 | Forward structural matching | [graph/section-to-group-match/](graph/section-to-group-match/v1/system.md) |
 | Reverse structural matching | [graph/group-to-section-match/](graph/group-to-section-match/v1/system.md) |
 | Forward paragraph matching | [graph/paragraph-to-group-match/](graph/paragraph-to-group-match/v1/system.md) |

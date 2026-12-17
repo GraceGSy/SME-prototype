@@ -168,6 +168,9 @@ class PipelineConfig(StrictModel):
     # ranking over all of them keeps this many; yes/no questions go only to those.
     # None asks every pair.
     shortlist: int | None = Field(default=10, gt=0)
+    # Re-asks when a capped role statement is over its word cap. 0 (default since Dec 16)
+    # keeps the first answer and flags it; runs started earlier on Dec 16 used 2.
+    role_retries: int = Field(default=0, ge=0)
     stages: list[StageConfig]
 
     @field_serializer("prompt_root", "context_root", "skill_root", when_used="json")
@@ -188,6 +191,8 @@ class PipelineConfig(StrictModel):
         for optional in ("close_call_margin", "shortlist"):
             if settings[optional] is None:
                 settings.pop(optional)  # Keep saved runs' settings unchanged.
+        if not settings["role_retries"]:
+            settings.pop("role_retries")  # Saved runs without the setting stay unchanged.
         settings["model"] = self.model.result_settings()
         settings["jev"] = self.jev.result_settings() if self.jev else None
         for stage in settings["stages"]:

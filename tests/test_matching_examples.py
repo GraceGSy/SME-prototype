@@ -67,9 +67,7 @@ class MatchingExamplesTest(unittest.TestCase):
                 )
                 self.assertNotIn("Constructed matching examples", rendered.system)
                 # Role prompts render their own wording, not matching examples.
-                self.assertRegex(
-                    rendered.system, r"Answer (with|in) a single concise (statement|sentence)"
-                )
+                self.assertIn("Answer with one clause of at most 15 words", rendered.system)
 
     def test_one_question_schema_controls_all_question_stages_and_their_cache_keys(self):
         with tempfile.TemporaryDirectory() as directory:

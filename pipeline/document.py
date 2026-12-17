@@ -6,12 +6,18 @@ array positions so model-generated labels and role statements never become ident
 
 from __future__ import annotations
 
+import json
 import re
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any, Iterator, Literal
 
 ROLE_FIELD = "role_statement"
+# Role prompt versions whose answers are capped in code (words), keyed by prompt folder.
+ROLE_WORD_CAPS = {"v2": 15}
+# Re-asks per role when an answer is over the cap. Default 0: the prompt asks for the cap,
+# and an answer over it is kept and flagged (over-cap.json, role_statement_over_word_cap).
+DEFAULT_ROLE_RETRIES = 0
 LEGACY_QUESTION_FIELD = "question_this_text_answers"
 ANNOTATION_FIELDS = {ROLE_FIELD, LEGACY_QUESTION_FIELD}
 
@@ -291,3 +297,20 @@ def _validate_role_statement(
         raise ValueError(f"{label} needs a non-empty {ROLE_FIELD}")
     if not has_evidence and role_statement is not None:
         raise ValueError(f"{label} must use null {ROLE_FIELD} without evidence")
+
+
+def role_word_count(text: str) -> int:
+    return len(text.split())
+
+
+def role_word_cap(prompt_ref: str) -> int | None:
+    """Return the word cap for a role prompt such as ``paragraph-role-statement/v2`` or ``v2``."""
+    return ROLE_WORD_CAPS.get(prompt_ref.rstrip("/").rsplit("/", 1)[-1])
+
+
+def role_retry_note(previous: str, cap: int) -> str:
+    """Feedback appended to a re-ask; the paper and instructions stay unchanged."""
+    return (
+        f"\n\nYour previous answer was {role_word_count(previous)} words: "
+        f"{json.dumps(previous, ensure_ascii=False)}. Answer again in at most {cap} words."
+    )

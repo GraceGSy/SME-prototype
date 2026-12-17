@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from ..document import ROLE_FIELD
+from ..document import ROLE_FIELD, role_word_cap, role_word_count
 from ..files import write_json
 from ..prompts import repo_relative
 from ..providers.jev import JevRequestTooLarge
@@ -974,7 +974,20 @@ class IncrementalGraphRunner:
         )
         result = self.judge.judge(request)
         attempt_id = self.journal.attempt(request, result)
-        return str(result.normalized[ROLE_FIELD]).strip(), attempt_id
+        role_statement = str(result.normalized[ROLE_FIELD]).strip()
+        cap = role_word_cap(request.prompt_ref)
+        if cap is not None and role_word_count(role_statement) > cap:
+            # Kept after the judge's re-asks; flagged so reviewers can find it.
+            self.journal.event(
+                "role_statement_over_word_cap",
+                paper_index=insertion.paper_index,
+                stage_id=stage.id,
+                source_id=source_id,
+                words=role_word_count(role_statement),
+                max_words=cap,
+                attempt_id=attempt_id,
+            )
+        return role_statement, attempt_id
 
     def _match_units(
         self,

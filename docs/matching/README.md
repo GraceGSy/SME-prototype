@@ -10,8 +10,11 @@ again for paragraphs inside each section group.
 ## Terms
 
 - **Unit:** one section or one paragraph of a document.
-- **Role statement:** one sentence on what a unit does for its document. Claude writes
-  these before matching (`python -m pipeline.prepare_roles <manifest> <output>`).
+- **Role statement:** one verb-first clause of at most 15 words on what a unit does for its
+  document, not what it says. Claude writes these before matching
+  (`python -m pipeline.prepare_roles <manifest> <output>`). An answer over 15 words is kept and
+  flagged, not re-asked (`--role-retries N` turns re-asks on). Group roles written during a
+  run follow the same rule.
 - **Group:** units from different documents with the same role. A group has its own role
   statement, which Claude rewrites when its members change.
 

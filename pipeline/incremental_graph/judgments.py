@@ -10,7 +10,14 @@ from pathlib import Path
 from typing import Protocol
 from uuid import uuid4
 
-from ..document import ROLE_FIELD, is_role_statement
+from ..document import (
+    DEFAULT_ROLE_RETRIES,
+    ROLE_FIELD,
+    is_role_statement,
+    role_retry_note,
+    role_word_cap,
+    role_word_count,
+)
 from ..files import directory_hash, write_json
 from ..prompts import REPO_ROOT, request_prompts
 from ..providers.contracts import (
@@ -92,8 +99,11 @@ class CachedJudgments:
         cache_dir: Path,
         skill_root: Path,
         jev: JevSettings | None = None,
+        role_retries: int = DEFAULT_ROLE_RETRIES,
     ):
         self.prompts = prompts
+        # Re-asks when a capped role is too long; not part of any cache key.
+        self.role_retries = role_retries
         self.model = model
         self.cache_dir = cache_dir
         self.skill_root = skill_root
@@ -234,6 +244,8 @@ class CachedJudgments:
         if self.jev and request.output_kind == "match":
             # Jev's selection is the match decision; no generative explanation follows it.
             raise JudgmentError("Jev match decisions use vote(), not a generative judgment")
+        if request.output_kind == "role_statement":
+            return self._judge_role(request)
         feedback = ""
         for attempt in range(3):
             try:
@@ -266,6 +278,28 @@ class CachedJudgments:
             if attempt == 2:
                 raise failure
             feedback = REPAIR_PROMPTS["retry"].format(error=failure)
+        raise AssertionError("Unreachable retry state")
+
+    def _judge_role(self, request: JudgmentRequest) -> JudgmentResult:
+        """Re-ask a capped role prompt when the answer is too long.
+
+        Re-asks are off by default (role_retries=0). Each attempt overwrites the same cache
+        entry, so a replay reads the accepted answer and pays nothing. An answer over the cap
+        is kept; the runner flags it in the journal.
+        """
+        cap = role_word_cap(request.prompt_ref)
+        feedback = ""
+        for attempt in range(self.role_retries + 1):
+            result = self._judge_once(request, feedback)
+            text = str(result.normalized[ROLE_FIELD]).strip()
+            if (
+                cap is None
+                or result.cache_hit
+                or role_word_count(text) <= cap
+                or attempt == self.role_retries
+            ):
+                return result
+            feedback = role_retry_note(text, cap)
         raise AssertionError("Unreachable retry state")
 
     def _judge_once(self, request: JudgmentRequest, feedback: str) -> JudgmentResult:

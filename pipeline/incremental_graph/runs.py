@@ -156,6 +156,7 @@ def start_graph(
     jev_long_context_retry: bool = False,
     close_call_margin: float | None = None,
     shortlist: int | None = None,
+    role_retries: int | None = None,
 ) -> dict[str, Any]:
     if (provider is None) != (model is None):
         raise ValueError("Pass provider and model together, or use the saved configuration")
@@ -197,6 +198,10 @@ def start_graph(
         if close_call_margin and not config.jev:
             raise ValueError("--close-call-margin needs Jev rankings; pass --jev")
         config.close_call_margin = close_call_margin or None
+    if role_retries is not None:
+        if role_retries < 0:
+            raise ValueError("--role-retries must be 0 or more")
+        config.role_retries = role_retries
     if shortlist is not None:
         # 0 turns the shortlist off: every eligible pair gets a yes/no question.
         if shortlist < 0:
@@ -348,6 +353,7 @@ def _execute(
         run_dir / "cache",
         config.skill_root,
         jev=config.jev,
+        role_retries=config.role_retries,
     )
     revision_dir = run_dir / "revisions" / revision
     runner = IncrementalGraphRunner(

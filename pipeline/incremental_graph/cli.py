@@ -99,6 +99,12 @@ def main() -> None:
         help="Always on now at every level. Accepted for older commands.",
     )
     start.add_argument(
+        "--role-retries",
+        type=int,
+        help="Re-asks when a role statement is over the 15-word cap (default 0: keep the "
+        "first answer and flag it)",
+    )
+    start.add_argument(
         "--close-call-margin",
         type=float,
         help="Jev: if a ranking's top options are within this probability (default 0.10), "
@@ -152,6 +158,7 @@ def main() -> None:
             jev_long_context_retry=args.jev_long_context,
             close_call_margin=args.close_call_margin,
             shortlist=args.shortlist,
+            role_retries=args.role_retries,
         )
     elif args.command == "add":
         result = add_papers(args.manifest, args.run_dir)

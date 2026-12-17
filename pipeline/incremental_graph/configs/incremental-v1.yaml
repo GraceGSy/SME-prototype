@@ -23,7 +23,7 @@ stages:
     handler: generate_section_role_statements
     phase: structural
     skill: generate-role-statement
-    prompt: section-role-statement/v1
+    prompt: section-role-statement/v2
     context: section-role-statement
     max_tokens: 2048
 
@@ -46,7 +46,7 @@ stages:
     handler: generate_section_group_role_statements
     phase: structural
     skill: generate-role-statement
-    prompt: group-role-statement/v1
+    prompt: group-role-statement/v2
     context: group-role-statement
     max_tokens: 2048
 
@@ -65,7 +65,7 @@ stages:
     handler: regenerate_rerepresented_section_role_statements
     phase: structural
     skill: generate-role-statement
-    prompt: group-role-statement/v1
+    prompt: group-role-statement/v2
     context: group-role-statement
     max_tokens: 2048
 
@@ -73,7 +73,7 @@ stages:
     handler: generate_paragraph_role_statements
     phase: paragraph
     skill: generate-role-statement
-    prompt: paragraph-role-statement/v1
+    prompt: paragraph-role-statement/v2
     context: paragraph-role-statement
     max_tokens: 2048
 
@@ -96,7 +96,7 @@ stages:
     handler: generate_paragraph_group_role_statements
     phase: paragraph
     skill: generate-role-statement
-    prompt: group-role-statement/v1
+    prompt: group-role-statement/v2
     context: group-role-statement
     max_tokens: 2048
 
@@ -115,6 +115,6 @@ stages:
     handler: regenerate_rerepresented_paragraph_role_statements
     phase: paragraph
     skill: generate-role-statement
-    prompt: group-role-statement/v1
+    prompt: group-role-statement/v2
     context: group-role-statement
     max_tokens: 2048
