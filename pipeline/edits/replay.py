@@ -107,7 +107,8 @@ class EditedRun:
 
     # Edits ---------------------------------------------------------------------------
 
-    def apply(self, edit: Edit) -> None:
+    def apply(self, edit: Edit) -> dict[str, Any]:
+        """Apply one edit; return what it did (for a move: the groups it left and joined)."""
         handler = {
             "group_role": self._group_role,
             "unit_role": self._unit_role,
@@ -122,6 +123,7 @@ class EditedRun:
             edit=edit.model_dump(exclude_none=True),
             **details,
         )
+        return details
 
     def _group_role(self, edit: Edit) -> None:
         if edit.group_id not in self.graph.graph:

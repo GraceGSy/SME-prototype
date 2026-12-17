@@ -37,8 +37,9 @@ class Edit(BaseModel):
     time: str
     kind: Kind
     note: str = ""
-    # Local: change only this thing. Global propagation is not built yet.
-    scope: Literal["local"] = "local"
+    # Local: change only this thing. Global: also propose follow-ups (followups.py), priced
+    # first and run only when the expert confirms; their answers are never applied on their own.
+    scope: Literal["local", "global"] = "local"
     group_id: str | None = None
     paper_id: str | None = None
     unit_id: str | None = None

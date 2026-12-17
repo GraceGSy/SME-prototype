@@ -7,6 +7,14 @@
     python -m pipeline.edits runs/<run> undo --author A EDIT_ID
     python -m pipeline.edits runs/<run> rebuild
 
+A global edit (``--scope global``) is previewed first, with no model call:
+``--preview`` prints its calls, what they could change, what is locked, the estimated
+price and a plan hash; ``--accept HASH`` logs the edit and makes exactly those calls.
+Their answers are suggestions:
+
+    python -m pipeline.edits runs/<run> suggestions
+    python -m pipeline.edits runs/<run> decide --author A EDIT_ID SUGGESTION_ID accept|reject
+
 ``move`` moves a section when the unit is a section, otherwise a paragraph. ``--new`` starts
 a new group: for a paragraph under PARENT (a section group; default its current one), for a
 section at the top level. Every command but ``list`` and ``rebuild`` checks the edit against
@@ -19,6 +27,7 @@ import argparse
 import json
 from pathlib import Path
 
+from . import followups
 from .log import append as append_edit
 from .log import new_edit, read
 from .replay import EditedRun, EditError, check, rebuild
@@ -30,10 +39,20 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list")
     commands.add_parser("rebuild")
+    commands.add_parser("suggestions")
+    decide = commands.add_parser("decide")
+    decide.add_argument("--author", required=True)
+    decide.add_argument("edit_id")
+    decide.add_argument("suggestion_id")
+    decide.add_argument("decision", choices=["accept", "reject"])
     for name in ("group-role", "unit-role", "move", "undo"):
         command = commands.add_parser(name)
         command.add_argument("--author", required=True)
         command.add_argument("--note", default="")
+        if name != "undo":
+            command.add_argument("--scope", choices=["local", "global"], default="local")
+            command.add_argument("--preview", action="store_true", help="global: show the plan")
+            command.add_argument("--accept", metavar="PLAN_HASH", help="global: run this plan")
     commands.choices["group-role"].add_argument("--group", required=True)
     commands.choices["group-role"].add_argument("--role", required=True)
     for name in ("unit-role", "move"):
@@ -53,7 +72,24 @@ def main() -> None:
     if args.command == "rebuild":
         print(rebuild(args.run_dir))
         return
+    if args.command == "suggestions":
+        print(json.dumps(followups.stored(args.run_dir), indent=2))
+        return
+    revision = read_revision(args.run_dir)
+    if args.command == "decide":
+        record = followups.decide(
+            args.run_dir,
+            revision,
+            args.author,
+            args.edit_id,
+            args.suggestion_id,
+            args.decision == "accept",
+        )
+        print(json.dumps(record["decisions"][args.suggestion_id]))
+        return
     common = {"author": args.author, "note": args.note}
+    if getattr(args, "scope", "local") == "global":
+        common["scope"] = "global"
     if args.command == "group-role":
         edit = new_edit(kind="group_role", group_id=args.group, role_statement=args.role, **common)
     elif args.command == "unit-role":
@@ -69,11 +105,22 @@ def main() -> None:
     else:
         edit = _move(args, common)
     try:
+        if edit.scope == "global":
+            if args.preview or not args.accept:
+                print(json.dumps(followups.preview(args.run_dir, revision, edit), indent=2))
+                return
+            record = followups.accept(args.run_dir, revision, edit, args.accept)
+            print(json.dumps({"logged": edit.edit_id, "suggestions": record["suggestions"]}))
+            return
         check(args.run_dir, edit)
-    except EditError as error:
+    except (EditError, ValueError) as error:
         raise SystemExit(f"Not applied: {error}") from None
     append_edit(args.run_dir, edit)
     print(json.dumps({"logged": edit.edit_id, "kind": edit.kind}))
+
+
+def read_revision(run_dir: Path) -> str:
+    return json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["current_revision"]
 
 
 def _move(args, common):

@@ -1,7 +1,42 @@
 # Plan: expert edits on a finished run
 
-Status: steps 1 (edit log and replay) and 2 (edit controls in the local inspector) are built,
-Dec 17, 2026; steps 3 and 4 are not.
+Status: steps 1 (edit log and replay), 2 (edit controls in the local inspector) and 3
+(global edits: a deterministic preview, then accept) are built, Dec 17, 2026; step 4 is not.
+
+## Using step 3: global edits
+
+A global edit is previewed before anything is logged or called. The preview is computed by
+fixed rules in code, with no model call and no network, and is the same every time for the
+same run, edits and proposed edit:
+
+| Edit | Calls in the preview |
+|---|---|
+| Move a paragraph or section | A group-role refresh (Claude, 15-word group prompt) for the group it leaves and the group it joins, each only if it has two or more members afterwards |
+| Rewrite a group's role | One Jev yes/no per member: does this member do the new role? |
+| Rewrite a section's or paragraph's role | A group-role refresh for its group, and one Jev yes/no for the unit against its group's role, if the group has two or more members |
+
+Locked items are listed and never called: a group whose role an expert wrote gets no refresh,
+and a unit an expert placed gets no yes/no. The preview also lists the groups and units that
+could change and an estimated price (characters / 4 tokens; Jev $0.042 per million input
+tokens, output free; Sonnet 5.5 $2 / $10 per million), and a plan hash. Accepting sends that
+hash: the plan is computed again and refused if it differs (the run or the edits changed).
+Otherwise the edit is logged and exactly the previewed calls are made. Their answers are
+suggestions in `runs/<run>/edits/followups/<edit_id>.json`, never applied on their own: a new
+group role, or "this unit may not fit" (moving it into a group of its own). The expert accepts
+or rejects each; an accepted one is logged as an ordinary edit. Moving a section does not
+re-match its paragraphs; that would need the pipeline's matching steps.
+
+```bash
+python -m pipeline.edits runs/<run> move --author "Name" --paper P --unit U --to G --scope global --preview
+python -m pipeline.edits runs/<run> move --author "Name" --paper P --unit U --to G --scope global --accept PLAN_HASH
+python -m pipeline.edits runs/<run> suggestions
+python -m pipeline.edits runs/<run> decide --author "Name" EDIT_ID s1 accept
+```
+
+In the inspector, tick "Global" before an edit: the panel shows the preview table (calls,
+what could change, what is locked, the estimate) with Accept and Cancel, and lists the
+suggestions of accepted global edits with Accept and Reject. Code:
+[pipeline/edits/followups.py](../../pipeline/edits/followups.py).
 
 ## Using step 2
 

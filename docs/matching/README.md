@@ -81,6 +81,16 @@ again for paragraphs inside each section group.
 
 Long context (262k tokens) is always on, so Jev always sees each paper whole.
 
+## Expert edits after a run
+
+A finished run can be corrected by hand without rerunning it: see
+[docs/plans/expert-edits.md](../plans/expert-edits.md). A local edit changes only what was
+touched. A global edit is previewed first by fixed rules, with no model call: a move refreshes
+the roles of the groups it leaves and joins, a group-role rewrite asks Jev whether each member
+fits the new role, and a unit-role rewrite refreshes its group's role and asks whether the
+unit still fits. Units and roles an expert set are locked and never re-checked. The answers
+are suggestions the expert accepts or rejects.
+
 ## Cost per new document
 
 Each new unit costs at most about 12 Jev calls: one shortlist ranking, up to 10 yes/no
