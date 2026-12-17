@@ -51,9 +51,13 @@ class RoleGraph:
         family_id: str | None = None,
         owner_group_id: str | None = None,
         membership_role: str | None = None,
+        id_salt: str | None = None,
     ) -> str:
         prefix = "section-group" if level == "section" else "paragraph-group"
-        node_id = stable_id(prefix, parent_id or "root", paper_id, member_id)
+        # An expert edit salts the ID, so a new group never collides with an earlier one.
+        node_id = stable_id(
+            prefix, parent_id or "root", paper_id, member_id, *filter(None, [id_salt])
+        )
         if node_id in self.graph:
             raise ValueError(f"Node ID collision: {node_id}")
         member = _member(
@@ -98,10 +102,11 @@ class RoleGraph:
         membership_role: str | None = None,
     ) -> None:
         members = self.graph.nodes[node_id]["members"]
-        # A section fan-in member is the one permitted second section from a paper.
+        # A section fan-in member is the one permitted second section from a paper; an
+        # expert may also place a second section from a paper.
         if (
             self.graph.nodes[node_id]["level"] == "section"
-            and membership_role != "fan_in"
+            and membership_role not in ("fan_in", "expert")
             and any(existing["paper_id"] == paper_id for existing in members)
         ):
             raise ValueError(f"Node {node_id} already contains a member from {paper_id}")
@@ -235,14 +240,22 @@ class RoleGraph:
         return member
 
     def remove_member(
-        self, node_id: str, paper_id: str, unit_id: str, *, paper_index: int, reason: str
+        self,
+        node_id: str,
+        paper_id: str,
+        unit_id: str,
+        *,
+        paper_index: int,
+        reason: str,
+        allow_section: bool = False,
     ) -> bool:
-        """Take one unit out of a paragraph group; a group left empty is removed.
+        """Take one unit out of a group; a group left empty is removed.
 
-        Returns whether the group itself was removed.
+        Only paragraphs leave groups during a run; an expert edit may also move a section
+        (``allow_section``). Returns whether the group itself was removed.
         """
         data = self.graph.nodes[node_id]
-        if data["level"] != "paragraph":
+        if data["level"] != "paragraph" and not allow_section:
             raise ValueError("Only paragraph members can be taken out of a group")
         member = next(
             m for m in data["members"] if (m["paper_id"], m["unit_id"]) == (paper_id, unit_id)

@@ -1,6 +1,24 @@
 # Plan: expert edits on a finished run
 
-Status: proposal, Dec 16, 2026. Nothing here is built yet.
+Status: step 1 (edit log and replay) is built, Dec 17, 2026; steps 2 to 4 are not.
+
+## Using step 1
+
+```bash
+python -m pipeline.edits runs/<run> move --author "Name" --paper mesotext --unit s0003.ss0002.p0001 --to paragraph-group-...
+python -m pipeline.edits runs/<run> move --author "Name" --paper mesotext --unit s0008 --new
+python -m pipeline.edits runs/<run> group-role --author "Name" --group section-group-... --role "..."
+python -m pipeline.edits runs/<run> unit-role --author "Name" --paper ... --unit ... --role "..."
+python -m pipeline.edits runs/<run> undo --author "Name" edit-...
+python -m pipeline.edits runs/<run> rebuild
+```
+
+Edits are appended to `runs/<run>/edits/<author>.jsonl` after a check that they apply.
+`rebuild` replays them onto the run's final graph and writes `runs/<run>/edited/<revision>/`
+(`dataset/` in the viewer format, `provenance/events.jsonl` with the run's events followed by
+the edits', `locks.json`, `edits.json`). The run's own revision is not touched. Code:
+[pipeline/edits/](../../pipeline/edits/) (`log.py` the log, `replay.py` the replay,
+`__main__.py` the command line).
 
 ## What an expert can change
 
