@@ -4,7 +4,8 @@ const catalogSchema = z.array(
   z.strictObject({
     id: z.string().regex(/^[A-Za-z0-9_-]+$/),
     label: z.string().min(1),
-    revisions: z.array(z.string().regex(/^revision-[0-9]{4,}$/)).min(1),
+    // A local run may also list its expert-edit result (edited-revision-NNNN).
+    revisions: z.array(z.string().regex(/^(edited-)?revision-[0-9]{4,}$/)).min(1),
     sectionRevisions: z.array(z.string()).optional(),
     collection: z.string().min(1).optional(),
     revisionLabels: z.record(z.string(), z.string()).optional(),
@@ -83,7 +84,9 @@ export async function localDatasetBase() {
   form.append(labeled("Run", runSelect));
   if (!document.documentElement.hasAttribute("data-public-catalog")) {
     const trace = document.createElement("a");
-    trace.href = "/trace?" + new URLSearchParams({ run: run.id, revision });
+    // Expert edits are made from the trace of the revision they edit.
+    const traced = revision.replace(/^edited-/, "");
+    trace.href = "/trace?" + new URLSearchParams({ run: run.id, revision: traced });
     trace.textContent = "Trace this run";
     form.append(trace);
   }

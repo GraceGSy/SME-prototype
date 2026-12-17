@@ -58,6 +58,12 @@ class EditedRun:
         for edge in saved["edges"]:
             attrs = {k: v for k, v in edge.items() if k not in ("source", "target", "key")}
             self.graph.graph.add_edge(edge["source"], edge["target"], key=edge["key"], **attrs)
+        # Roles post-generated for groups made shared by rescue are part of the base.
+        post = source / "post" / "rescue-group-roles.json"
+        if post.is_file():
+            for node_id, entry in read_json(post)["groups"].items():
+                if node_id in self.graph.graph:
+                    self._set_role(node_id, entry["role_statement"], "post_generated")
         self.locks: dict[str, Any] = {"placements": {}, "group_roles": {}, "unit_roles": {}}
 
     # Lookups -------------------------------------------------------------------------

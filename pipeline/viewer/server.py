@@ -43,7 +43,9 @@ class RunCatalog:
             raise ValueError("viewer.json requires exactly one nonempty, unpadded label")
         return value["label"]
 
-    def entries(self, *, include_checkpoints=False):
+    def entries(self, *, include_checkpoints=False, include_edited=False):
+        """Completed revisions per run. ``include_edited`` adds local expert-edit results
+        (``edited-revision-NNNN``), listed before their base so "latest" stays the run."""
         entries = []
         for run in self.root.iterdir():
             if not run.is_dir() or not re.fullmatch(r"[A-Za-z0-9_-]+", run.name):
@@ -89,6 +91,13 @@ class RunCatalog:
                     "revisions": revisions,
                     "modified": modified,
                 }
+                edited = [rev for rev in revisions if (run / "edited" / rev / "dataset").is_dir()]
+                if include_edited and edited:
+                    entry["revisions"] = [f"edited-{rev}" for rev in edited] + revisions
+                    entry["revisionLabels"] = {
+                        f"edited-{rev}": f"Revision {int(rev.split('-')[1])} with expert edits"
+                        for rev in edited
+                    }
                 if checkpoints:
                     entry["sectionRevisions"] = sorted(checkpoints)
                 entries.append(entry)
@@ -120,9 +129,14 @@ class RunCatalog:
         }
 
     def dataset(self, run, revision):
-        if not any(e["id"] == run and revision in e["revisions"] for e in self.entries()):
+        entries = self.entries(include_edited=True)
+        if not any(e["id"] == run and revision in e["revisions"] for e in entries):
             raise ValueError("Unknown or unfinished run revision")
-        path = (self.root / run / "revisions" / revision / "dataset").resolve(strict=True)
+        if revision.startswith("edited-"):
+            folder = self.root / run / "edited" / revision.removeprefix("edited-")
+        else:
+            folder = self.root / run / "revisions" / revision
+        path = (folder / "dataset").resolve(strict=True)
         if not path.is_relative_to(self.root):
             raise ValueError("Dataset must stay inside the runs directory")
         return path
@@ -136,7 +150,9 @@ def handler_for(catalog):
                 if path == "/trace" or path.startswith("/trace/"):
                     return self.serve_trace(path)
                 if path == "/local.json":
-                    return self.send_json(catalog.entries(include_checkpoints=True))
+                    return self.send_json(
+                        catalog.entries(include_checkpoints=True, include_edited=True)
+                    )
                 assets = {"/": VIEWER / "index.html", "/index.html": VIEWER / "index.html"}
                 assets.update(
                     {"/" + target: VIEWER / source for source, target in VIEWER_ASSETS.items()}
@@ -144,7 +160,8 @@ def handler_for(catalog):
                 if path in assets:
                     return self.send_file(assets[path])
                 match = re.fullmatch(
-                    r"/runs/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})/([A-Za-z0-9_.-]+\.json)", path
+                    r"/runs/([A-Za-z0-9_-]+)/((?:edited-)?revision-[0-9]{4,})/([A-Za-z0-9_.-]+\.json)",
+                    path,
                 )
                 if not match:
                     return self.send_error(404)
@@ -165,10 +182,52 @@ def handler_for(catalog):
             except (ValueError, OSError, DatasetValidationError) as error:
                 self.send_error(400, str(error))
 
+        def local_only(self):
+            """Edits and traces answer only this machine, and only same-origin pages."""
+            host = self.headers.get("Host", "").split(":")[0]
+            origin = self.headers.get("Origin")
+            if host not in {"localhost", "127.0.0.1"}:
+                return False
+            return origin is None or urlsplit(origin).hostname in {"localhost", "127.0.0.1"}
+
+        def do_POST(self):
+            from ..edits import api
+            from ..edits.replay import EditError
+
+            path = urlsplit(self.path).path
+            match = re.fullmatch(r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})/edits", path)
+            if not match:
+                return self.send_error(404)
+            if not self.local_only():
+                return self.send_error(403)
+            run, revision = match.groups()
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 100_000:
+                    raise ValueError("An edit is a small JSON object")
+                body = json.loads(self.rfile.read(length))
+                author = str(body.pop("author", "")).strip()
+                if not author:
+                    raise ValueError("Say who is making the edit")
+                run_dir = catalog.root / run
+                if not (run_dir / "revisions" / revision / "dataset").is_dir():
+                    raise ValueError("Unknown or unfinished run revision")
+                return self.send_json(api.submit(run_dir, revision, author, body))
+            except (ValueError, EditError) as error:
+                return self.send_json_error(400, str(error))
+
+        def send_json_error(self, status, message):
+            content = json.dumps({"error": message}).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(content)))
+            self.end_headers()
+            self.wfile.write(content)
+
         def serve_trace(self, path):
             from . import trace
 
-            if self.headers.get("Host", "").split(":")[0] not in {"localhost", "127.0.0.1"}:
+            if not self.local_only():
                 return self.send_error(403)
             if path in {"/trace", "/trace/"}:
                 return self.send_file(VIEWER / "trace.html")
@@ -176,6 +235,15 @@ def handler_for(catalog):
                 return self.send_file(VIEWER / "trace-advanced.html")
             if path == "/trace/runs":
                 return self.send_json(trace.revisions(catalog.root))
+            edits = re.fullmatch(r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})/edits", path)
+            if edits:
+                from ..edits import api
+
+                run, revision = edits.groups()
+                run_dir = catalog.root / run
+                if not (run_dir / "revisions" / revision / "dataset").is_dir():
+                    return self.send_error(404)
+                return self.send_json(api.state(run_dir, revision))
             match = re.fullmatch(
                 r"/trace/([A-Za-z0-9_-]+)/(revision-[0-9]{4,})"
                 r"(?:/((?:attempt|event)-[0-9]+|receipt-[a-f0-9]{20}|unit:[\w-]+:[\w.-]+|outline))?",

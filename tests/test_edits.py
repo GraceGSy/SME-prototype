@@ -23,7 +23,9 @@ def tree_hash(path: Path) -> str:
     return digest.hexdigest()
 
 
-class EditsTest(unittest.TestCase):
+class EditFixture(unittest.TestCase):
+    """A finished three-paper run with paragraphs, and helpers to edit it."""
+
     run_three = test_pairwise_nodes.PairwiseNodeMatchingTest.run_three
 
     def setUp(self):
@@ -67,8 +69,8 @@ class EditsTest(unittest.TestCase):
         snapshot = snapshot or self.base
         return next(g for g in snapshot["groups"] if len({m["paper"] for m in g["members"]}) == 3)
 
-    # Tests ---------------------------------------------------------------------------
 
+class EditsTest(EditFixture):
     def test_the_log_is_append_only_and_one_file_per_author(self):
         group = self.shared_paragraph_group()
         first = self.edit("group_role", group_id=group["group_id"], role_statement="First.")
@@ -226,3 +228,78 @@ class EditsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EditServerTest(EditFixture):
+    """The local inspector's edit endpoints, over HTTP."""
+
+    def serve(self):
+        import threading
+        from http.server import ThreadingHTTPServer
+
+        from pipeline.viewer.server import RunCatalog, handler_for
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(RunCatalog(self.run_dir.parent)))
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        self.addCleanup(worker.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        run = self.run_dir.name
+        return f"http://127.0.0.1:{server.server_port}", f"/trace/{run}/{self.revision.name}/edits"
+
+    def post(self, url, body, origin=None):
+        import json
+        from urllib.request import Request, urlopen
+
+        headers = {"Content-Type": "application/json"}
+        if origin:
+            headers["Origin"] = origin
+        request = Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        with urlopen(request) as response:
+            return json.load(response)
+
+    def test_an_edit_posted_from_the_inspector_is_logged_rebuilt_and_served(self):
+        import json
+        from urllib.error import HTTPError
+        from urllib.request import urlopen
+
+        base, edits = self.serve()
+        with urlopen(base + edits) as response:
+            state = json.load(response)
+        self.assertEqual((state["edits"], state["edited_revision"]), ([], None))
+        shared = self.shared_paragraph_group()
+        body = {
+            "author": "Kanishk Tantia",
+            "kind": "group_role",
+            "group_id": shared["group_id"],
+            "role_statement": "Served role.",
+        }
+        with self.assertRaises(HTTPError) as refused:
+            self.post(base + edits, body, origin="http://elsewhere.example")
+        self.assertEqual(refused.exception.code, 403)
+        with self.assertRaises(HTTPError) as anonymous:
+            self.post(base + edits, {**body, "author": ""})
+        self.assertEqual(anonymous.exception.code, 400)
+        reply = self.post(base + edits, body)
+        edited = reply["edited_revision"]
+        self.assertEqual(edited, "edited-" + self.revision.name)
+        # The viewer lists the edited result before the run, so "latest" is still the run.
+        with urlopen(base + "/local.json") as response:
+            [entry] = [e for e in json.load(response) if e["id"] == self.run_dir.name]
+        self.assertEqual(entry["revisions"], [edited, self.revision.name])
+        run = self.run_dir.name
+        with urlopen(f"{base}/runs/{run}/{edited}/final_snapshot.json") as response:
+            snapshot = json.load(response)
+        after = next(g for g in snapshot["groups"] if g["group_id"] == shared["group_id"])
+        self.assertEqual(after["role_statement"], "Served role.")
+        with urlopen(f"{base}/runs/{run}/{self.revision.name}/final_snapshot.json") as response:
+            original = json.load(response)
+        before = next(g for g in original["groups"] if g["group_id"] == shared["group_id"])
+        self.assertEqual(before["role_statement"], shared["role_statement"])
+        # A bad edit is refused with a reason and not logged.
+        with self.assertRaises(HTTPError) as bad:
+            self.post(base + edits, {**body, "group_id": "paragraph-group-missing"})
+        self.assertEqual(bad.exception.code, 400)
+        self.assertIn("Unknown group", json.load(bad.exception)["error"])
+        self.assertEqual(len(read(self.run_dir)), 1)
