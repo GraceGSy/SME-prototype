@@ -1,0 +1,35 @@
+{
+  "generated_by": "pipeline.viewer.post_roles",
+  "note": "Post-generated after the run finished; not part of the run's journal or cache.",
+  "model": "claude-sonnet-5-5",
+  "prompt": "group-role-statement/v2",
+  "groups": {
+    "section-group-11be0cec7f77": {
+      "role_statement": "Evaluates the proposed interface against a baseline by describing the study design and reporting comparative results with participant evidence.",
+      "words": 19,
+      "previous_role_statement": "Tests, via a controlled ablation experiment, whether the design's components work individually or only together.",
+      "members": 1,
+      "rescued_subsections": 13,
+      "stop_reason": "end_turn",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 20344,
+        "output_tokens": 48,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "cost_usd": 0.04117
+    }
+  },
+  "cost_usd": 0.04117
+}

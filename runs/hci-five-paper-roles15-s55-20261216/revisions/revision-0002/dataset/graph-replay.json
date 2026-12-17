@@ -1,0 +1,1023 @@
+{
+  "schema_version": 1,
+  "mode": "incremental_graph_replay",
+  "paper_order": [
+    "abstractexplorer",
+    "corpusstudio",
+    "examplore_chi18",
+    "mesotext",
+    "paralib_uist22"
+  ],
+  "final_graph_hash": "b0422fac8a18b921e51f5cbcad78194365e40c5afd1a87543fc53944f352cca4",
+  "layouts": {
+    "section": {
+      "section-group-11be0cec7f77": {
+        "x": 0.613006,
+        "y": 0.92
+      },
+      "section-group-264d31b73b39": {
+        "x": 0.92,
+        "y": 0.583422
+      },
+      "section-group-31dae278f99b": {
+        "x": 0.168296,
+        "y": 0.197547
+      },
+      "section-group-3b857ae1dbaf": {
+        "x": 0.08,
+        "y": 0.640031
+      },
+      "section-group-856119f080c8": {
+        "x": 0.806329,
+        "y": 0.78844
+      },
+      "section-group-95569492e9e8": {
+        "x": 0.206005,
+        "y": 0.846895
+      },
+      "section-group-b475b9d6107e": {
+        "x": 0.918963,
+        "y": 0.341886
+      },
+      "section-group-cb1db7901cee": {
+        "x": 0.361718,
+        "y": 0.090219
+      },
+      "section-group-d4084248c7a6": {
+        "x": 0.406866,
+        "y": 0.888708
+      },
+      "section-group-e6a0a0b75d91": {
+        "x": 0.576135,
+        "y": 0.08
+      },
+      "section-group-ed52a960f4ab": {
+        "x": 0.778638,
+        "y": 0.153835
+      },
+      "section-group-f494dac7115f": {
+        "x": 0.092834,
+        "y": 0.412008
+      }
+    },
+    "paragraph": {
+      "paragraph-group-01ed254e5a80": {
+        "x": 0.444282,
+        "y": 0.916016
+      },
+      "paragraph-group-01f3901a5260": {
+        "x": 0.87755,
+        "y": 0.640173
+      },
+      "paragraph-group-02b79f5574b9": {
+        "x": 0.195585,
+        "y": 0.208388
+      },
+      "paragraph-group-02cc1b1af7c7": {
+        "x": 0.134057,
+        "y": 0.720465
+      },
+      "paragraph-group-0367821e4aa9": {
+        "x": 0.649314,
+        "y": 0.872821
+      },
+      "paragraph-group-03b06ba6937b": {
+        "x": 0.224205,
+        "y": 0.8365
+      },
+      "paragraph-group-046a406df2cd": {
+        "x": 0.812139,
+        "y": 0.222427
+      },
+      "paragraph-group-04cc37247dd7": {
+        "x": 0.177417,
+        "y": 0.23359
+      },
+      "paragraph-group-0552e72cc7f7": {
+        "x": 0.103909,
+        "y": 0.53515
+      },
+      "paragraph-group-05b7dde4404b": {
+        "x": 0.424203,
+        "y": 0.106081
+      },
+      "paragraph-group-0626487b3eab": {
+        "x": 0.612436,
+        "y": 0.102043
+      },
+      "paragraph-group-0626994ff881": {
+        "x": 0.137981,
+        "y": 0.323938
+      },
+      "paragraph-group-084672dae852": {
+        "x": 0.431109,
+        "y": 0.900426
+      },
+      "paragraph-group-089eda401d43": {
+        "x": 0.093531,
+        "y": 0.490933
+      },
+      "paragraph-group-0a5d2df0d9aa": {
+        "x": 0.549917,
+        "y": 0.082906
+      },
+      "paragraph-group-0a6201631d14": {
+        "x": 0.581395,
+        "y": 0.097158
+      },
+      "paragraph-group-0b8c5d26fff1": {
+        "x": 0.253563,
+        "y": 0.853962
+      },
+      "paragraph-group-0e274b294956": {
+        "x": 0.878248,
+        "y": 0.696006
+      },
+      "paragraph-group-0fdf95e56cba": {
+        "x": 0.311463,
+        "y": 0.12617
+      },
+      "paragraph-group-102813926bf8": {
+        "x": 0.873972,
+        "y": 0.362309
+      },
+      "paragraph-group-1269f313c31e": {
+        "x": 0.09244,
+        "y": 0.436867
+      },
+      "paragraph-group-153438f3d0f1": {
+        "x": 0.161244,
+        "y": 0.766821
+      },
+      "paragraph-group-1a6c0a33229f": {
+        "x": 0.230527,
+        "y": 0.803048
+      },
+      "paragraph-group-1ac75737ddbc": {
+        "x": 0.126714,
+        "y": 0.63493
+      },
+      "paragraph-group-1cf2abf642b9": {
+        "x": 0.559073,
+        "y": 0.095267
+      },
+      "paragraph-group-1cf3f2421045": {
+        "x": 0.887358,
+        "y": 0.674672
+      },
+      "paragraph-group-1ea668d016c9": {
+        "x": 0.784571,
+        "y": 0.820627
+      },
+      "paragraph-group-1fd65e295856": {
+        "x": 0.526039,
+        "y": 0.916012
+      },
+      "paragraph-group-20c512642f2b": {
+        "x": 0.147848,
+        "y": 0.265364
+      },
+      "paragraph-group-20e0c70a3f87": {
+        "x": 0.093358,
+        "y": 0.391189
+      },
+      "paragraph-group-22651654f335": {
+        "x": 0.294619,
+        "y": 0.152483
+      },
+      "paragraph-group-2274819d56c4": {
+        "x": 0.874798,
+        "y": 0.331171
+      },
+      "paragraph-group-232d8e3317e5": {
+        "x": 0.106496,
+        "y": 0.576232
+      },
+      "paragraph-group-24036463bd24": {
+        "x": 0.244079,
+        "y": 0.831733
+      },
+      "paragraph-group-267bec93ad58": {
+        "x": 0.274829,
+        "y": 0.869499
+      },
+      "paragraph-group-27b4ec3fa4d3": {
+        "x": 0.743646,
+        "y": 0.163821
+      },
+      "paragraph-group-291de3f29bb6": {
+        "x": 0.102645,
+        "y": 0.658521
+      },
+      "paragraph-group-2b29b2cac635": {
+        "x": 0.74215,
+        "y": 0.827501
+      },
+      "paragraph-group-2c7dba290223": {
+        "x": 0.726025,
+        "y": 0.142429
+      },
+      "paragraph-group-2c7f9614a15a": {
+        "x": 0.427353,
+        "y": 0.091521
+      },
+      "paragraph-group-2d4532350d4d": {
+        "x": 0.905286,
+        "y": 0.576799
+      },
+      "paragraph-group-2d4b186ac554": {
+        "x": 0.389169,
+        "y": 0.094458
+      },
+      "paragraph-group-2ea655ef9781": {
+        "x": 0.197269,
+        "y": 0.232653
+      },
+      "paragraph-group-2f94b7c53ca7": {
+        "x": 0.822811,
+        "y": 0.74274
+      },
+      "paragraph-group-31f4d2bc55bd": {
+        "x": 0.912815,
+        "y": 0.482642
+      },
+      "paragraph-group-31fa068568a9": {
+        "x": 0.160509,
+        "y": 0.74189
+      },
+      "paragraph-group-33a9c6164c1b": {
+        "x": 0.889596,
+        "y": 0.606409
+      },
+      "paragraph-group-35c1b654adf1": {
+        "x": 0.893731,
+        "y": 0.411003
+      },
+      "paragraph-group-36635ecffbc2": {
+        "x": 0.599072,
+        "y": 0.122604
+      },
+      "paragraph-group-37145c2096e4": {
+        "x": 0.155837,
+        "y": 0.240288
+      },
+      "paragraph-group-3800d4678990": {
+        "x": 0.092393,
+        "y": 0.605733
+      },
+      "paragraph-group-39748f0f430a": {
+        "x": 0.118473,
+        "y": 0.405224
+      },
+      "paragraph-group-3a890c4b9fb9": {
+        "x": 0.86194,
+        "y": 0.286452
+      },
+      "paragraph-group-3c57f2b50f80": {
+        "x": 0.409077,
+        "y": 0.89456
+      },
+      "paragraph-group-3ca6c60b77da": {
+        "x": 0.278158,
+        "y": 0.139823
+      },
+      "paragraph-group-3d2ff41ff553": {
+        "x": 0.232229,
+        "y": 0.183511
+      },
+      "paragraph-group-3d5906a08f2f": {
+        "x": 0.84429,
+        "y": 0.747643
+      },
+      "paragraph-group-3f2443fbca0a": {
+        "x": 0.58042,
+        "y": 0.906153
+      },
+      "paragraph-group-3f48b195241c": {
+        "x": 0.771956,
+        "y": 0.18312
+      },
+      "paragraph-group-40530106c871": {
+        "x": 0.913506,
+        "y": 0.498642
+      },
+      "paragraph-group-40f98694b7c0": {
+        "x": 0.690047,
+        "y": 0.876426
+      },
+      "paragraph-group-416a71e9d67c": {
+        "x": 0.297687,
+        "y": 0.135444
+      },
+      "paragraph-group-41739b203036": {
+        "x": 0.120906,
+        "y": 0.356362
+      },
+      "paragraph-group-42f46c1cff86": {
+        "x": 0.735745,
+        "y": 0.84806
+      },
+      "paragraph-group-4340a5751cc2": {
+        "x": 0.08,
+        "y": 0.467368
+      },
+      "paragraph-group-451d8bf281b3": {
+        "x": 0.392962,
+        "y": 0.107599
+      },
+      "paragraph-group-45edf785fd89": {
+        "x": 0.119964,
+        "y": 0.331945
+      },
+      "paragraph-group-46770fb6ed18": {
+        "x": 0.89939,
+        "y": 0.369935
+      },
+      "paragraph-group-474d73101d08": {
+        "x": 0.454375,
+        "y": 0.896612
+      },
+      "paragraph-group-47e0fa23053c": {
+        "x": 0.418991,
+        "y": 0.913906
+      },
+      "paragraph-group-4842db800238": {
+        "x": 0.879464,
+        "y": 0.311177
+      },
+      "paragraph-group-49167849790c": {
+        "x": 0.522174,
+        "y": 0.101025
+      },
+      "paragraph-group-4ada64eb812b": {
+        "x": 0.323263,
+        "y": 0.114874
+      },
+      "paragraph-group-4af8f92e2513": {
+        "x": 0.891064,
+        "y": 0.477993
+      },
+      "paragraph-group-4b923b9ef4e8": {
+        "x": 0.107044,
+        "y": 0.346231
+      },
+      "paragraph-group-4c93b14bcc5d": {
+        "x": 0.845319,
+        "y": 0.259446
+      },
+      "paragraph-group-4d080c92bfeb": {
+        "x": 0.096985,
+        "y": 0.423322
+      },
+      "paragraph-group-4e00020c095c": {
+        "x": 0.892248,
+        "y": 0.334983
+      },
+      "paragraph-group-4f26bf1ddfd5": {
+        "x": 0.59669,
+        "y": 0.894397
+      },
+      "paragraph-group-50277103a178": {
+        "x": 0.271405,
+        "y": 0.840096
+      },
+      "paragraph-group-51d0cf781905": {
+        "x": 0.257535,
+        "y": 0.815349
+      },
+      "paragraph-group-51e6acb2510a": {
+        "x": 0.887431,
+        "y": 0.57144
+      },
+      "paragraph-group-530963f708c2": {
+        "x": 0.18412,
+        "y": 0.783256
+      },
+      "paragraph-group-54401d74e595": {
+        "x": 0.268403,
+        "y": 0.159198
+      },
+      "paragraph-group-553353ee2e9c": {
+        "x": 0.085903,
+        "y": 0.567515
+      },
+      "paragraph-group-553a45c71e24": {
+        "x": 0.661518,
+        "y": 0.107994
+      },
+      "paragraph-group-577ac8488853": {
+        "x": 0.48777,
+        "y": 0.094545
+      },
+      "paragraph-group-59c774c6a9cd": {
+        "x": 0.667392,
+        "y": 0.123925
+      },
+      "paragraph-group-5ae866a0e2a8": {
+        "x": 0.829952,
+        "y": 0.272391
+      },
+      "paragraph-group-5ce4be8ee35b": {
+        "x": 0.832548,
+        "y": 0.231431
+      },
+      "paragraph-group-5d8f6dcd23c0": {
+        "x": 0.339393,
+        "y": 0.115785
+      },
+      "paragraph-group-5d9fa1320068": {
+        "x": 0.803073,
+        "y": 0.801073
+      },
+      "paragraph-group-5f15286425d9": {
+        "x": 0.153827,
+        "y": 0.711612
+      },
+      "paragraph-group-5fa774e042b7": {
+        "x": 0.906385,
+        "y": 0.535185
+      },
+      "paragraph-group-61325aa5054c": {
+        "x": 0.645958,
+        "y": 0.123667
+      },
+      "paragraph-group-61f566c7a1ad": {
+        "x": 0.212482,
+        "y": 0.816105
+      },
+      "paragraph-group-65edc363806a": {
+        "x": 0.896056,
+        "y": 0.626123
+      },
+      "paragraph-group-66b59477455d": {
+        "x": 0.167543,
+        "y": 0.276323
+      },
+      "paragraph-group-675e5bdd0466": {
+        "x": 0.643472,
+        "y": 0.893155
+      },
+      "paragraph-group-67706c9ad734": {
+        "x": 0.828635,
+        "y": 0.761859
+      },
+      "paragraph-group-6936aa73aff0": {
+        "x": 0.682632,
+        "y": 0.124229
+      },
+      "paragraph-group-6a4e124a30fe": {
+        "x": 0.31659,
+        "y": 0.880777
+      },
+      "paragraph-group-6a5f04977fc6": {
+        "x": 0.574572,
+        "y": 0.083459
+      },
+      "paragraph-group-6af4632db7df": {
+        "x": 0.102675,
+        "y": 0.624997
+      },
+      "paragraph-group-6bbff5c76533": {
+        "x": 0.113504,
+        "y": 0.313024
+      },
+      "paragraph-group-6cc84e7cda62": {
+        "x": 0.567036,
+        "y": 0.893618
+      },
+      "paragraph-group-6cd38a0f67ae": {
+        "x": 0.753742,
+        "y": 0.180606
+      },
+      "paragraph-group-6e1a9e7546f8": {
+        "x": 0.781396,
+        "y": 0.201938
+      },
+      "paragraph-group-70cb97c0e8ac": {
+        "x": 0.291592,
+        "y": 0.849806
+      },
+      "paragraph-group-71316b5c67a5": {
+        "x": 0.615498,
+        "y": 0.896533
+      },
+      "paragraph-group-71ed0e4f65f7": {
+        "x": 0.842579,
+        "y": 0.6983
+      },
+      "paragraph-group-72259d850c76": {
+        "x": 0.093736,
+        "y": 0.408664
+      },
+      "paragraph-group-72efe7b14336": {
+        "x": 0.171527,
+        "y": 0.254233
+      },
+      "paragraph-group-743376ff3e57": {
+        "x": 0.911969,
+        "y": 0.415039
+      },
+      "paragraph-group-790eb7d0235e": {
+        "x": 0.909959,
+        "y": 0.560639
+      },
+      "paragraph-group-794de9ae331b": {
+        "x": 0.903364,
+        "y": 0.454821
+      },
+      "paragraph-group-7b33c22acc7c": {
+        "x": 0.761223,
+        "y": 0.212785
+      },
+      "paragraph-group-7cfb8bf5fe6d": {
+        "x": 0.20796,
+        "y": 0.791388
+      },
+      "paragraph-group-7de9eebfd1cc": {
+        "x": 0.354119,
+        "y": 0.101212
+      },
+      "paragraph-group-7e30074f26cc": {
+        "x": 0.727426,
+        "y": 0.157919
+      },
+      "paragraph-group-7e71dae2c722": {
+        "x": 0.757863,
+        "y": 0.84644
+      },
+      "paragraph-group-80cdb4c55a2d": {
+        "x": 0.903676,
+        "y": 0.396116
+      },
+      "paragraph-group-81653c3028df": {
+        "x": 0.141565,
+        "y": 0.742731
+      },
+      "paragraph-group-83a695da8f64": {
+        "x": 0.495372,
+        "y": 0.92
+      },
+      "paragraph-group-842e4e35dedd": {
+        "x": 0.862478,
+        "y": 0.727514
+      },
+      "paragraph-group-843d8b644e8d": {
+        "x": 0.101555,
+        "y": 0.464641
+      },
+      "paragraph-group-84fdffbf224c": {
+        "x": 0.864241,
+        "y": 0.302997
+      },
+      "paragraph-group-859acaf11c69": {
+        "x": 0.104853,
+        "y": 0.606244
+      },
+      "paragraph-group-877381d47601": {
+        "x": 0.908849,
+        "y": 0.592499
+      },
+      "paragraph-group-8a78ed0bc4db": {
+        "x": 0.534053,
+        "y": 0.085611
+      },
+      "paragraph-group-8c29d2cbe72e": {
+        "x": 0.563292,
+        "y": 0.917865
+      },
+      "paragraph-group-8e93861f5492": {
+        "x": 0.089469,
+        "y": 0.520519
+      },
+      "paragraph-group-906d57887ca4": {
+        "x": 0.862718,
+        "y": 0.707275
+      },
+      "paragraph-group-9139847c6691": {
+        "x": 0.767329,
+        "y": 0.804499
+      },
+      "paragraph-group-936204d9c400": {
+        "x": 0.256603,
+        "y": 0.178085
+      },
+      "paragraph-group-93b14d929c2e": {
+        "x": 0.762564,
+        "y": 0.82424
+      },
+      "paragraph-group-94643eea8bbc": {
+        "x": 0.712975,
+        "y": 0.868176
+      },
+      "paragraph-group-95c04981f47d": {
+        "x": 0.784077,
+        "y": 0.757878
+      },
+      "paragraph-group-985c2e560f8b": {
+        "x": 0.867237,
+        "y": 0.679414
+      },
+      "paragraph-group-986c5f860c0b": {
+        "x": 0.628803,
+        "y": 0.889618
+      },
+      "paragraph-group-98caf160470a": {
+        "x": 0.889421,
+        "y": 0.353703
+      },
+      "paragraph-group-9998f479d7cf": {
+        "x": 0.465507,
+        "y": 0.085099
+      },
+      "paragraph-group-999e698c8b95": {
+        "x": 0.517195,
+        "y": 0.08
+      },
+      "paragraph-group-9b2a5f451ed0": {
+        "x": 0.491316,
+        "y": 0.522154
+      },
+      "paragraph-group-9c2dcb6ed59f": {
+        "x": 0.136123,
+        "y": 0.669638
+      },
+      "paragraph-group-9ea7ec0abea5": {
+        "x": 0.178689,
+        "y": 0.207216
+      },
+      "paragraph-group-a1932e236e21": {
+        "x": 0.89309,
+        "y": 0.383836
+      },
+      "paragraph-group-a1ec90e73727": {
+        "x": 0.09115,
+        "y": 0.552388
+      },
+      "paragraph-group-a567f73bf40f": {
+        "x": 0.798449,
+        "y": 0.21295
+      },
+      "paragraph-group-a5f19d3cb3d1": {
+        "x": 0.598062,
+        "y": 0.093991
+      },
+      "paragraph-group-a601659510a8": {
+        "x": 0.082256,
+        "y": 0.487467
+      },
+      "paragraph-group-a9e48192334e": {
+        "x": 0.495029,
+        "y": 0.894616
+      },
+      "paragraph-group-aa25e3dc6e65": {
+        "x": 0.603135,
+        "y": 0.910956
+      },
+      "paragraph-group-aaeca199c252": {
+        "x": 0.700219,
+        "y": 0.158404
+      },
+      "paragraph-group-abab214cc384": {
+        "x": 0.828058,
+        "y": 0.249854
+      },
+      "paragraph-group-ad6983bef766": {
+        "x": 0.481351,
+        "y": 0.083199
+      },
+      "paragraph-group-adefb4d2e785": {
+        "x": 0.189181,
+        "y": 0.803759
+      },
+      "paragraph-group-aebc8e7c9f3b": {
+        "x": 0.84485,
+        "y": 0.727879
+      },
+      "paragraph-group-b05478348d71": {
+        "x": 0.451956,
+        "y": 0.092444
+      },
+      "paragraph-group-b281805c3ea8": {
+        "x": 0.133682,
+        "y": 0.302241
+      },
+      "paragraph-group-b2ac962dc639": {
+        "x": 0.5356,
+        "y": 0.899103
+      },
+      "paragraph-group-b32d2792df9b": {
+        "x": 0.809267,
+        "y": 0.239658
+      },
+      "paragraph-group-b332a81c5e16": {
+        "x": 0.896842,
+        "y": 0.644519
+      },
+      "paragraph-group-b38502184956": {
+        "x": 0.709688,
+        "y": 0.832726
+      },
+      "paragraph-group-b4472bd9720c": {
+        "x": 0.359602,
+        "y": 0.120844
+      },
+      "paragraph-group-b47a6981790c": {
+        "x": 0.335844,
+        "y": 0.872154
+      },
+      "paragraph-group-b64d7dac0700": {
+        "x": 0.129832,
+        "y": 0.279335
+      },
+      "paragraph-group-b6b8563bfcaf": {
+        "x": 0.21171,
+        "y": 0.1759
+      },
+      "paragraph-group-b6b9e9b32937": {
+        "x": 0.882694,
+        "y": 0.659375
+      },
+      "paragraph-group-b6bd02634325": {
+        "x": 0.50172,
+        "y": 0.084442
+      },
+      "paragraph-group-b6f754f19ee5": {
+        "x": 0.336672,
+        "y": 0.150749
+      },
+      "paragraph-group-b70f5a389b34": {
+        "x": 0.108204,
+        "y": 0.381659
+      },
+      "paragraph-group-b7480a0fa96e": {
+        "x": 0.388372,
+        "y": 0.876912
+      },
+      "paragraph-group-b7b27746e49f": {
+        "x": 0.627114,
+        "y": 0.098704
+      },
+      "paragraph-group-ba82de38603c": {
+        "x": 0.202192,
+        "y": 0.762227
+      },
+      "paragraph-group-be2b2109ec76": {
+        "x": 0.480127,
+        "y": 0.911036
+      },
+      "paragraph-group-bfccaa9291ca": {
+        "x": 0.692566,
+        "y": 0.135243
+      },
+      "paragraph-group-c1f8be3dc5d4": {
+        "x": 0.090767,
+        "y": 0.585843
+      },
+      "paragraph-group-c3347764eedb": {
+        "x": 0.081181,
+        "y": 0.536899
+      },
+      "paragraph-group-c46e8774eb15": {
+        "x": 0.91504,
+        "y": 0.545161
+      },
+      "paragraph-group-c72c67292f64": {
+        "x": 0.31698,
+        "y": 0.852361
+      },
+      "paragraph-group-c7a49bf8c6da": {
+        "x": 0.180569,
+        "y": 0.718136
+      },
+      "paragraph-group-c8a4fad8b16d": {
+        "x": 0.9144,
+        "y": 0.444684
+      },
+      "paragraph-group-c986a6dfd7b9": {
+        "x": 0.826265,
+        "y": 0.781184
+      },
+      "paragraph-group-c9c804d59dfb": {
+        "x": 0.240405,
+        "y": 0.163794
+      },
+      "paragraph-group-cbc2c4a6dc62": {
+        "x": 0.255435,
+        "y": 0.143634
+      },
+      "paragraph-group-cbffcb62085d": {
+        "x": 0.107135,
+        "y": 0.642046
+      },
+      "paragraph-group-cc216bf4759e": {
+        "x": 0.102346,
+        "y": 0.366584
+      },
+      "paragraph-group-d0ea5e61e949": {
+        "x": 0.758718,
+        "y": 0.157416
+      },
+      "paragraph-group-d11bc667dbe6": {
+        "x": 0.848828,
+        "y": 0.278596
+      },
+      "paragraph-group-d13eb5877318": {
+        "x": 0.127712,
+        "y": 0.687085
+      },
+      "paragraph-group-d44d9826f95e": {
+        "x": 0.546971,
+        "y": 0.911167
+      },
+      "paragraph-group-d492529cce10": {
+        "x": 0.671242,
+        "y": 0.875328
+      },
+      "paragraph-group-d50414cd1274": {
+        "x": 0.212913,
+        "y": 0.202684
+      },
+      "paragraph-group-d8339d52e4c0": {
+        "x": 0.716914,
+        "y": 0.852627
+      },
+      "paragraph-group-d8ca77e1f4c2": {
+        "x": 0.92,
+        "y": 0.467387
+      },
+      "paragraph-group-d8d0ac20401a": {
+        "x": 0.366803,
+        "y": 0.885011
+      },
+      "paragraph-group-da09edb20055": {
+        "x": 0.395605,
+        "y": 0.906054
+      },
+      "paragraph-group-db1ae46c88af": {
+        "x": 0.90558,
+        "y": 0.430401
+      },
+      "paragraph-group-db7249a5d646": {
+        "x": 0.787598,
+        "y": 0.793795
+      },
+      "paragraph-group-db9f9111e2bb": {
+        "x": 0.297347,
+        "y": 0.874016
+      },
+      "paragraph-group-dde1ee5b962c": {
+        "x": 0.510927,
+        "y": 0.909075
+      },
+      "paragraph-group-e2397f6661ca": {
+        "x": 0.351213,
+        "y": 0.889906
+      },
+      "paragraph-group-e28010ecae3a": {
+        "x": 0.441535,
+        "y": 0.081011
+      },
+      "paragraph-group-e3f5d64c7756": {
+        "x": 0.796558,
+        "y": 0.191066
+      },
+      "paragraph-group-e49fb773929d": {
+        "x": 0.375924,
+        "y": 0.90245
+      },
+      "paragraph-group-e84ca66e9674": {
+        "x": 0.917583,
+        "y": 0.519274
+      },
+      "paragraph-group-e88376a916c4": {
+        "x": 0.849813,
+        "y": 0.319138
+      },
+      "paragraph-group-e8ca289e6963": {
+        "x": 0.151814,
+        "y": 0.294457
+      },
+      "paragraph-group-e8ed5fdd5919": {
+        "x": 0.690047,
+        "y": 0.860088
+      },
+      "paragraph-group-e9d7a4bb8fd7": {
+        "x": 0.808162,
+        "y": 0.778207
+      },
+      "paragraph-group-eb4c3c4cad3e": {
+        "x": 0.088014,
+        "y": 0.451018
+      },
+      "paragraph-group-ecd43ea1d975": {
+        "x": 0.082439,
+        "y": 0.507294
+      },
+      "paragraph-group-f37d6e6e4b71": {
+        "x": 0.463833,
+        "y": 0.912655
+      },
+      "paragraph-group-f3c17a6d764b": {
+        "x": 0.37235,
+        "y": 0.103955
+      },
+      "paragraph-group-f43ff281a15f": {
+        "x": 0.175537,
+        "y": 0.762955
+      },
+      "paragraph-group-f471d5f7446b": {
+        "x": 0.640137,
+        "y": 0.108078
+      },
+      "paragraph-group-f64d6264d503": {
+        "x": 0.116881,
+        "y": 0.669978
+      },
+      "paragraph-group-f709e4640315": {
+        "x": 0.127328,
+        "y": 0.702665
+      },
+      "paragraph-group-f7998674605a": {
+        "x": 0.70868,
+        "y": 0.135465
+      },
+      "paragraph-group-f7c7548e0664": {
+        "x": 0.335339,
+        "y": 0.897518
+      },
+      "paragraph-group-f885cf8aa67e": {
+        "x": 0.231454,
+        "y": 0.206694
+      },
+      "paragraph-group-f96f4de45440": {
+        "x": 0.663616,
+        "y": 0.89208
+      },
+      "paragraph-group-f9803ce3a562": {
+        "x": 0.909329,
+        "y": 0.611902
+      },
+      "paragraph-group-fb598e5cc629": {
+        "x": 0.408459,
+        "y": 0.092424
+      },
+      "paragraph-group-fcfd69049283": {
+        "x": 0.904385,
+        "y": 0.513687
+      }
+    }
+  },
+  "hierarchy_layouts": {
+    "section": {
+      "section-group-3b857ae1dbaf": {
+        "x": 0.076923,
+        "y": 0.5
+      },
+      "section-group-e6a0a0b75d91": {
+        "x": 0.153846,
+        "y": 0.5
+      },
+      "section-group-264d31b73b39": {
+        "x": 0.230769,
+        "y": 0.5
+      },
+      "section-group-cb1db7901cee": {
+        "x": 0.307692,
+        "y": 0.5
+      },
+      "section-group-f494dac7115f": {
+        "x": 0.384615,
+        "y": 0.5
+      },
+      "section-group-11be0cec7f77": {
+        "x": 0.461538,
+        "y": 0.5
+      },
+      "section-group-856119f080c8": {
+        "x": 0.538462,
+        "y": 0.5
+      },
+      "section-group-d4084248c7a6": {
+        "x": 0.615385,
+        "y": 0.5
+      },
+      "section-group-b475b9d6107e": {
+        "x": 0.692308,
+        "y": 0.5
+      },
+      "section-group-31dae278f99b": {
+        "x": 0.769231,
+        "y": 0.5
+      },
+      "section-group-ed52a960f4ab": {
+        "x": 0.846154,
+        "y": 0.5
+      },
+      "section-group-95569492e9e8": {
+        "x": 0.923077,
+        "y": 0.5
+      }
+    }
+  },
+  "events_file": "provenance/events.jsonl.xz"
+}

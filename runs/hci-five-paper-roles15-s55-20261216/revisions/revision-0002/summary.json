@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "pipeline_id": "incremental-role-graph-v1",
+  "max_granularity": "section",
+  "paper_count": 5,
+  "paper_order": [
+    "abstractexplorer",
+    "corpusstudio",
+    "examplore_chi18",
+    "mesotext",
+    "paralib_uist22"
+  ],
+  "graph_hash": "b0422fac8a18b921e51f5cbcad78194365e40c5afd1a87543fc53944f352cca4",
+  "event_count": 10032,
+  "attempt_count": 7388,
+  "dataset_dir": "runs/hci-five-paper-roles15-s55-20261216/revisions/revision-0002/dataset"
+}
