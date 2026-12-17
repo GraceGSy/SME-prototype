@@ -217,6 +217,37 @@
       line-height: 1.45;
       margin: 0 0 14px;
     }
+    .edits {
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 8px 0 16px;
+      background: #fbfcfd;
+    }
+    .edits label {
+      display: block;
+      margin: 8px 0 2px;
+      font-weight: 600;
+    }
+    .edits textarea,
+    .edits select,
+    .edits input {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+    }
+    .edit-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .edit-error {
+      color: #b42318;
+    }
+    .edits li.undone {
+      color: #8c959f;
+      text-decoration: line-through;
+    }
     blockquote {
       margin: 6px 0 10px;
       padding: 6px 12px;
@@ -740,6 +771,181 @@
       card.append(details(r));
       return card;
     }
+    // ---- Expert edits: local only; the run itself never changes ----
+    // Edits are logged beside the run and replayed into a separate edited result, which
+    // the results viewer lists as "Revision N with expert edits". This page still shows
+    // the run's own story; the panel shows the unit as it stands after the edits.
+    async function postEdit(body) {
+      const r = await fetch(base() + "/edits", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ author: localStorage.getItem("expertAuthor") || "", ...body }),
+      });
+      const reply = await r.json().catch(() => ({ error: r.statusText }));
+      if (!r.ok) throw new Error(reply.error || r.statusText);
+      return reply;
+    }
+    function groupLabel(g) {
+      const role = g.role_statement ? g.role_statement.slice(0, 90) : g.id;
+      return role + " (" + g.members.length + ")";
+    }
+    function editRow(...children) {
+      const row = el("div", null, "edit-row");
+      row.append(...children);
+      return row;
+    }
+    function editPanel(u) {
+      const box = el("div", null, "edits");
+      box.append(el("p", "Loading edits...", "hint"));
+      const key = u.paper_id + ":" + u.unit_id;
+      const level = u.level === "section" ? "section" : "paragraph";
+      (async () => {
+        let st;
+        try {
+          st = await get(base() + "/edits");
+        } catch (error) {
+          box.replaceChildren(el("p", "Edits are unavailable: " + error.message, "hint"));
+          return;
+        }
+        const groups = st.groups.filter((g) => g.level === level);
+        const mine = groups.find((g) => g.members.includes(key));
+        const parts = [];
+        const error = el("p", null, "edit-error");
+        const run = async (body) => {
+          error.textContent = "";
+          try {
+            await postEdit(body);
+            await openUnit(state.unit);
+          } catch (e) {
+            error.textContent = "Not applied: " + e.message;
+          }
+        };
+
+        const author = el("input");
+        author.value = localStorage.getItem("expertAuthor") || "";
+        author.placeholder = "Your name (kept on this machine)";
+        author.onchange = () => localStorage.setItem("expertAuthor", author.value.trim());
+        parts.push(el("label", "Edited by"), author);
+
+        const now = el("p", "Now in: " + (mine ? groupLabel(mine) : "no group") + ". ", "hint");
+        if (st.edited_revision) {
+          const link = el("a", "Open the edited result in the viewer");
+          link.href =
+            "/?" + new URLSearchParams({ run: $("run").value, revision: st.edited_revision });
+          link.target = "_blank";
+          now.append(link);
+        }
+        parts.push(now);
+
+        // Move this unit. Paragraph groups are listed under their section group, this
+        // unit's own section group first; the others are cross-section placements.
+        const target = el("select");
+        target.append(
+          new Option(
+            level === "section"
+              ? "A new section group of its own"
+              : "A new group of its own (alone)",
+            "",
+          ),
+        );
+        const candidates = groups.filter((g) => g !== mine);
+        if (level === "section") {
+          for (const g of candidates) target.append(new Option(groupLabel(g), g.id));
+        } else {
+          const sections = st.groups.filter((g) => g.level === "section");
+          const home = mine && mine.parent_id;
+          sections.sort((a, b) => (a.id === home ? -1 : b.id === home ? 1 : 0));
+          for (const section of sections) {
+            const inside = candidates.filter((g) => g.parent_id === section.id);
+            if (!inside.length) continue;
+            const label =
+              (section.id === home ? "This section group: " : "Another section group: ") +
+              section.role_statement.slice(0, 70);
+            const optgroup = document.createElement("optgroup");
+            optgroup.label = label;
+            for (const g of inside) optgroup.append(new Option(groupLabel(g), g.id));
+            target.append(optgroup);
+          }
+        }
+        const moveNote = el("input");
+        moveNote.placeholder = "Why (optional)";
+        const move = el("button", "Move");
+        move.onclick = () => {
+          const body = {
+            kind: level === "section" ? "move_section" : "move_paragraph",
+            paper_id: u.paper_id,
+            unit_id: u.unit_id,
+            note: moveNote.value,
+          };
+          if (target.value) body.target_group_id = target.value;
+          else body.new_group_parent = level === "section" ? "root" : mine && mine.parent_id;
+          run(body);
+        };
+        parts.push(el("label", "Move this " + level + " to"), target, moveNote, editRow(move));
+
+        // Rewrite this unit's role, and its group's role.
+        const unitRole = el("textarea");
+        unitRole.rows = 2;
+        unitRole.value = u.role_statement || "";
+        const saveUnit = el("button", "Save this " + level + "'s role");
+        saveUnit.onclick = () =>
+          run({
+            kind: "unit_role",
+            paper_id: u.paper_id,
+            unit_id: u.unit_id,
+            role_statement: unitRole.value,
+          });
+        parts.push(el("label", "This " + level + "'s role"), unitRole, editRow(saveUnit));
+        if (mine && mine.members.length > 1) {
+          const groupRole = el("textarea");
+          groupRole.rows = 2;
+          groupRole.value = mine.role_statement;
+          const saveGroup = el("button", "Save the group's role");
+          saveGroup.onclick = () =>
+            run({ kind: "group_role", group_id: mine.id, role_statement: groupRole.value });
+          parts.push(el("label", "Its group's role"), groupRole, editRow(saveGroup));
+        }
+
+        // History of edits to this unit or its group, newest first, with undo.
+        const touching = st.edits.filter(
+          (e) =>
+            e.kind !== "undo" &&
+            ((e.paper_id === u.paper_id && e.unit_id === u.unit_id) ||
+              (mine && e.group_id === mine.id)),
+        );
+        parts.push(el("label", "History"));
+        if (!touching.length)
+          parts.push(el("p", "No expert edits to this " + level + " yet.", "hint"));
+        const list = el("ul");
+        for (const e of touching.reverse()) {
+          const what = e.kind.endsWith("_role")
+            ? (e.kind === "group_role" ? "group role: " : "role: ") + e.role_statement
+            : e.target_group_id
+              ? "moved into a group"
+              : "moved to a new group";
+          const item = el(
+            "li",
+            e.time.slice(0, 16).replace("T", " ") +
+              " · " +
+              e.author +
+              " · " +
+              what +
+              (e.note ? " (" + e.note + ") " : " "),
+          );
+          if (!e.in_effect) item.className = "undone";
+          else {
+            const undo = el("button", "Undo");
+            undo.onclick = () => run({ kind: "undo", undoes: e.edit_id });
+            item.append(undo);
+          }
+          list.append(item);
+        }
+        parts.push(list, error);
+        box.replaceChildren(...parts);
+      })();
+      return box;
+    }
+
     async function openUnit(key) {
       state.unit = key;
       remember();
@@ -816,6 +1022,8 @@
           parts.push(d);
         }
       }
+
+      parts.push(el("h2", "Expert edits (this machine only)"), editPanel(u));
 
       parts.push(el("h2", "What happened, paper by paper"));
       const quiet = s.rounds.filter((r) => r.quiet);

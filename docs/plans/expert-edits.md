@@ -1,6 +1,19 @@
 # Plan: expert edits on a finished run
 
-Status: step 1 (edit log and replay) is built, Dec 17, 2026; steps 2 to 4 are not.
+Status: steps 1 (edit log and replay) and 2 (edit controls in the local inspector) are built,
+Dec 17, 2026; steps 3 and 4 are not.
+
+## Using step 2
+
+Start the local server (`python -m pipeline.viewer.server runs --port 8073`) and open a unit in
+the Run inspector (`/trace`). The "Expert edits (this machine only)" panel moves the unit (to a
+group under its own section group, a group under another section group, or a new group of its
+own), rewrites its role and its group's role, and lists the edits that touch it with undo. Every
+change is checked, logged and rebuilt at once. The results viewer then offers "Revision N with
+expert edits" next to the run's own revision, in Passage Groups, Paper Map and Explorer; picking
+the run's revision shows the original. Edits are accepted only from this machine, and the public
+site stays read-only. The page still tells the run's own story; the panel shows where the unit
+stands after the edits.
 
 ## Using step 1
 
